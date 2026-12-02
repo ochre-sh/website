@@ -1,0 +1,15 @@
+{
+  "name": "ochre-wasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "ochre_wasm_bg.wasm",
+    "ochre_wasm.js",
+    "ochre_wasm.d.ts"
+  ],
+  "main": "ochre_wasm.js",
+  "types": "ochre_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
