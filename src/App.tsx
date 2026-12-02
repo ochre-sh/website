@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import initWasm, { run_ochre, format_ochre } from "./wasm/ochre_wasm";
 import { EXAMPLES } from "./examples";
+import forgeHeroImg from "./assets/forge-hero.jpg";
 
 interface RunResult {
   runId: number;
@@ -166,7 +167,7 @@ export default function App() {
         {/* Full-bleed Sculptural Forged-Iron Artwork */}
         <div className="hero-art-wrap">
           <img
-            src="/forge-hero.jpg"
+            src={forgeHeroImg}
             alt="Sculptural forged iron and molten ochre ribbons"
             className="hero-art-img"
           />

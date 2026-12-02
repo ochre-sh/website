@@ -242,7 +242,7 @@ a {
   position: relative;
   width: 100%;
   max-width: 1360px;
-  margin: -18px auto 56px;
+  margin: 16px auto 40px;
   overflow: hidden;
   pointer-events: none;
   user-select: none;
