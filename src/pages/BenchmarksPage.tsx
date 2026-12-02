@@ -1,3 +1,5 @@
+import { OchreCode } from "../ochreHighlight";
+
 export default function BenchmarksPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   return (
     <div className="subpage">
@@ -70,8 +72,8 @@ export default function BenchmarksPage({ onNavigate }: { onNavigate: (path: stri
 
       <div className="bench-repro">
         <h3>Reproduce locally</h3>
-        <pre className="feature-code-box">
-          <code>{`# 1. Run on the Ochre Bytecode VM
+        <OchreCode
+          code={`# 1. Run on the Ochre Bytecode VM
 time ochre examples/bench_fib.och
 
 # 2. Compile to a standalone native binary via Cranelift & run
@@ -79,8 +81,8 @@ ochre build examples/bench_fib.och -o /tmp/fib
 time /tmp/fib
 
 # 3. Run the built-in test suite (3 tests in ~1.2ms)
-ochre test examples/json_and_tests.och`}</code>
-        </pre>
+ochre test examples/json_and_tests.och`}
+        />
       </div>
 
       <div className="subpage-cta">

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import initWasm, { run_ochre, format_ochre } from "./wasm/ochre_wasm";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
+import CodeEditor from "./CodeEditor";
 import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage from "./pages/AboutPage";
@@ -122,8 +123,6 @@ export default function App() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
-
-  const lineCount = code.split("\n").length;
 
   return (
     <div>
@@ -309,29 +308,13 @@ export default function App() {
                 </div>
 
                 <div className="pg-grid">
-                  <div className="editor-pane">
-                    <div className="line-gutter" aria-hidden="true">
-                      {Array.from({ length: lineCount }, (_, i) => (
-                        <div key={i}>{i + 1}</div>
-                      ))}
-                    </div>
-                    <textarea
-                      className="editor-textarea"
-                      spellCheck={false}
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (
-                          (e.ctrlKey || e.metaKey) &&
-                          e.key === "Enter" &&
-                          wasmReady
-                        ) {
-                          e.preventDefault();
-                          execute(code, true);
-                        }
-                      }}
-                    />
-                  </div>
+                  <CodeEditor
+                    value={code}
+                    onChange={setCode}
+                    onRun={() => {
+                      if (wasmReady) execute(code, true);
+                    }}
+                  />
 
                   <div className="output-pane">
                     <div className="forge-bar-track">

@@ -1,3 +1,5 @@
+import { OchreCode } from "../ochreHighlight";
+
 interface FeatureBlock {
   num: string;
   title: string;
@@ -102,9 +104,7 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
               <h2>{f.title}</h2>
               <p>{f.summary}</p>
             </div>
-            <pre className="feature-code-box">
-              <code>{f.code}</code>
-            </pre>
+            <OchreCode code={f.code} />
           </article>
         ))}
       </div>
