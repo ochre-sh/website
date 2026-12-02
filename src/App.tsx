@@ -2,6 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import initWasm, { run_ochre, format_ochre } from "./wasm/ochre_wasm";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
+import FeaturesPage from "./pages/FeaturesPage";
+import BenchmarksPage from "./pages/BenchmarksPage";
+import AboutPage from "./pages/AboutPage";
+
+type PageRoute = "/" | "/features" | "/benchmarks" | "/about";
 
 interface RunResult {
   runId: number;
@@ -14,7 +19,17 @@ interface RunResult {
 const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
 
+function normalizeRoute(pathname: string): PageRoute {
+  if (pathname === "/features") return "/features";
+  if (pathname === "/benchmarks") return "/benchmarks";
+  if (pathname === "/about") return "/about";
+  return "/";
+}
+
 export default function App() {
+  const [route, setRoute] = useState<PageRoute>(() =>
+    normalizeRoute(window.location.pathname)
+  );
   const [wasmReady, setWasmReady] = useState(false);
   const [activeId, setActiveId] = useState(EXAMPLES[0].id);
   const [code, setCode] = useState(EXAMPLES[0].code);
@@ -22,6 +37,21 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [strikeCount, setStrikeCount] = useState(0);
   const [isStriking, setIsStriking] = useState(false);
+
+  const navigate = useCallback((path: string) => {
+    const next = normalizeRoute(path);
+    if (window.location.pathname !== next) {
+      window.history.pushState({}, "", next);
+    }
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setRoute(normalizeRoute(window.location.pathname));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const execute = useCallback((src: string, triggerStrike: boolean) => {
     if (triggerStrike) {
@@ -101,13 +131,47 @@ export default function App() {
       <div className="container">
         <nav className="nav">
           <div className="nav-left">
-            <a href="#" className="brand">
+            <a
+              href="/"
+              className="brand"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/");
+              }}
+            >
               ochre
             </a>
             <div className="nav-links">
-              <a href="#playground">Playground</a>
-              <a href="#features">Features</a>
-              <a href="#benchmark">Benchmarks</a>
+              <a
+                href="/features"
+                className={route === "/features" ? "nav-active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("/features");
+                }}
+              >
+                Features
+              </a>
+              <a
+                href="/benchmarks"
+                className={route === "/benchmarks" ? "nav-active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("/benchmarks");
+                }}
+              >
+                Benchmarks
+              </a>
+              <a
+                href="/about"
+                className={route === "/about" ? "nav-active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("/about");
+                }}
+              >
+                About
+              </a>
             </div>
           </div>
           <div className="nav-right">
@@ -119,340 +183,306 @@ export default function App() {
             >
               GitHub
             </a>
-            <a href="#install" className="pill-white">
-              Install
-            </a>
+            <button className="pill-white" onClick={handleCopyInstall}>
+              {copied ? "✓ Copied" : "Install"}
+            </button>
           </div>
         </nav>
       </div>
 
-      {/* Asymmetric Editorial Hero */}
-      <header className="hero-section">
-        <div className="container">
-          <div className="hero-grid">
-            <div className="hero-left">
-              <a
-                href="https://github.com/ochre-sh/ochre/releases"
-                target="_blank"
-                rel="noreferrer"
-                className="announce-pill"
-              >
-                Ochre v0.1-alpha is here ›
-              </a>
-              <h1 className="hero-title">
-                A language that
-                <span className="hero-title-accent">forges fast.</span>
-              </h1>
-            </div>
-
-            <div className="hero-right">
-              <p className="hero-desc">
-                Build <strong>scripts</strong>, <strong>backends</strong>, and{" "}
-                <strong>native binaries</strong> from one Rust toolchain. Zero{" "}
-                <code>null</code>, colorless concurrency, and Cranelift native
-                speed.
-              </p>
-              <div className="hero-ctas">
-                <a href="#playground" className="pill-white">
-                  Try in Playground
-                </a>
-                <button className="pill-dark" onClick={handleCopyInstall}>
-                  {copied ? "✓ Copied install.sh" : "Copy install.sh"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Full-bleed Sculptural Forged-Iron Artwork */}
-        <div className="hero-art-wrap">
-          <img
-            src={forgeHeroImg}
-            alt="Sculptural forged iron and molten ochre ribbons"
-            className="hero-art-img"
-          />
-        </div>
-      </header>
-
-      <main className="container">
-        {/* Live WebAssembly Playground */}
-        <section id="playground" className="section-block">
-          <div className="section-header">
-            <div>
-              <div className="eyebrow">Interactive Playground</div>
-              <h2 className="section-title">Run Ochre in your browser</h2>
-            </div>
-            <span className="shortcut-hint">
-              Compiled to 164 KB WebAssembly · Zero server round-trip
-            </span>
-          </div>
-
-          <div className={`playground ${isStriking ? "striking" : ""}`}>
-            <div className="pg-chrome">
-              <div className="window-dots">
-                <span className="dot active" />
-                <span className="dot" />
-                <span className="dot" />
-              </div>
-              <span className="file-pill">{activeId}.och</span>
-              <span className="shortcut-hint">Ctrl+Enter to run</span>
-            </div>
-
-            <div className="pg-toolbar">
-              <div className="pg-tabs">
-                {EXAMPLES.map((ex) => (
-                  <button
-                    key={ex.id}
-                    className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
-                    onClick={() => handleSelectExample(ex.id)}
+      {/* Home Page */}
+      {route === "/" && (
+        <>
+          <header className="hero-section">
+            <div className="container">
+              <div className="hero-grid">
+                <div className="hero-left">
+                  <a
+                    href="https://github.com/ochre-sh/ochre/releases"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="announce-pill"
                   >
-                    {ex.label}
-                  </button>
-                ))}
-              </div>
-              <div className="pg-actions">
-                <button
-                  className="btn-ghost"
-                  onClick={handleFormat}
-                  disabled={!wasmReady}
-                >
-                  Format
-                </button>
-                <button
-                  className="btn-ghost"
-                  onClick={() => setResult(null)}
-                  disabled={!result}
-                >
-                  Clear
-                </button>
-                <button
-                  className="btn-run"
-                  onClick={() => execute(code, true)}
-                  disabled={!wasmReady}
-                >
-                  {!wasmReady
-                    ? "Loading..."
-                    : isStriking
-                    ? "Running..."
-                    : "▶ Run"}
-                </button>
-              </div>
-            </div>
-
-            <div className="pg-grid">
-              <div className="editor-pane">
-                <div className="line-gutter" aria-hidden="true">
-                  {Array.from({ length: lineCount }, (_, i) => (
-                    <div key={i}>{i + 1}</div>
-                  ))}
-                </div>
-                <textarea
-                  className="editor-textarea"
-                  spellCheck={false}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (
-                      (e.ctrlKey || e.metaKey) &&
-                      e.key === "Enter" &&
-                      wasmReady
-                    ) {
-                      e.preventDefault();
-                      execute(code, true);
-                    }
-                  }}
-                />
-              </div>
-
-              <div className="output-pane">
-                <div className="forge-bar-track">
-                  <div
-                    key={strikeCount}
-                    className={`forge-bar-fill ${strikeCount > 0 ? "running" : ""}`}
-                  />
+                    Ochre v0.1-alpha is here ›
+                  </a>
+                  <h1 className="hero-title">
+                    A language that
+                    <span className="hero-title-accent">forges fast.</span>
+                  </h1>
                 </div>
 
-                <div className="output-header">
-                  <span>
-                    STDOUT{result ? ` · Run #${result.runId}` : ""}
-                  </span>
-                  {result && (
-                    <span className={result.ok ? "status-ok" : "status-err"}>
-                      {result.ok ? "✓ OK" : "✗ ERROR"} · {result.ms.toFixed(2)}ms
-                    </span>
-                  )}
+                <div className="hero-right">
+                  <p className="hero-desc">
+                    <strong>Ochre</strong> is a statically typed, general-purpose
+                    programming language written in <strong>Rust</strong>. It
+                    eliminates <code>null</code> crashes, <code>async</code>{" "}
+                    coloring, and lifetime friction — running scripts instantly
+                    on its VM or compiling to{" "}
+                    <strong>native machine code</strong> with Cranelift.
+                  </p>
+                  <div className="hero-ctas">
+                    <a href="#playground" className="pill-white">
+                      Try in Playground
+                    </a>
+                    <button
+                      className="pill-dark"
+                      onClick={() => navigate("/about")}
+                    >
+                      What is Ochre?
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-art-wrap">
+              <img
+                src={forgeHeroImg}
+                alt="Sculptural forged iron and molten ochre ribbons"
+                className="hero-art-img"
+              />
+            </div>
+          </header>
+
+          <main className="container">
+            <section id="playground" className="section-block">
+              <div className="section-header">
+                <div>
+                  <div className="eyebrow">Interactive Playground</div>
+                  <h2 className="section-title">Run Ochre in your browser</h2>
+                </div>
+                <span className="shortcut-hint">
+                  Compiled to 164 KB WebAssembly · Zero server round-trip
+                </span>
+              </div>
+
+              <div className={`playground ${isStriking ? "striking" : ""}`}>
+                <div className="pg-chrome">
+                  <div className="window-dots">
+                    <span className="dot active" />
+                    <span className="dot" />
+                    <span className="dot" />
+                  </div>
+                  <span className="file-pill">{activeId}.och</span>
+                  <span className="shortcut-hint">Ctrl+Enter to run</span>
                 </div>
 
-                <div className="pipeline-steps">
-                  <span
-                    className={`step-pill ${
-                      isStriking ? "active" : result ? "done" : ""
-                    }`}
-                  >
-                    1. Parse
-                  </span>
-                  <span>→</span>
-                  <span
-                    className={`step-pill ${
-                      isStriking
-                        ? "active"
-                        : result
-                        ? result.ok
-                          ? "done"
-                          : "fail"
-                        : ""
-                    }`}
-                  >
-                    2. Typecheck
-                  </span>
-                  <span>→</span>
-                  <span
-                    className={`step-pill ${
-                      isStriking
-                        ? "active"
-                        : result
-                        ? result.ok
-                          ? "done"
-                          : "fail"
-                        : ""
-                    }`}
-                  >
-                    3. Execute
-                  </span>
+                <div className="pg-toolbar">
+                  <div className="pg-tabs">
+                    {EXAMPLES.map((ex) => (
+                      <button
+                        key={ex.id}
+                        className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
+                        onClick={() => handleSelectExample(ex.id)}
+                      >
+                        {ex.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="pg-actions">
+                    <button
+                      className="btn-ghost"
+                      onClick={handleFormat}
+                      disabled={!wasmReady}
+                    >
+                      Format
+                    </button>
+                    <button
+                      className="btn-ghost"
+                      onClick={() => setResult(null)}
+                      disabled={!result}
+                    >
+                      Clear
+                    </button>
+                    <button
+                      className="btn-run"
+                      onClick={() => execute(code, true)}
+                      disabled={!wasmReady}
+                    >
+                      {!wasmReady
+                        ? "Loading..."
+                        : isStriking
+                        ? "Running..."
+                        : "▶ Run"}
+                    </button>
+                  </div>
                 </div>
 
-                <pre key={result?.runId ?? 0} className="output-pre">
-                  {!wasmReady && "Loading Ochre WebAssembly VM..."}
-                  {wasmReady &&
-                    !result &&
-                    "Click ▶ Run (or press Ctrl+Enter) to execute."}
-                  {wasmReady && result && (
-                    <>
-                      {result.output}
-                      {result.error && (
-                        <div className="output-err">{result.error}</div>
+                <div className="pg-grid">
+                  <div className="editor-pane">
+                    <div className="line-gutter" aria-hidden="true">
+                      {Array.from({ length: lineCount }, (_, i) => (
+                        <div key={i}>{i + 1}</div>
+                      ))}
+                    </div>
+                    <textarea
+                      className="editor-textarea"
+                      spellCheck={false}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (
+                          (e.ctrlKey || e.metaKey) &&
+                          e.key === "Enter" &&
+                          wasmReady
+                        ) {
+                          e.preventDefault();
+                          execute(code, true);
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div className="output-pane">
+                    <div className="forge-bar-track">
+                      <div
+                        key={strikeCount}
+                        className={`forge-bar-fill ${strikeCount > 0 ? "running" : ""}`}
+                      />
+                    </div>
+
+                    <div className="output-header">
+                      <span>
+                        STDOUT{result ? ` · Run #${result.runId}` : ""}
+                      </span>
+                      {result && (
+                        <span
+                          className={result.ok ? "status-ok" : "status-err"}
+                        >
+                          {result.ok ? "✓ OK" : "✗ ERROR"} ·{" "}
+                          {result.ms.toFixed(2)}ms
+                        </span>
                       )}
-                      {result.ok && !result.output && "(no output)"}
-                    </>
-                  )}
-                </pre>
+                    </div>
+
+                    <div className="pipeline-steps">
+                      <span
+                        className={`step-pill ${
+                          isStriking ? "active" : result ? "done" : ""
+                        }`}
+                      >
+                        1. Parse
+                      </span>
+                      <span>→</span>
+                      <span
+                        className={`step-pill ${
+                          isStriking
+                            ? "active"
+                            : result
+                            ? result.ok
+                              ? "done"
+                              : "fail"
+                            : ""
+                        }`}
+                      >
+                        2. Typecheck
+                      </span>
+                      <span>→</span>
+                      <span
+                        className={`step-pill ${
+                          isStriking
+                            ? "active"
+                            : result
+                            ? result.ok
+                              ? "done"
+                              : "fail"
+                            : ""
+                        }`}
+                      >
+                        3. Execute
+                      </span>
+                    </div>
+
+                    <pre key={result?.runId ?? 0} className="output-pre">
+                      {!wasmReady && "Loading Ochre WebAssembly VM..."}
+                      {wasmReady &&
+                        !result &&
+                        "Click ▶ Run (or press Ctrl+Enter) to execute."}
+                      {wasmReady && result && (
+                        <>
+                          {result.output}
+                          {result.error && (
+                            <div className="output-err">{result.error}</div>
+                          )}
+                          {result.ok && !result.output && "(no output)"}
+                        </>
+                      )}
+                    </pre>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Minimal Hairline Feature Grid */}
-        <section id="features" className="section-block">
-          <div className="section-header">
-            <div>
-              <div className="eyebrow">Architecture</div>
-              <h2 className="section-title">Serious engineering, zero clutter</h2>
-            </div>
-          </div>
-
-          <div className="features-grid">
-            <div className="feature-cell">
-              <div className="feature-num">01</div>
-              <h3>No null. Explicit errors.</h3>
-              <p>
-                Built-in <code>T?</code> Option, <code>T!E</code> Result,{" "}
-                <code>?</code> propagation, <code>??</code> coalescing, and
-                exhaustive <code>match</code> catch edge cases before code ever
-                runs.
-              </p>
-            </div>
-            <div className="feature-cell">
-              <div className="feature-num">02</div>
-              <h3>Safe memory without lifetime friction</h3>
-              <p>
-                Immutable bindings by default (<code>let</code> vs{" "}
-                <code>var</code>) with thread-safe Copy-on-Write value semantics
-                — no borrow-checker wall and no GC pause spikes.
-              </p>
-            </div>
-            <div className="feature-cell">
-              <div className="feature-num">03</div>
-              <h3>Colorless concurrency</h3>
-              <p>
-                Spawn parallel tasks with <code>spawn {"{ ... }"}</code>,{" "}
-                <code>join</code>, and typed channels — zero{" "}
-                <code>async/await</code> function coloring.
-              </p>
-            </div>
-            <div className="feature-cell">
-              <div className="feature-num">04</div>
-              <h3>Single-binary toolchain</h3>
-              <p>
-                <code>ochre run</code>, <code>build</code> (Cranelift AOT),{" "}
-                <code>test</code>, <code>fmt</code>, <code>check</code>,{" "}
-                <code>init</code>, <code>repl</code>, and <code>lsp</code> in
-                one Rust executable.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Benchmark & Install */}
-        <section id="benchmark" className="section-block">
-          <div className="bench-panel">
-            <div className="eyebrow">Cranelift Native AOT</div>
-            <h2 className="section-title" style={{ marginBottom: 6 }}>
-              166x faster when compiled native
-            </h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.92rem" }}>
-              Recursive <code>fib(35) = 9,227,465</code> — Bytecode VM vs.{" "}
-              <code>ochre build</code> standalone native machine code.
-            </p>
-
-            <div className="bench-row">
-              <div className="bench-label">
-                <span>
-                  Bytecode VM (<code>ochre bench_fib.och</code>)
-                </span>
-                <span>61.62s</span>
+              <div className="install-strip">
+                <code>$ {INSTALL_CMD}</code>
+                <button className="pill-white" onClick={handleCopyInstall}>
+                  {copied ? "Copied!" : "Copy"}
+                </button>
               </div>
-              <div className="bench-track">
-                <div className="bench-fill-vm" />
-              </div>
-            </div>
+            </section>
+          </main>
+        </>
+      )}
 
-            <div className="bench-row">
-              <div className="bench-label">
-                <span>
-                  <strong>Cranelift Native AOT</strong> (
-                  <code>ochre build bench_fib.och</code>)
-                </span>
-                <strong style={{ color: "var(--ochre-bright)" }}>
-                  0.37s (~166x faster)
-                </strong>
-              </div>
-              <div className="bench-track">
-                <div className="bench-fill-aot" />
-              </div>
-            </div>
+      {/* Dedicated Subpages */}
+      {route === "/features" && (
+        <main className="container">
+          <FeaturesPage onNavigate={navigate} />
+        </main>
+      )}
 
-            <div id="install" className="install-strip">
-              <code>$ {INSTALL_CMD}</code>
-              <button className="pill-white" onClick={handleCopyInstall}>
-                {copied ? "Copied!" : "Copy"}
-              </button>
-            </div>
-          </div>
-        </section>
+      {route === "/benchmarks" && (
+        <main className="container">
+          <BenchmarksPage onNavigate={navigate} />
+        </main>
+      )}
 
+      {route === "/about" && (
+        <main className="container">
+          <AboutPage onNavigate={navigate} />
+        </main>
+      )}
+
+      <div className="container">
         <footer className="footer">
           <span>ochre · forged in rust · mit license</span>
-          <span>
+          <div className="footer-links">
+            <a
+              href="/features"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/features");
+              }}
+            >
+              Features
+            </a>
+            <a
+              href="/benchmarks"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/benchmarks");
+              }}
+            >
+              Benchmarks
+            </a>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/about");
+              }}
+            >
+              About
+            </a>
             <a
               href="https://github.com/ochre-sh/ochre"
               target="_blank"
               rel="noreferrer"
             >
-              github.com/ochre-sh/ochre
+              GitHub
             </a>
-          </span>
+          </div>
         </footer>
-      </main>
+      </div>
     </div>
   );
 }
