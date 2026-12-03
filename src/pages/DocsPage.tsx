@@ -379,7 +379,8 @@ ochre check <file>           # Type-check only
 ochre init [name]            # Scaffold ochre.toml project
 ochre disasm <file>          # Inspect bytecode
 ochre lsp                    # Language Server over stdio
-ochre repl                   # Interactive REPL`,
+ochre repl                   # Interactive REPL
+ochre upgrade                # Upgrade to the latest release`,
       },
       {
         heading: "Editor support (Zed & VS Code)",
