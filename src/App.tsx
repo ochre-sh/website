@@ -66,6 +66,47 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  useEffect(() => {
+    const meta = (() => {
+      switch (route.page) {
+        case "features":
+          return {
+            title: "Features — Ochre",
+            desc: "Zero null, explicit T?/T!E error handling, Copy-on-Write safety, colorless concurrency, TypeScript-style closures, and one Rust binary.",
+          };
+        case "benchmarks":
+          return {
+            title: "Benchmarks — Ochre",
+            desc: "Ochre Bytecode VM vs Cranelift Native AOT: 166x speedup on fib(35) (61.62s down to 0.37s) with a 164 KB gzipped WASM runtime.",
+          };
+        case "about":
+          return {
+            title: "About — Ochre",
+            desc: "What Ochre is, why we built it, its 8-crate Rust compiler architecture, and the roadmap to v0.2.",
+          };
+        case "docs": {
+          const slug = route.slug ?? "getting-started";
+          const label = slug
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          return {
+            title: `${label} · Docs — Ochre`,
+            desc: `Learn Ochre (${label}): interactive guide, standard library reference, HTTP/JSON server examples, and CLI toolchain docs.`,
+          };
+        }
+        default:
+          return {
+            title: "Ochre — A language that forges fast",
+            desc: "Ochre (.och) is a statically typed, general-purpose programming language written in Rust — zero null crashes, colorless concurrency, and 166x Cranelift native AOT.",
+          };
+      }
+    })();
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute("content", meta.desc);
+  }, [route]);
+
   const execute = useCallback((src: string, triggerStrike: boolean) => {
     if (triggerStrike) {
       setStrikeCount((c) => c + 1);
