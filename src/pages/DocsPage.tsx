@@ -43,6 +43,20 @@ cargo install --git https://github.com/ochre-sh/ochre ochre-cli`,
         runnable: true,
       },
       {
+        heading: "Reading user input & CLI arguments",
+        body: "Use input(prompt) to read a line from the terminal (combine with int() or float() for numbers), and args() to inspect command-line arguments.",
+        code: `fn main() {
+    let name = input("What is your name? ")
+    let age = int(input("How old are you? "))
+
+    println("Hello, {name}!")
+    println("In 10 years you will be {age + 10}.")
+
+    let cli_args = args()
+    println("CLI args: {cli_args}")
+}`,
+      },
+      {
         heading: "Run, check, or scaffold a project",
         body: "Pass any .och file directly to ochre, or initialize a new project with ochre.toml and src/main.och.",
         code: `ochre hello.och          # Run immediately on the VM
@@ -366,6 +380,16 @@ ochre init [name]            # Scaffold ochre.toml project
 ochre disasm <file>          # Inspect bytecode
 ochre lsp                    # Language Server over stdio
 ochre repl                   # Interactive REPL`,
+      },
+      {
+        heading: "Editor support (Zed & VS Code)",
+        body: "Ochre ships with a native Tree-sitter grammar, custom Forged Ribbon 'O' file icons, and an LSP server (ochre lsp) for live type errors, hover signatures, completions, and formatting.",
+        code: `# Zed (Dev Extension)
+# 1. Open Extensions (Ctrl+Shift+X) -> Install Dev Extension -> editors/zed
+# 2. Command Palette -> "icon theme: select" -> Ochre Icons Dark
+
+# VS Code
+# Copy editors/vscode into ~/.vscode/extensions/ochre-lang`,
       },
     ],
   },
