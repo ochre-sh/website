@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { OchreCode } from "../ochreHighlight";
 
 interface RefRow {
@@ -74,7 +73,7 @@ ochre repl               # Start the interactive REPL`,
     ],
   },
   {
-    id: "variables-types",
+    id: "variables",
     title: "Variables & Types",
     eyebrow: "02 · Fundamentals",
     lead: "Ochre is statically typed with local type inference. Variables are immutable by default so accidental mutations are caught at compile time.",
@@ -191,7 +190,7 @@ fn main() {
     ],
   },
   {
-    id: "functions-closures",
+    id: "functions",
     title: "Functions, Closures & Modules",
     eyebrow: "05 · Composition",
     lead: "First-class functions, TypeScript-style arrow closures with variable capture, higher-order collection helpers, and multi-file imports.",
@@ -271,7 +270,7 @@ fn main() {
     ],
   },
   {
-    id: "error-handling",
+    id: "errors",
     title: "Error Handling (T? & T!E)",
     eyebrow: "07 · Safety",
     lead: "Ochre has no null and no hidden exceptions. Optionality and failure are explicit in the type system, with concise ? and ?? operators.",
@@ -306,7 +305,7 @@ fn main() {
     ],
   },
   {
-    id: "concurrency-backend",
+    id: "concurrency",
     title: "Concurrency & Backend",
     eyebrow: "08 · Systems & Web",
     lead: "Run real parallel tasks without async/await coloring, parse/encode JSON natively, and serve concurrent HTTP/1.1 APIs out of the box.",
@@ -354,7 +353,7 @@ fn main() {
     ],
   },
   {
-    id: "cli-tooling",
+    id: "toolchain",
     title: "CLI, Testing & Native Builds",
     eyebrow: "09 · Toolchain",
     lead: "Everything ships in one Rust binary: runner, Cranelift native AOT compiler, test runner, formatter, REPL, and Language Server.",
@@ -402,7 +401,7 @@ ochre upgrade                # Upgrade to the latest release`,
     ],
   },
   {
-    id: "stdlib-reference",
+    id: "reference",
     title: "Built-ins & Stdlib Reference",
     eyebrow: "10 · Reference",
     lead: "Every built-in type and standard library function available out of the box in Ochre — no imports required.",
@@ -572,22 +571,25 @@ fn main() {
 ];
 
 interface DocsPageProps {
+  sectionSlug?: string;
+  onNavigate: (path: string) => void;
   onTryInPlayground: (code: string) => void;
 }
 
-export default function DocsPage({ onTryInPlayground }: DocsPageProps) {
-  const [activeSection, setActiveSection] = useState(DOC_SECTIONS[0].id);
-
+export default function DocsPage({
+  sectionSlug,
+  onNavigate,
+  onTryInPlayground,
+}: DocsPageProps) {
   const current =
-    DOC_SECTIONS.find((s) => s.id === activeSection) ?? DOC_SECTIONS[0];
+    DOC_SECTIONS.find((s) => s.id === sectionSlug) ?? DOC_SECTIONS[0];
   const currentIdx = DOC_SECTIONS.findIndex((s) => s.id === current.id);
   const prevSec = currentIdx > 0 ? DOC_SECTIONS[currentIdx - 1] : null;
   const nextSec =
     currentIdx + 1 < DOC_SECTIONS.length ? DOC_SECTIONS[currentIdx + 1] : null;
 
   const selectSection = (id: string) => {
-    setActiveSection(id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    onNavigate(`/docs/${id}`);
   };
 
   return (
@@ -596,18 +598,22 @@ export default function DocsPage({ onTryInPlayground }: DocsPageProps) {
         <div className="docs-sidebar-title">Learn Ochre</div>
         <nav className="docs-nav">
           {DOC_SECTIONS.map((sec, idx) => (
-            <button
+            <a
               key={sec.id}
+              href={`/docs/${sec.id}`}
               className={`docs-nav-item ${
                 sec.id === current.id ? "active" : ""
               }`}
-              onClick={() => selectSection(sec.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                selectSection(sec.id);
+              }}
             >
               <span className="docs-nav-num">
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <span>{sec.title}</span>
-            </button>
+            </a>
           ))}
         </nav>
       </aside>

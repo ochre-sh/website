@@ -8,7 +8,12 @@ import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage from "./pages/AboutPage";
 import DocsPage from "./pages/DocsPage";
 
-type PageRoute = "/" | "/features" | "/benchmarks" | "/docs" | "/about";
+type PageRoute =
+  | { page: "home" }
+  | { page: "features" }
+  | { page: "benchmarks" }
+  | { page: "docs"; slug?: string }
+  | { page: "about" };
 
 interface RunResult {
   runId: number;
@@ -21,17 +26,22 @@ interface RunResult {
 const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
 
-function normalizeRoute(pathname: string): PageRoute {
-  if (pathname === "/features") return "/features";
-  if (pathname === "/benchmarks") return "/benchmarks";
-  if (pathname === "/docs") return "/docs";
-  if (pathname === "/about") return "/about";
-  return "/";
+function parseRoute(pathname: string): PageRoute {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  if (clean === "/features") return { page: "features" };
+  if (clean === "/benchmarks") return { page: "benchmarks" };
+  if (clean === "/about") return { page: "about" };
+  if (clean === "/docs") return { page: "docs" };
+  if (clean.startsWith("/docs/")) {
+    const slug = clean.slice("/docs/".length);
+    return { page: "docs", slug };
+  }
+  return { page: "home" };
 }
 
 export default function App() {
   const [route, setRoute] = useState<PageRoute>(() =>
-    normalizeRoute(window.location.pathname)
+    parseRoute(window.location.pathname)
   );
   const [wasmReady, setWasmReady] = useState(false);
   const [activeId, setActiveId] = useState(EXAMPLES[0].id);
@@ -42,16 +52,16 @@ export default function App() {
   const [isStriking, setIsStriking] = useState(false);
 
   const navigate = useCallback((path: string) => {
-    const next = normalizeRoute(path);
-    if (window.location.pathname !== next) {
-      window.history.pushState({}, "", next);
+    const next = parseRoute(path);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
     }
     setRoute(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   useEffect(() => {
-    const onPop = () => setRoute(normalizeRoute(window.location.pathname));
+    const onPop = () => setRoute(parseRoute(window.location.pathname));
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -162,7 +172,7 @@ export default function App() {
             <div className="nav-links">
               <a
                 href="/features"
-                className={route === "/features" ? "nav-active" : ""}
+                className={route.page === "features" ? "nav-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate("/features");
@@ -172,7 +182,7 @@ export default function App() {
               </a>
               <a
                 href="/benchmarks"
-                className={route === "/benchmarks" ? "nav-active" : ""}
+                className={route.page === "benchmarks" ? "nav-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate("/benchmarks");
@@ -182,17 +192,17 @@ export default function App() {
               </a>
               <a
                 href="/docs"
-                className={route === "/docs" ? "nav-active" : ""}
+                className={route.page === "docs" ? "nav-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
-                  navigate("/docs");
+                  navigate("/docs/getting-started");
                 }}
               >
                 Docs
               </a>
               <a
                 href="/about"
-                className={route === "/about" ? "nav-active" : ""}
+                className={route.page === "about" ? "nav-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate("/about");
@@ -219,7 +229,7 @@ export default function App() {
       </div>
 
       {/* Home Page */}
-      {route === "/" && (
+      {route.page === "home" && (
         <>
           <header className="hero-section">
             <div className="container">
@@ -436,25 +446,29 @@ export default function App() {
       )}
 
       {/* Dedicated Subpages */}
-      {route === "/features" && (
+      {route.page === "features" && (
         <main className="container">
           <FeaturesPage onNavigate={navigate} />
         </main>
       )}
 
-      {route === "/benchmarks" && (
+      {route.page === "benchmarks" && (
         <main className="container">
           <BenchmarksPage onNavigate={navigate} />
         </main>
       )}
 
-      {route === "/docs" && (
+      {route.page === "docs" && (
         <main className="container">
-          <DocsPage onTryInPlayground={handleTryInPlayground} />
+          <DocsPage
+            sectionSlug={route.slug}
+            onNavigate={navigate}
+            onTryInPlayground={handleTryInPlayground}
+          />
         </main>
       )}
 
-      {route === "/about" && (
+      {route.page === "about" && (
         <main className="container">
           <AboutPage onNavigate={navigate} />
         </main>
