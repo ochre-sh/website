@@ -1112,3 +1112,185 @@ a {
   font-size: 0.9rem;
   color: var(--muted);
 }
+
+/* Documentation / Learn Guide (/docs) */
+.docs-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 48px;
+  padding: 48px 0 32px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .docs-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.docs-sidebar {
+  position: sticky;
+  top: 28px;
+  border-right: 1px solid var(--border);
+  padding-right: 20px;
+}
+
+@media (max-width: 860px) {
+  .docs-sidebar {
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding-right: 0;
+    padding-bottom: 20px;
+  }
+}
+
+.docs-sidebar-title {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 14px;
+  padding-left: 10px;
+}
+
+.docs-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.docs-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.docs-nav-item:hover {
+  color: #ffffff;
+  background: #0c0c10;
+}
+
+.docs-nav-item.active {
+  color: #ffffff;
+  background: #121218;
+  border-color: var(--border);
+}
+
+.docs-nav-item.active .docs-nav-num {
+  color: var(--ochre-bright);
+}
+
+.docs-nav-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: #4f4f5c;
+}
+
+.docs-content {
+  min-width: 0;
+}
+
+.docs-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin-top: 40px;
+}
+
+.docs-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.docs-block h2 {
+  font-family: var(--display);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.docs-block p {
+  font-size: 0.94rem;
+  color: var(--muted);
+  line-height: 1.68;
+  margin-bottom: 16px;
+  max-width: 680px;
+}
+
+.try-chip {
+  background: rgba(245, 176, 65, 0.12);
+  color: var(--ochre-bright);
+  border: 1px solid rgba(245, 176, 65, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.try-chip:hover {
+  background: rgba(245, 176, 65, 0.22);
+}
+
+.docs-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 52px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #08080b;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pager-btn.right {
+  text-align: right;
+  margin-left: auto;
+}
+
+.pager-btn:hover {
+  border-color: #3a3a46;
+  background: #0e0e14;
+}
+
+.pager-dir {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ochre-bright);
+}
+
+.pager-name {
+  font-family: var(--display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #ffffff;
+}

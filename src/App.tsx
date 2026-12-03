@@ -6,8 +6,9 @@ import CodeEditor from "./CodeEditor";
 import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage from "./pages/AboutPage";
+import DocsPage from "./pages/DocsPage";
 
-type PageRoute = "/" | "/features" | "/benchmarks" | "/about";
+type PageRoute = "/" | "/features" | "/benchmarks" | "/docs" | "/about";
 
 interface RunResult {
   runId: number;
@@ -23,6 +24,7 @@ const INSTALL_CMD =
 function normalizeRoute(pathname: string): PageRoute {
   if (pathname === "/features") return "/features";
   if (pathname === "/benchmarks") return "/benchmarks";
+  if (pathname === "/docs") return "/docs";
   if (pathname === "/about") return "/about";
   return "/";
 }
@@ -124,6 +126,23 @@ export default function App() {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleTryInPlayground = useCallback(
+    (snippet: string) => {
+      setActiveId("custom");
+      setCode(snippet);
+      navigate("/");
+      if (wasmReady) {
+        execute(snippet, true);
+      }
+      window.setTimeout(() => {
+        document
+          .getElementById("playground")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    },
+    [navigate, wasmReady, execute]
+  );
+
   return (
     <div>
       {/* Minimal Top Bar */}
@@ -160,6 +179,16 @@ export default function App() {
                 }}
               >
                 Benchmarks
+              </a>
+              <a
+                href="/docs"
+                className={route === "/docs" ? "nav-active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("/docs");
+                }}
+              >
+                Docs
               </a>
               <a
                 href="/about"
@@ -419,6 +448,12 @@ export default function App() {
         </main>
       )}
 
+      {route === "/docs" && (
+        <main className="container">
+          <DocsPage onTryInPlayground={handleTryInPlayground} />
+        </main>
+      )}
+
       {route === "/about" && (
         <main className="container">
           <AboutPage onNavigate={navigate} />
@@ -446,6 +481,15 @@ export default function App() {
               }}
             >
               Benchmarks
+            </a>
+            <a
+              href="/docs"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/docs");
+              }}
+            >
+              Docs
             </a>
             <a
               href="/about"
