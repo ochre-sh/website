@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="ochre-outer" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="48%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+    <linearGradient id="ochre-core" x1="8" y1="7" x2="16" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+  <rect width="24" height="24" rx="5" fill="#09080b" />
+  <path
+    d="M12 3.2L19.4 7.6V16.4L12 20.8L4.6 16.4V7.6L12 3.2Z"
+    stroke="url(#ochre-outer)"
+    stroke-width="2"
+    stroke-linejoin="round"
+    fill="rgba(245, 158, 11, 0.14)"
+  />
+  <path
+    d="M12 7.8L15.7 12L12 16.2L8.3 12L12 7.8Z"
+    fill="url(#ochre-core)"
+  />
+</svg>
