@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ochre.sh/</loc><priority>1.0</priority></url>
-  <url><loc>https://ochre.sh/features</loc><priority>0.9</priority></url>
-  <url><loc>https://ochre.sh/benchmarks</loc><priority>0.9</priority></url>
-  <url><loc>https://ochre.sh/about</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/getting-started</loc><priority>0.9</priority></url>
-  <url><loc>https://ochre.sh/docs/variables</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/collections</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/control-flow</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/functions</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/structs-enums</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/errors</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/concurrency</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/toolchain</loc><priority>0.8</priority></url>
-  <url><loc>https://ochre.sh/docs/reference</loc><priority>0.9</priority></url>
+  <url><loc>https://ochrelang.org/</loc><priority>1.0</priority></url>
+  <url><loc>https://ochrelang.org/features</loc><priority>0.9</priority></url>
+  <url><loc>https://ochrelang.org/benchmarks</loc><priority>0.9</priority></url>
+  <url><loc>https://ochrelang.org/about</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/getting-started</loc><priority>0.9</priority></url>
+  <url><loc>https://ochrelang.org/docs/variables</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/collections</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/control-flow</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/functions</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/structs-enums</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/errors</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/concurrency</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/toolchain</loc><priority>0.8</priority></url>
+  <url><loc>https://ochrelang.org/docs/reference</loc><priority>0.9</priority></url>
 </urlset>
