@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { OchreCode } from "../ochreHighlight";
 
+interface RefRow {
+  sig: string;
+  ret: string;
+  desc: string;
+}
+
 interface DocSection {
   id: string;
   title: string;
@@ -11,6 +17,7 @@ interface DocSection {
     body: string;
     code?: string;
     runnable?: boolean;
+    table?: RefRow[];
   }>;
 }
 
@@ -394,6 +401,103 @@ ochre upgrade                # Upgrade to the latest release`,
       },
     ],
   },
+  {
+    id: "stdlib-reference",
+    title: "Built-ins & Stdlib Reference",
+    eyebrow: "10 · Reference",
+    lead: "Every built-in type and standard library function available out of the box in Ochre — no imports required.",
+    blocks: [
+      {
+        heading: "Built-in Types",
+        body: "Core value and container types built directly into Ochre's type checker and runtime.",
+        table: [
+          { sig: "Int", ret: "64-bit signed", desc: "Whole numbers like 42, -7, or 1_000_000." },
+          { sig: "Float", ret: "64-bit IEEE", desc: "Floating-point numbers like 3.14 or 0.5." },
+          { sig: "Bool", ret: "true | false", desc: "Boolean truth values used in if, while, and assert." },
+          { sig: "Str", ret: "UTF-8", desc: "Interpolated double-quoted \"...\" or raw single-quoted '...' strings." },
+          { sig: "Void", ret: "()", desc: "Returned by functions that produce no value (e.g., println)." },
+          { sig: "List<T>", ret: "[a, b, ...]", desc: "Ordered Copy-on-Write dynamic array." },
+          { sig: "Map<K, V>", ret: "#{k: v}", desc: "Ordered Copy-on-Write key-value map. Indexing returns V?." },
+          { sig: "T? (Option)", ret: "Some(v) | None", desc: "Explicit optional value — replaces null." },
+          { sig: "T!E (Result)", ret: "Ok(v) | Err(e)", desc: "Explicit fallible return type — works with ? and ??." },
+          { sig: "Task<T>", ret: "spawn { ... }", desc: "Handle to a parallel background task; await result with join(task)." },
+          { sig: "Channel<T>", ret: "channel()", desc: "Thread-safe message queue for send / recv / close." },
+        ],
+      },
+      {
+        heading: "I/O, Terminal & Environment",
+        body: "Print output, prompt for user input, read CLI arguments, and access environment variables.",
+        table: [
+          { sig: "print(val)", ret: "Void", desc: "Print any value to stdout without a trailing newline." },
+          { sig: "println(val)", ret: "Void", desc: "Print any value to stdout followed by a newline." },
+          { sig: "input(prompt: Str)", ret: "Str", desc: "Display prompt and read a line of text from stdin (CLI)." },
+          { sig: "args()", ret: "List<Str>", desc: "Return command-line arguments passed after the script name." },
+          { sig: "env(key: Str)", ret: "Str?", desc: "Read an environment variable (Some(val) or None)." },
+        ],
+      },
+      {
+        heading: "Conversions, Inspection & Testing",
+        body: "Convert between core types, check lengths/runtime types, and write assertions.",
+        table: [
+          { sig: "int(val)", ret: "Int", desc: "Convert Float, Str, or Bool into an Int." },
+          { sig: "float(val)", ret: "Float", desc: "Convert Int or Str into a Float." },
+          { sig: "str(val)", ret: "Str", desc: "Format any Ochre value as a Str." },
+          { sig: "len(val)", ret: "Int", desc: "Length of a Str (characters), List, or Map." },
+          { sig: "type_of(val)", ret: "Str", desc: "Return the runtime type name (e.g., \"Int\", \"List\", \"Struct\")." },
+          { sig: "assert(cond: Bool)", ret: "Void", desc: "Fail immediately if cond is false (used in ochre test)." },
+        ],
+      },
+      {
+        heading: "Collections, Strings & Files",
+        body: "Copy-on-Write collection operations, higher-order transforms, string utilities, and file I/O.",
+        table: [
+          { sig: "push(list, val)", ret: "List<T>", desc: "Return a new list with val appended (Copy-on-Write)." },
+          { sig: "keys(map)", ret: "List<Str>", desc: "Return all keys of a Map as a List<Str>." },
+          { sig: "contains(col, item)", ret: "Bool", desc: "Check if a Str, List, or Map contains item/key." },
+          { sig: "map(list, fn)", ret: "List<U>", desc: "Transform every element using a function or closure." },
+          { sig: "filter(list, fn)", ret: "List<T>", desc: "Keep elements where predicate fn(x) returns true." },
+          { sig: "reduce(list, init, fn)", ret: "U", desc: "Fold a list into a single value using fn(acc, x)." },
+          { sig: "split(s: Str, sep: Str)", ret: "List<Str>", desc: "Split a string by delimiter sep." },
+          { sig: "trim(s: Str)", ret: "Str", desc: "Strip leading and trailing whitespace." },
+          { sig: "read_file(path: Str)", ret: "Str!Str", desc: "Read a UTF-8 file from disk as a Result." },
+          { sig: "write_file(path, text)", ret: "Void!Str", desc: "Write text to a file on disk as a Result." },
+        ],
+      },
+      {
+        heading: "Concurrency, Time, JSON & HTTP",
+        body: "Parallel tasks, typed channels, timing, JSON encoding/decoding, and the built-in HTTP/1.1 server.",
+        table: [
+          { sig: "join(task)", ret: "T", desc: "Wait for a spawned Task to finish and return its value." },
+          { sig: "channel()", ret: "Channel<T>", desc: "Create a new thread-safe message channel." },
+          { sig: "send(ch, val)", ret: "Void", desc: "Send val into a channel." },
+          { sig: "recv(ch)", ret: "T?", desc: "Block until a value arrives (Some(v)), or None if closed." },
+          { sig: "close(ch)", ret: "Void", desc: "Close a channel so receivers stop waiting." },
+          { sig: "sleep(ms: Int)", ret: "Void", desc: "Pause the current task/thread for ms milliseconds." },
+          { sig: "clock()", ret: "Float", desc: "Current Unix timestamp in seconds." },
+          { sig: "json_parse(raw: Str)", ret: "Any!Str", desc: "Parse a JSON string into Ochre Maps, Lists, and primitives." },
+          { sig: "json_stringify(val)", ret: "Str", desc: "Serialize any Ochre value or struct into a JSON string." },
+          { sig: "http_serve(port, fn)", ret: "Void!Str", desc: "Start a concurrent HTTP/1.1 server on 127.0.0.1:port." },
+        ],
+      },
+      {
+        heading: "Try the standard library live",
+        body: "Experiment with Ochre's core built-ins directly in the browser playground.",
+        code: `fn main() {
+    let raw = "  ochre,rust,cranelift  "
+    let tags = split(trim(raw), ",")
+    let all = push(tags, "wasm")
+
+    println("type_of(all) = {type_of(all)}")
+    println("len(all)     = {len(all)}")
+    println("has rust?    = {contains(all, "rust")}")
+    println("int(\"42\")    = {int("42") + 8}")
+    println("float(7)     = {float(7) / 2.0}")
+    println("json         = {json_stringify(#{"tags": all})}")
+}`,
+        runnable: true,
+      },
+    ],
+  },
 ];
 
 interface DocsPageProps {
@@ -457,6 +561,22 @@ export default function DocsPage({ onTryInPlayground }: DocsPageProps) {
                 )}
               </div>
               <p>{block.body}</p>
+              {block.table && (
+                <div className="ref-table">
+                  <div className="ref-row ref-head">
+                    <span>Built-in</span>
+                    <span>Returns</span>
+                    <span>Description</span>
+                  </div>
+                  {block.table.map((row) => (
+                    <div key={row.sig} className="ref-row">
+                      <code className="ref-sig">{row.sig}</code>
+                      <code className="ref-ret">{row.ret}</code>
+                      <span className="ref-desc">{row.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {block.code && <OchreCode code={block.code} />}
             </section>
           ))}

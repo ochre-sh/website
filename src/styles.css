@@ -1294,3 +1294,62 @@ a {
   font-weight: 600;
   color: #ffffff;
 }
+
+/* Standard Library Reference Tables */
+.ref-table {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #07070a;
+  margin-bottom: 12px;
+}
+
+.ref-row {
+  display: grid;
+  grid-template-columns: 205px 125px 1fr;
+  gap: 16px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  align-items: baseline;
+  font-size: 0.86rem;
+}
+
+.ref-row:last-child {
+  border-bottom: none;
+}
+
+.ref-head {
+  background: #0e0e13;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ref-sig {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--ochre-bright);
+}
+
+.ref-ret {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: #7dd3fc;
+}
+
+.ref-desc {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .ref-head {
+    display: none;
+  }
+  .ref-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
