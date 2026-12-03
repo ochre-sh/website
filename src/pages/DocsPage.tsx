@@ -434,6 +434,11 @@ ochre upgrade                # Upgrade to the latest release`,
           { sig: "args()", ret: "List<Str>", desc: "Return command-line arguments passed after the script name." },
           { sig: "env(key: Str)", ret: "Str?", desc: "Read an environment variable (Some(val) or None)." },
         ],
+        code: `fn main() {
+    let name = input("Name: ")
+    let port = env("PORT") ?? "8080"
+    println("Hello {name}! Running on port {port} with args {args()}")
+}`,
       },
       {
         heading: "Conversions, Inspection & Testing",
@@ -446,6 +451,13 @@ ochre upgrade                # Upgrade to the latest release`,
           { sig: "type_of(val)", ret: "Str", desc: "Return the runtime type name (e.g., \"Int\", \"List\", \"Struct\")." },
           { sig: "assert(cond: Bool)", ret: "Void", desc: "Fail immediately if cond is false (used in ochre test)." },
         ],
+        code: `fn main() {
+    let n = int('42') + 8
+    let ratio = float(7) / 2.0
+    assert(n == 50)
+    println("n={n} ({type_of(n)}), ratio={ratio}, len={len(str(n))}")
+}`,
+        runnable: true,
       },
       {
         heading: "Collections, Strings & Files",
@@ -462,6 +474,15 @@ ochre upgrade                # Upgrade to the latest release`,
           { sig: "read_file(path: Str)", ret: "Str!Str", desc: "Read a UTF-8 file from disk as a Result." },
           { sig: "write_file(path, text)", ret: "Void!Str", desc: "Write text to a file on disk as a Result." },
         ],
+        code: `fn main() {
+    let tags = push(split(trim("  ochre,rust  "), ","), "cranelift")
+    println("tags={tags}, has rust={contains(tags, "rust")}")
+
+    // File I/O (CLI)
+    write_file("notes.txt", "Forged in Ochre")
+    let content = read_file("notes.txt") ?? "missing"
+    println("file: {content}")
+}`,
       },
       {
         heading: "Concurrency, Time, JSON & HTTP",
@@ -478,6 +499,56 @@ ochre upgrade                # Upgrade to the latest release`,
           { sig: "json_stringify(val)", ret: "Str", desc: "Serialize any Ochre value or struct into a JSON string." },
           { sig: "http_serve(port, fn)", ret: "Void!Str", desc: "Start a concurrent HTTP/1.1 server on 127.0.0.1:port." },
         ],
+        code: `// Example: Concurrent HTTP/1.1 JSON Web Server (ochre server.och)
+fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
+    let method = req["method"] ?? "GET"
+    let path = req["path"] ?? "/"
+    let body = req["body"] ?? ""
+
+    if method == "GET" && path == "/health" {
+        return #{
+            "content_type": "application/json",
+            "body": json_stringify(#{"status": "ok", "lang": "Ochre"}),
+        }
+    }
+
+    if method == "POST" && path == "/echo" {
+        let data = json_parse(body) ?? #{"raw": body}
+        return #{
+            "content_type": "application/json",
+            "body": json_stringify(#{"received": data}),
+        }
+    }
+
+    return #{
+        "content_type": "application/json",
+        "body": json_stringify(#{"error": "not found", "path": path}),
+    }
+}
+
+fn main() {
+    println("Server running at http://127.0.0.1:8080")
+    http_serve(8080, handle)
+}`,
+      },
+      {
+        heading: "Concurrency snippet (spawn + channel + sleep)",
+        body: "Run parallel background tasks and collect results over a typed channel without async/await.",
+        code: `fn main() {
+    let ch = channel()
+    let start = clock()
+
+    let job = spawn {
+        sleep(25)
+        send(ch, "forged in parallel")
+        close(ch)
+        return 200
+    }
+
+    let msg = recv(ch) ?? "empty"
+    let code = join(job)
+    println("{msg} (status={code}, elapsed={clock() - start}s)")
+}`,
       },
       {
         heading: "Try the standard library live",
