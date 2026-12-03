@@ -489,10 +489,10 @@ ochre upgrade                # Upgrade to the latest release`,
 
     println("type_of(all) = {type_of(all)}")
     println("len(all)     = {len(all)}")
-    println("has rust?    = {contains(all, "rust")}")
-    println("int(\"42\")    = {int("42") + 8}")
+    println("has rust?    = {contains(all, \"rust\")}")
+    println("int('42')    = {int('42') + 8}")
     println("float(7)     = {float(7) / 2.0}")
-    println("json         = {json_stringify(#{"tags": all})}")
+    println("json         = {json_stringify(#{\"tags\": all})}")
 }`,
         runnable: true,
       },
