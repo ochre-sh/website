@@ -7,6 +7,7 @@ import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage from "./pages/AboutPage";
 import DocsPage from "./pages/DocsPage";
+import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
 
 type PageRoute =
   | { page: "home" }
@@ -85,26 +86,28 @@ export default function App() {
             desc: "What Ochre is, why we built it, its 8-crate Rust compiler architecture, and the roadmap to v0.2.",
           };
         case "docs": {
-          const slug = route.slug ?? "getting-started";
-          const label = slug
-            .split("-")
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(" ");
+          const doc = resolveDocByPath(route.slug);
           return {
-            title: `${label} · Docs — Ochre`,
-            desc: `Learn Ochre (${label}): interactive guide, standard library reference, HTTP/JSON server examples, and CLI toolchain docs.`,
+            title: `${doc.meta.title} · Docs — Ochre`,
+            desc: doc.meta.description,
+            canonical: `https://ochrelang.org${doc.path}`,
           };
         }
         default:
           return {
             title: "Ochre — A language that forges fast",
             desc: "Ochre (.och) is a statically typed, general-purpose programming language written in Rust — zero null crashes, colorless concurrency, and 166x Cranelift native AOT.",
+            canonical: "https://ochrelang.org/",
           };
       }
     })();
     document.title = meta.title;
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) descEl.setAttribute("content", meta.desc);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl && "canonical" in meta && meta.canonical) {
+      canonEl.setAttribute("href", meta.canonical);
+    }
   }, [route]);
 
   const execute = useCallback((src: string, triggerStrike: boolean) => {
@@ -232,11 +235,11 @@ export default function App() {
                 Benchmarks
               </a>
               <a
-                href="/docs"
+                href={DEFAULT_DOC_PATH}
                 className={route.page === "docs" ? "nav-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
-                  navigate("/docs/getting-started");
+                  navigate(DEFAULT_DOC_PATH);
                 }}
               >
                 Docs
@@ -500,13 +503,12 @@ export default function App() {
       )}
 
       {route.page === "docs" && (
-        <main className="container">
-          <DocsPage
-            sectionSlug={route.slug}
-            onNavigate={navigate}
-            onTryInPlayground={handleTryInPlayground}
-          />
-        </main>
+        <DocsPage
+          slug={route.slug}
+          wasmReady={wasmReady}
+          onNavigate={navigate}
+          onTryCode={handleTryInPlayground}
+        />
       )}
 
       {route.page === "about" && (
