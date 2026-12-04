@@ -372,21 +372,22 @@ fn test_addition() {
       },
       {
         heading: "Compile to native machine code (ochre build)",
-        body: "Use ochre build to compile typed numeric/control-flow programs via Cranelift into a standalone native executable (~166x faster on fib(35)).",
+        body: "Use ochre build to compile typed numeric/control-flow programs (Int, Float, Bool, Str literals, functions, recursion, loops, short-circuit &&/||, print/println) via Cranelift into a native executable linked against system libc (requires cc). Structs, collections, closures, channels, and http_serve run on the bytecode VM.",
         code: `ochre build examples/bench_fib.och -o fib
 ./fib
 
 # Full CLI reference
-ochre <file.och>             # Run on bytecode VM
-ochre build <file> [-o out]  # Native Cranelift executable
-ochre test [path]            # Run all fn test_*() suites
-ochre fmt <file> [-w]        # Canonical code formatter
-ochre check <file>           # Type-check only
-ochre init [name]            # Scaffold ochre.toml project
-ochre disasm <file>          # Inspect bytecode
-ochre lsp                    # Language Server over stdio
-ochre repl                   # Interactive REPL
-ochre upgrade                # Upgrade to the latest release`,
+ochre <file.och> [args...]          # Run on bytecode VM with script args
+ochre run <file> [-- args...]       # Explicit run subcommand with script args
+ochre build <file> [-o out]         # Native Cranelift executable (requires cc)
+ochre test [path]                   # Run all fn test_*() suites
+ochre fmt <file> [-w]               # Canonical formatter (preserves comments & raw strings)
+ochre check <file>                  # Type-check only
+ochre init [name]                   # Scaffold ochre.toml project
+ochre disasm <file>                 # Inspect bytecode
+ochre lsp                           # Language Server over stdio
+ochre repl                          # Interactive REPL
+ochre upgrade                       # Upgrade to the latest SHA-256 verified release`,
       },
       {
         heading: "Editor support (Zed & VS Code)",
@@ -520,6 +521,7 @@ fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
     }
 
     return #{
+        "status": "404",
         "content_type": "application/json",
         "body": json_stringify(#{"error": "not found", "path": path}),
     }
@@ -527,6 +529,8 @@ fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
 
 fn main() {
     println("Server running at http://127.0.0.1:8080")
+    // Handler must take 1 argument (req). Response "status" accepts Int (200..=599)
+    // or numeric Str ("200".."599"); 204/304 responses are sent body-less.
     http_serve(8080, handle)
 }`,
       },
