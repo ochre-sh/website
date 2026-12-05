@@ -70,6 +70,19 @@ for (const doc of docs) {
 }
 check(/<h1>Ochre Documentation<\/h1>/.test(htmlByPath.get("/docs")), "/docs: missing static index");
 
+const about = htmlByPath.get("/about");
+check(about.includes('rel="canonical" href="https://ochrelang.org/about"'), "/about: wrong canonical URL");
+check(about.includes('"@type":"AboutPage"') && about.includes(`Release v${release.version}`), "/about: missing page or release metadata");
+check(about.includes("<h1 class=\"subpage-title\">A language that forges fast.</h1>"), "/about: missing static hero");
+for (const section of ["why", "philosophy", "how", "today", "roadmap", "open", "try"]) {
+  check(about.includes(`id="${section}"`), `/about: missing static section #${section}`);
+}
+for (const href of ["/docs/learn/five-minute-tour", "/docs", "/playground", "/docs/internals/architecture",
+  "/docs/reference/known-issues", "/docs/reference/compatibility-matrix",
+  "https://github.com/ochre-sh/ochre", "https://github.com/ochre-sh/ochre/issues"]) {
+  check(attr(about, "href").includes(href), `/about: missing static link to ${href}`);
+}
+
 let internalCount = 0;
 for (const [route, html] of htmlByPath) {
   const url = new URL(route, site);
@@ -106,6 +119,7 @@ check(sitemapUrls.length === pages.length, "Sitemap does not match known routes"
 for (const route of pages) check(sitemapUrls.includes(`${site.origin}${route}`), `Sitemap missing ${route}`);
 check(robots.includes(`Sitemap: ${site.origin}/sitemap.xml`), "Robots sitemap URL missing");
 check(llms.includes(`(v${release.version})`) && llmsFull.includes(`Release: v${release.version}`), "Crawler docs release metadata missing");
+check(llms.includes(`[About Ochre](${site.origin}/about)`), "llms.txt missing About page");
 for (const doc of docs) {
   check(llms.includes(`(${site.origin}${doc.path})`), `llms.txt missing ${doc.path}`);
   check(llmsFull.includes(`URL: ${site.origin}${doc.path}`), `llms-full.txt missing ${doc.path}`);
@@ -124,7 +138,7 @@ if (extra.length) {
   if (extra.length !== 2 || extra[0] !== "--origin") throw new Error("Use --origin https://your-preview.example");
   const origin = new URL(extra[1]);
   const responses = [
-    ...pages.map((url) => ({ url, status: 200, content: url.startsWith("/docs") ? /<main\b/ : null })),
+    ...pages.map((url) => ({ url, status: 200, content: url === "/about" ? /Where Ochre stands today/ : url.startsWith("/docs") ? /<main\b/ : null })),
     ...assets.map((url) => ({ url, status: 200 })),
     ...[...aliases].map(([url, location]) => ({ url, status: 301, location })),
     { url: "/docs/definitely-not-a-chapter-docs-qa", status: 404, content: /Documentation page not found/ },

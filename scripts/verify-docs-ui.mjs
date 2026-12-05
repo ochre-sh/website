@@ -116,6 +116,72 @@ try {
   assert.equal((await noJs.goto(base + "/docs/not-a-real-chapter", { waitUntil: "domcontentloaded" })).status(), 404);
   await noJs.getByRole("heading", { level: 1, name: /not found/i }).waitFor(wait);
   console.log("PASS: generated tutorial and 404 are meaningful with JavaScript disabled");
+
+  const aboutHeadings = [
+    "Why Ochre exists", "Design philosophy", "How Ochre works", "Where Ochre stands today",
+    "Roadmap", "Building in the open", "Try Ochre",
+  ];
+  const executionPaths = ["Bytecode VM", "Native AOT · experimental", "Browser WASM runtime"];
+  async function checkAbout(page) {
+    const article = page.locator("article.about-page");
+    await article.getByRole("heading", { level: 1, name: "A language that forges fast." }).waitFor(wait);
+    assert.deepEqual(await article.getByRole("heading", { level: 2 }).allTextContents(), aboutHeadings);
+    const frontend = article.getByRole("list", { name: "Source and shared frontend" });
+    assert.deepEqual(await frontend.locator("strong").allTextContents(), ["Ochre source", "Parser", "Type checker"]);
+    const paths = article.getByRole("list", { name: "Execution paths" });
+    assert.deepEqual(await paths.locator("strong").allTextContents(), executionPaths);
+    return article;
+  }
+
+  assert.equal((await noJs.goto(base + "/about", { waitUntil: "domcontentloaded" })).status(), 200);
+  const staticAbout = await checkAbout(noJs);
+  const staticArticle = await staticAbout.textContent();
+  assert.equal(await noJs.locator('link[rel="canonical"]').getAttribute("href"), "https://ochrelang.org/about");
+  await staticAbout.getByRole("link", { name: "Five-minute tour" }).click(wait);
+  await noJs.waitForURL(new RegExp(tour + "$"), wait);
+  await noJs.getByRole("heading", { name: "Five-minute interactive tour", level: 1 }).waitFor(wait);
+  console.log("PASS: full About story and architecture are pre-rendered; the tour link works without JavaScript");
+
+  await desktop.goto(base + "/about", { waitUntil: "domcontentloaded" });
+  await desktop.locator("footer").waitFor(wait); // client has replaced the static shell
+  const desktopAbout = await checkAbout(desktop);
+  assert.equal(await desktopAbout.textContent(), staticArticle, "client and static About copy must match");
+  const desktopTargets = await desktopAbout.locator(".about-flow-targets > li").evaluateAll(nodes =>
+    nodes.map(node => node.getBoundingClientRect().top));
+  assert.equal(new Set(desktopTargets).size, 1, "desktop diagram should show three paths side by side");
+  const cta = desktopAbout.getByRole("region", { name: "Try Ochre" });
+  const ctaLinks = cta.getByRole("link");
+  assert.deepEqual(await ctaLinks.allTextContents(), ["Five-minute tour", "Documentation", "Playground", "GitHub repository", "Issue tracker"]);
+  await ctaLinks.first().focus();
+  for (const name of await ctaLinks.allTextContents()) {
+    assert.equal(await desktop.locator(":focus").textContent(), name);
+    assert.equal(await desktop.locator(":focus").evaluate(el => getComputedStyle(el).outlineStyle), "solid");
+    await desktop.keyboard.press("Tab");
+  }
+  await cta.getByRole("link", { name: "Playground" }).focus();
+  await desktop.keyboard.press("Enter");
+  await desktop.waitForURL(base + "/playground", wait);
+  await desktop.getByRole("heading", { level: 2, name: "Run Ochre in your browser" }).waitFor(wait);
+  console.log("PASS: desktop About diagram, matching static/client content, and keyboard-accessible links");
+
+  for (const width of [320, 390]) {
+    await mobile.setViewportSize({ width, height: 844 });
+    await mobile.goto(base + "/about", { waitUntil: "domcontentloaded" });
+    await mobile.locator("footer").waitFor(wait);
+    const mobileAbout = await checkAbout(mobile);
+    const layout = await mobileAbout.evaluate((article) => {
+      const targets = Array.from(article.querySelectorAll(".about-flow-targets > li"), node => node.getBoundingClientRect());
+      const links = Array.from(article.querySelectorAll(".about-cta a"), node => node.getBoundingClientRect());
+      return {
+        stacked: targets.every((rect, i) => i === 0 || rect.top >= targets[i - 1].bottom),
+        wideEnough: [...targets, ...links].every(rect => rect.left >= 0 && rect.right <= innerWidth + 1),
+        tappable: links.every(rect => rect.height >= 44),
+        noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+      };
+    });
+    assert.deepEqual(layout, { stacked: true, wideEnough: true, tappable: true, noOverflow: true });
+  }
+  console.log("PASS: 320px and 390px About layouts stack the diagram and keep touch targets within the viewport");
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
