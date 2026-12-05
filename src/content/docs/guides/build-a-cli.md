@@ -4,22 +4,21 @@ section: guides
 slug: build-a-cli
 order: 1
 eyebrow: Guides · 01
-description: Build a command-line log filter tool in Ochre using args(), read_file(), Result error handling, and clean subcommand dispatch.
+description: Build a command-line log filter with arguments, file reads, line numbers, and Result error handling.
 status: stable-alpha
 ---
 
-In this guide you will build `loggrep.och`, a real command-line tool that reads a file path and search term from `args()`, handles missing files gracefully via `Result`, and prints matching lines with line numbers.
+Build a log filter that takes a filename and a search term, then prints matching lines with their original line numbers. You need Ochre alpha.4 and a terminal; the browser playground cannot read a file from your computer.
 
-## What You Will Use
+## Step 1: Decide what the command accepts
 
-- `args()` — reads trailing CLI arguments forwarded via `ochre run loggrep.och -- <file> <query>` or `ochre loggrep.och <file> <query>`
-- `read_file(path)` — returns `Str!Str`
-- `split`, `contains`, `len` — built-in string/list helpers
-- `Result` (`T!E`) and `?` error propagation
+Use two arguments: the filename and the search term. Check the size of `args()` before indexing. Quote a search term containing spaces in your shell. Matching is case-sensitive; `ERROR` is not the same as `error`.
 
-## Complete Implementation (`loggrep.och`)
+## Step 2: Read the file and report matches
 
-```ochre check
+Save this as `loggrep.och`. `read_file(path)?` stops the search early if the file cannot be read. The loop increments the line number even when a line does not match, so output points back to the original file. The caller matches on `Ok` and `Err` to decide what to print.
+
+```ochre cli {"stdout":"2: ERROR disk full\n4: ERROR timeout\n--- Found 2 matching line(s) ---\n","stdin":"","args":["server.log","ERROR"],"filename":"loggrep.och","files":{"server.log":"INFO boot\nERROR disk full\nINFO ready\nERROR timeout\n"}}
 fn search_file(path: Str, query: Str) -> Int!Str {
     let contents = read_file(path)?
     let lines = split(contents, "\n")
@@ -53,29 +52,28 @@ fn main() {
 }
 ```
 
-## Running Your CLI
+## Step 3: Make a fixture and try it
 
 ```bash
-# Direct shorthand
-ochre loggrep.och server.log ERROR
-
-# Explicit run subcommand (also supports flags starting with `-`)
+printf 'INFO boot\nERROR disk full\nINFO ready\nERROR timeout\n' > server.log
 ochre run loggrep.och -- server.log ERROR
 ```
 
-### Example Output
+You should see:
 
 ```text
-14: 2026-12-04 ERROR database connection timeout
-29: 2026-12-04 ERROR retry limit exceeded
+2: ERROR disk full
+4: ERROR timeout
 --- Found 2 matching line(s) ---
 ```
 
-## Testing the Core Logic
+Run the same command with `WARN` to see zero matches, or replace the filename with `missing.log` to see the file error. If the file exists elsewhere, pass its path relative to your current directory or use an absolute path. This sample prints errors; it does not promise nonzero exit codes for shell automation.
 
-You can extract line matching into a pure function and test it with `ochre test` without touching the filesystem:
+## Step 4: Test matching without a file
 
-```ochre runnable
+This smaller program uses in-memory text to isolate the matching behavior. Its assertion fails if the count changes.
+
+```ochre runnable {"stdout":"matched 2 error lines\n"}
 fn count_matches(text: Str, query: Str) -> Int {
     let lines = split(text, "\n")
     let hits = filter(lines, (line) => contains(line, query))
@@ -89,3 +87,5 @@ fn main() {
     println("matched {found} error lines")
 }
 ```
+
+Next, try extracting the two implementations' matching condition into one helper so you can test the same code the command uses.

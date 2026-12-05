@@ -48,7 +48,7 @@ error: conflicting return types in `spawn` block: expected `Int`, found `Void`
 ```
 
 **Cause:** A `spawn` block returns a value on one branch while another path falls through without returning, or returns two incompatible types.
-**Fix:** Ensure every execution path in the `spawn` block returns the same type.
+**Fix:** Ensure every reachable path returns the same type. If even an exhaustive if/else triggers this error, use an unconditional trailing return as shown in [Known Issues](/docs/reference/known-issues#exhaustive-task-and-function-returns-can-look-like-fallthrough).
 
 ### `?` Propagation Mismatch
 
@@ -67,4 +67,4 @@ error: `http_serve` callback expects 1 parameter(s), found 0
 ```
 
 **Cause:** Passing a handler function or closure that does not accept the request map argument, or returns a non-`Map` value.
-**Fix:** Use `(req) => #{ "status": "200", "body": "..." }` or `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`.
+**Fix:** Use a handler of the form `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`. See the [HTTP contract](/docs/reference/stdlib#http-handler-contract) for valid response fields. Error messages may point at a caller: a [worker failure can highlight join](/docs/reference/known-issues#worker-failure-points-at-join).

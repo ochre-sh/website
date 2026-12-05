@@ -1,0 +1,153 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseDoc, parseMarkdownBlocks } from "../src/docs/markdown.ts";
+import { docRedirects } from "../src/docs/routes.ts";
+
+// Focused parser regressions: literal pipes must not shift columns, and
+// collapsible chapter snippets share the document's anchor namespace.
+const table = parseMarkdownBlocks([
+  "| Expression | Note |",
+  "| --- | --- |",
+  "| `left || right` | bool |",
+  String.raw`| escaped \| separator | still one cell |`,
+].join("\n"))[0];
+assert.deepEqual(table.rows, [["`left || right`", "bool"], ["escaped | separator", "still one cell"]]);
+const anchored = parseMarkdownBlocks("## Try it\n<details>\n<summary>Open</summary>\n## Try it\n</details>");
+assert.equal(anchored[0].id, "try-it");
+assert.equal(anchored[1].blocks[0].id, "try-it-1");
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dist = path.join(root, "dist");
+const release = JSON.parse(fs.readFileSync(path.join(root, "src/docs/release.json"), "utf8"));
+const site = new URL("https://ochrelang.org");
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+  entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+const docs = walk(path.join(root, "src/content/docs")).filter((file) => file.endsWith(".md"))
+  .map((file) => parseDoc(fs.readFileSync(file, "utf8")));
+const pages = ["/", "/docs", "/about", "/benchmarks", "/features", "/playground", ...docs.map((doc) => doc.path)];
+const assets = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"];
+const errors = [];
+const check = (ok, error) => { if (!ok) errors.push(error); };
+const htmlPath = (route) => path.join(dist, ...route.split("/").filter(Boolean), "index.html");
+const relativePath = (route) => path.join(dist, ...route.split("/").filter(Boolean));
+const read = (file) => {
+  if (fs.existsSync(file) && fs.statSync(file).isFile()) return fs.readFileSync(file, "utf8");
+  errors.push(`Missing ${path.relative(root, file)}`);
+  return "";
+};
+const unescape = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) =>
+  ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[name]);
+const attr = (html, name) => [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, "g"))].map((m) => unescape(m[1]));
+
+const aliases = new Map();
+for (const line of read(path.join(dist, "_redirects")).trim().split("\n").filter(Boolean)) {
+  const [from, to, status] = line.split(/\s+/);
+  check(!aliases.has(from), `Duplicate redirect ${from}`);
+  check(status === "301", `Not a permanent redirect: ${line}`);
+  check(pages.includes(to), `Redirect points to missing route ${to}`);
+  aliases.set(from, to);
+}
+for (const [slug, target] of Object.entries(docRedirects(docs))) {
+  for (const suffix of ["", "/"]) {
+    const legacy = `/docs/${slug}${suffix}`;
+    check(aliases.get(legacy) === target, `${legacy} should redirect to ${target}`);
+  }
+}
+
+const htmlByPath = new Map(pages.map((route) => [route, read(htmlPath(route))]));
+for (const doc of docs) {
+  const html = htmlByPath.get(doc.path);
+  const ids = attr(html, "id");
+  const h1s = [...html.matchAll(/<h1\b[^>]*>([^<]+)<\/h1>/g)].map((m) => unescape(m[1]));
+  check(h1s.length === 1 && h1s[0] === doc.meta.title, `${doc.path}: missing or incorrect static h1`);
+  check(html.includes('class="docs-prose"') && html.includes("<article"), `${doc.path}: missing static article`);
+  check(html.includes(`rel="canonical" href="${site.origin}${doc.path}"`), `${doc.path}: unexpected canonical URL`);
+  check(html.includes(`Release v${release.version}`) && html.includes(`"version":"${release.version}"`), `${doc.path}: wrong release metadata`);
+  check(JSON.stringify(ids) === JSON.stringify([...new Set(ids)]), `${doc.path}: duplicate anchor IDs`);
+  for (const heading of doc.headings) check(ids.includes(heading.id), `${doc.path}: missing #${heading.id}`);
+}
+check(/<h1>Ochre Documentation<\/h1>/.test(htmlByPath.get("/docs")), "/docs: missing static index");
+
+let internalCount = 0;
+for (const [route, html] of htmlByPath) {
+  const url = new URL(route, site);
+  for (const href of attr(html, "href")) {
+    if (!href || href.startsWith("mailto:") || href.startsWith("javascript:")) continue;
+    let target;
+    try { target = new URL(href, url); }
+    catch { errors.push(`${route}: invalid URL ${href}`); continue; }
+    if (target.origin !== site.origin) continue;
+    internalCount++;
+    const pathname = aliases.get(target.pathname) ?? (target.pathname.replace(/\/+$/, "") || "/");
+    const targetHtml = htmlByPath.get(pathname);
+    if (targetHtml !== undefined) {
+      if (target.hash) {
+        let fragment;
+        try { fragment = decodeURIComponent(target.hash.slice(1)); }
+        catch { errors.push(`${route}: malformed hash in ${href}`); continue; }
+        check(attr(targetHtml, "id").includes(fragment), `${route}: unresolved anchor ${href}`);
+      }
+    } else {
+      const file = relativePath(pathname);
+      check(fs.existsSync(file) && fs.statSync(file).isFile(), `${route}: unresolved internal link ${href}`);
+    }
+  }
+}
+
+const sitemap = read(path.join(dist, "sitemap.xml"));
+const robots = read(path.join(dist, "robots.txt"));
+const llms = read(path.join(dist, "llms.txt"));
+const llmsFull = read(path.join(dist, "llms-full.txt"));
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+check(new Set(sitemapUrls).size === sitemapUrls.length, "Sitemap contains duplicate URLs");
+check(sitemapUrls.length === pages.length, "Sitemap does not match known routes");
+for (const route of pages) check(sitemapUrls.includes(`${site.origin}${route}`), `Sitemap missing ${route}`);
+check(robots.includes(`Sitemap: ${site.origin}/sitemap.xml`), "Robots sitemap URL missing");
+check(llms.includes(`(v${release.version})`) && llmsFull.includes(`Release: v${release.version}`), "Crawler docs release metadata missing");
+for (const doc of docs) {
+  check(llms.includes(`(${site.origin}${doc.path})`), `llms.txt missing ${doc.path}`);
+  check(llmsFull.includes(`URL: ${site.origin}${doc.path}`), `llms-full.txt missing ${doc.path}`);
+}
+for (const [file, heading] of [["404.html", "Page not found"], ["docs/404.html", "Documentation page not found"]]) {
+  const html = read(path.join(dist, file));
+  check(html.includes(`<h1>${heading}</h1>`) && html.includes('content="noindex"') && !html.includes("<script"),
+    `${file}: missing noindex or static not-found heading`);
+}
+const worker = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
+check(worker.assets.not_found_handling === "404-page" && worker.assets.html_handling === "drop-trailing-slash",
+  "Workers assets must serve custom 404s and canonical slashless HTML");
+
+const extra = process.argv.slice(2);
+if (extra.length) {
+  if (extra.length !== 2 || extra[0] !== "--origin") throw new Error("Use --origin https://your-preview.example");
+  const origin = new URL(extra[1]);
+  const responses = [
+    ...pages.map((url) => ({ url, status: 200, content: url.startsWith("/docs") ? /<main\b/ : null })),
+    ...assets.map((url) => ({ url, status: 200 })),
+    ...[...aliases].map(([url, location]) => ({ url, status: 301, location })),
+    { url: "/docs/definitely-not-a-chapter-docs-qa", status: 404, content: /Documentation page not found/ },
+    { url: "/definitely-not-a-page-docs-qa", status: 404, content: /Page not found/ },
+  ];
+  for (const item of responses) {
+    try {
+      const response = await fetch(new URL(item.url, origin), { redirect: "manual", signal: AbortSignal.timeout(10000) });
+      check(response.status === item.status, `HTTP ${item.url}: ${response.status}, expected ${item.status}`);
+      if (item.location) {
+        const location = response.headers.get("location");
+        check(location && new URL(location, origin).pathname === item.location, `HTTP ${item.url}: wrong redirect to ${location}`);
+      }
+      if (item.content) check(item.content.test(await response.text()), `HTTP ${item.url}: missing expected HTML`);
+      else await response.body?.cancel();
+    } catch (error) { errors.push(`HTTP ${item.url}: ${error.message}`); }
+  }
+  console.log(`Probed ${responses.length} HTTP responses on ${origin.origin}`);
+}
+
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log(`Verified ${docs.length} chapters, ${pages.length} generated HTML routes, ${aliases.size} redirects, ${internalCount} internal links/anchors, 4 crawler files, and 2 static 404 pages.`);
+}

@@ -4,20 +4,20 @@ section: learn
 slug: concurrency-and-channels
 order: 13
 eyebrow: Learn · 13
-description: Run parallel tasks with spawn and join, and coordinate safely across threads using typed Channel<T> queues without async/await coloring.
+description: Start independent jobs with spawn and join, then send typed values between jobs in the CLI VM.
 status: stable-alpha
 ---
 
-Ochre implements **colorless concurrency**: any function can launch parallel work with `spawn { ... }`, await its typed result with `join(task)`, and stream messages through `Channel<T>` — without splitting your program into `async` and sync functions.
+Two independent jobs can start before either finishes. Use `spawn` to start them and `join` when you need their results. This does not require an `async` function. Add a channel when a job needs to send results before it finishes.
 
 > [!NOTE] Runtime Support
-> `spawn`, `join`, `channel`, `send`, `recv`, `close`, and `sleep` run on the native CLI bytecode VM (`ochre run`) using OS threads. They are not available in single-threaded WebAssembly or the current Cranelift AOT subset.
+> `spawn`, `join`, `channel`, `send`, `recv`, `close`, and `sleep` run on the native CLI bytecode VM (`ochre run`) using OS threads. They are not available in the browser playground or the current Cranelift AOT subset. Copy the example to a file such as `workers.och` and run `ochre run workers.och`.
 
 ## Spawning Typed Tasks (`Task<T>`)
 
 `spawn { ... }` launches a background task and returns a `Task<T>` handle. The type checker infers `T` automatically from both explicit `return` statements and implicit tail expressions:
 
-```ochre check
+```ochre cli {"stdout":"total=369\n"}
 fn compute(n: Int) -> Int {
     return n * n
 }
@@ -44,7 +44,7 @@ total=369
 
 Create a channel with `let ch: Channel<Int> = channel()`. Producers call `send(ch, val)` and finish with `close(ch)`. Consumers call `recv(ch)`, which returns `Some(val)` for each message and `None` once the channel is closed and drained:
 
-```ochre check
+```ochre cli {"stdout":"received: job-1 done\nreceived: job-2 done\nworker finished 2 jobs\n"}
 fn main() {
     let ch: Channel<Str> = channel()
 
@@ -83,7 +83,7 @@ worker finished 2 jobs
 
 ### 1. Sending the wrong type on a typed channel
 
-```ochre error
+```ochre error {"diagnostic":"cannot send `Str` on `Channel<Int>`"}
 fn main() {
     let ch: Channel<Int> = channel()
     send(ch, "not an int")
@@ -94,7 +94,7 @@ The compiler catches this statically: `cannot send 'Str' on 'Channel<Int>'`.
 
 ### 2. Conflicting or partial return paths inside `spawn`
 
-```ochre error
+```ochre error {"diagnostic":"conflicting return types in `spawn` block: expected `Int`, found `Str`"}
 fn main() {
     let t = spawn {
         if true {
@@ -110,7 +110,7 @@ The compiler reports: `conflicting return types in 'spawn' block: expected 'Int'
 
 ## Practical Use Case: Parallel Fan-Out
 
-Spawn one task per independent unit of work (such as hashing files, checking URLs, or computing partitions), collect their handles, and `join` them to aggregate results cleanly.
+For a small batch, start independent calculations before joining them. Keep the number of simultaneous tasks bounded for large inputs: CLI VM tasks use OS threads, not Go-style lightweight goroutines. If a channel loop stops printing and never exits, check that the producer reaches `close(ch)` on every normal exit path.
 
 ## Exercise
 
@@ -119,7 +119,7 @@ Write a CLI program that spawns two tasks: one computing the sum of `1..50` and 
 <details>
 <summary>Show Solution</summary>
 
-```ochre check
+```ochre cli {"stdout":"total=5050\n"}
 fn sum_range(start: Int, end: Int) -> Int {
     var acc = 0
     for i in start..end {

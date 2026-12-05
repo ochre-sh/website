@@ -4,99 +4,33 @@ section: learn
 slug: what-is-ochre
 order: 1
 eyebrow: Learn · 01
-description: An introduction to Ochre — a statically typed, general-purpose programming language written in Rust with Copy-on-Write safety, colorless concurrency, and Cranelift native compilation.
+description: See where Ochre fits, run a tiny program, and choose what to learn next.
 status: stable-alpha
 ---
 
-**Ochre** (`.och`) is a statically typed, general-purpose programming language written in Rust. It is designed to combine the approachable, low-ceremony ergonomics of TypeScript and Go with the compile-time safety guarantees of Rust — packaged inside a single self-contained binary.
+Suppose you want to write a small command-line tool. A missing setting should have a sensible default, a typo should be caught before you ship, and changing the current settings shouldn't rewrite a saved copy. Ochre gives you tools to express those choices in the program rather than relying on conventions.
 
-> [!NOTE] Current Release Status (`v0.1.0-alpha.4`)
-> Ochre is in active developer preview. The bytecode VM, static type checker, formatter, test runner, LSP, and WebAssembly playground are ready for experimentation. Native Cranelift AOT (`ochre build`) currently supports the core typed numeric and control-flow subset; see [VM, AOT and WASM Compatibility](/docs/reference/compatibility-matrix) for exact coverage.
+Ochre is a statically typed language written in Rust. Its source files end in `.och`. Use the browser playground to try small programs, or use the `ochre` CLI to check and run files on the virtual machine (VM).
 
-## What Makes Ochre Different
+## Run one line
 
-Most languages force an early trade-off between **fast iteration**, **static safety**, and **predictable runtime behavior**:
+Press **Run**. Then press **Edit**, change the word `Ochre`, and run it again. You don't need to install anything for this example.
 
-- **No `null`, no uncaught exceptions:** Optionality is modeled with `T?` (`Some(v)` / `None`), and fallible operations return `T!E` (`Ok(v)` / `Err(e)`). You propagate errors with `?` or provide defaults with `??`.
-- **Deep immutability + Copy-on-Write (`let` vs `var`):** Bindings are immutable by default. Mutable `var` collections use thread-safe Copy-on-Write (`Arc`) value semantics, so aliased snapshots never mutate unexpectedly — without needing lifetime annotations.
-- **Colorless concurrency:** Spawn parallel work with `spawn { ... }` and exchange typed messages over `Channel<T>` without splitting your codebase into `async` and non-`async` functions.
-- **One binary, complete toolchain:** `ochre` ships with the bytecode VM, Cranelift AOT compiler (`ochre build`), formatter (`ochre fmt`), test runner (`ochre test`), project scaffolder (`ochre init`), REPL (`ochre repl`), and Language Server (`ochre lsp`).
-
-## A Quick Taste of Ochre
-
-Run this interactive example right in your browser using Ochre's WebAssembly runtime:
-
-```ochre runnable
-struct TaskItem {
-    title: Str,
-    done: Bool,
-}
-
-impl TaskItem {
-    fn label(self) -> Str {
-        let icon = if self.done { "✓" } else { "○" }
-        return "{icon} {self.title}"
-    }
-}
-
+```ochre runnable {"stdout":"Hello, Ochre!\n"}
 fn main() {
-    let tasks = [
-        TaskItem { title: "Learn Ochre syntax", done: true },
-        TaskItem { title: "Build a JSON API", done: false },
-    ]
-    for item in tasks {
-        println(item.label())
-    }
+    println("Hello, Ochre!")
 }
 ```
 
-### Expected Output
+Expected output: `Hello, Ochre!`. `main` is where this program starts; `println` prints a line and moves to the next one.
 
-```text
-✓ Learn Ochre syntax
-○ Build a JSON API
-```
+## What to learn next
 
-## How This Documentation Is Organized
+- **[Five-minute tour](/docs/learn/five-minute-tour)**: Edit and run four short programs. See the difference between changing a variable, looking up a value that might not exist, and editing a copy.
+- **[Installation & first program](/docs/learn/installation-and-first-program)**: Get a working CLI and learn the commands you will actually use.
+- Already use JavaScript, TypeScript, Python, Go, or Rust? Read **[How Ochre compares](/docs/learn/why-ochre)**.
+- **[Guides](/docs/guides/build-a-cli)**: Build a CLI, API, or concurrent worker. Start here after you can run a file.
+- **[Reference](/docs/reference/syntax)** and **[Internals](/docs/internals/architecture)**: Look up a rule or explore the runtime and compiler. Neither is a prerequisite for Learn.
 
-| Area | Best For |
-| :--- | :--- |
-| **[Learn](/docs/learn/what-is-ochre)** | Reading chapter-by-chapter to build a mental model of Ochre from scratch. |
-| **[Guides](/docs/guides/build-a-cli)** | Building complete CLI tools, JSON REST APIs, concurrent workers, and native binaries. |
-| **[Reference](/docs/reference/syntax)** | Looking up exact syntax, operators, built-ins, CLI flags, and diagnostics. |
-| **[Internals](/docs/internals/architecture)** | Understanding how Ochre's compiler, bytecode VM, CoW memory, and Cranelift backend work. |
-
-## Exercise
-
-Modify the runnable example above to add a third `TaskItem` with `done: true` and print the total number of tasks using `len(tasks)`.
-
-<details>
-<summary>Show Solution</summary>
-
-```ochre runnable
-struct TaskItem {
-    title: Str,
-    done: Bool,
-}
-
-impl TaskItem {
-    fn label(self) -> Str {
-        let icon = if self.done { "✓" } else { "○" }
-        return "{icon} {self.title}"
-    }
-}
-
-fn main() {
-    let tasks = [
-        TaskItem { title: "Learn Ochre syntax", done: true },
-        TaskItem { title: "Build a JSON API", done: false },
-        TaskItem { title: "Write unit tests", done: true },
-    ]
-    for item in tasks {
-        println(item.label())
-    }
-    println("Total tasks: {len(tasks)}")
-}
-```
-
-</details>
+> [!NOTE] Ochre is an alpha
+> The browser playground is not the full CLI. For example, local files, HTTP servers and worker threads need the CLI VM. The native AOT compiler currently covers a smaller numeric and control-flow subset. See the [compatibility matrix](/docs/reference/compatibility-matrix) before choosing a runtime for a project.

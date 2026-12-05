@@ -8,13 +8,13 @@ description: Write typed functions, TypeScript-style closures, expression-orient
 status: stable-alpha
 ---
 
-Functions are the primary unit of abstraction in Ochre. Parameter types are always explicit so function signatures serve as reliable contracts, while closures infer parameter types automatically when passed to higher-order functions.
+When the same calculation appears in more than one place, put it in a function and give its inputs and output a type. Start with a named function, then choose different results with `if`, repeat work with loops, and finally pass a small function as a value.
 
 ## Named Functions
 
-Declare functions with `fn`. Omit `-> ReturnType` for `Void` functions. Use explicit `return` or a final tail expression:
+Declare functions with `fn`. Omit `-> ReturnType` for `Void` functions. Start with explicit `return`. A final expression can also return a value when you do not need an early return:
 
-```ochre runnable
+```ochre runnable {"stdout":"0\n42\n100\n"}
 fn clamp(val: Int, lo: Int, hi: Int) -> Int {
     if val < lo {
         return lo
@@ -44,7 +44,7 @@ fn main() {
 
 Because `if`/`else` is an expression, you can assign its result directly to a `let` binding without declaring a temporary `var`. Both branches must produce compatible types:
 
-```ochre runnable
+```ochre runnable {"stdout":"freezing\ncool\nwarm\n"}
 fn classify(temp_c: Int) -> Str {
     let label = if temp_c < 0 {
         "freezing"
@@ -75,7 +75,7 @@ warm
 
 Iterate over exclusive integer ranges `start..end` or over `List<T>` elements with `for`, or loop conditionally with `while`. Both `break` and `continue` are supported:
 
-```ochre runnable
+```ochre runnable {"stdout":"sum=15, stopped_at=32\n"}
 fn main() {
     var sum = 0
     for i in 1..6 {
@@ -103,7 +103,7 @@ sum=15, stopped_at=32
 
 Ochre supports concise arrow closures `(params) => expr` or `(params) => { ... }` that capture variables from their enclosing scope by value:
 
-```ochre runnable
+```ochre runnable {"stdout":"scaled=[3, 6, 9, 12]\n"}
 fn main() {
     let factor = 3
     let scale = (x: Int) -> Int => x * factor
@@ -121,7 +121,7 @@ scaled=[3, 6, 9, 12]
 
 ## Common Mistake: Incompatible `if`/`else` Branches
 
-```ochre error
+```ochre error {"diagnostic":"`if` branches have incompatible types: `Int` vs `Str`"}
 fn main() {
     let x = if true { 10 } else { "ten" }
 }
@@ -140,7 +140,7 @@ Write a recursive function `factorial(n: Int) -> Int` and print `factorial(6)` (
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"720\n"}
 fn factorial(n: Int) -> Int {
     if n <= 1 {
         return 1

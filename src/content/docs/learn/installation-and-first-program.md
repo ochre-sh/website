@@ -8,11 +8,11 @@ description: Install Ochre v0.1.0-alpha.4 with fail-closed SHA-256 verification,
 status: stable-alpha
 ---
 
-You can install the single `ochre` binary in under ten seconds using the verified installer script, or compile it directly from source with Cargo.
+Use this chapter when you want to work with local files or run Ochre outside the browser. If you just want to try the syntax, start with the [five-minute tour](/docs/learn/five-minute-tour).
 
 ## Installing Ochre
 
-Both official installers download `SHA256SUMS.txt` alongside the release archive and **fail closed** if checksum verification fails or the manifest is unavailable. You can also pin an exact release with `OCHRE_VERSION`.
+The installers download a release binary and verify it using the release's `SHA256SUMS.txt`. They stop rather than install an archive they cannot verify. Set `OCHRE_VERSION` to pin a release; the pinned examples on this page use alpha.4.
 
 ### Linux & macOS
 
@@ -34,10 +34,10 @@ irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
 $env:OCHRE_VERSION="v0.1.0-alpha.4"; irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
 ```
 
-### From Source (Requires Rust 1.80+)
+### Build from source with Cargo
 
 ```bash
-cargo install --git https://github.com/ochre-sh/ochre ochre-cli
+cargo install --git https://github.com/ochre-sh/ochre --tag v0.1.0-alpha.4 ochre-cli
 ```
 
 ### Verify Your Installation
@@ -50,11 +50,13 @@ ochre --version
 ochre 0.1.0-alpha.4
 ```
 
+A different version can mean another installation is earlier on PATH. Check `command -v ochre` on Linux/macOS or `Get-Command ochre` in PowerShell. If the command is not found, follow the installer's PATH instructions, open a new terminal, and try again. If the checksum fails, check the pinned tag and retry; do not bypass verification.
+
 ## Your First Program
 
-Create a file named `hello.och` (or run it directly below):
+Create a file named `hello.och` (or run it directly below). `fn main()` is the entry point for this example. The braces after it enclose the program body; the braces inside the string insert values into the printed line.
 
-```ochre runnable
+```ochre runnable {"stdout":"Hello from Ochre (2026)!\n"}
 fn main() {
     let language = "Ochre"
     let year = 2026
@@ -99,11 +101,11 @@ ochre my-app/src/main.och
 | `ochre test` | Discover and run all `fn test_*()` functions |
 | `ochre repl` | Start an interactive session |
 
-## Common Mistake: Missing `fn main()`
+## Common mistake: a misspelled function
 
-Top-level statements are allowed in quick scripts, but structured programs define `fn main()` as their entry point. If you call an undefined function such as `print_line`, the type checker catches it immediately:
+If the file runs in the browser but not the CLI, start with `ochre check hello.och` and read the first diagnostic. For example, `print_line` is not the name of the printing built-in; use `println`:
 
-```ochre error
+```ochre error {"diagnostic":"undefined identifier `print_line`"}
 fn main() {
     print_line("Hello!")
 }
@@ -119,7 +121,7 @@ Write a program that stores your favorite language and a rating (`1` to `10`) in
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"Trying Ochre — rating: 10/10\n"}
 fn main() {
     let lang = "Ochre"
     let rating = 10

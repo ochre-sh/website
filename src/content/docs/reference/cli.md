@@ -15,13 +15,23 @@ All Ochre tools live inside a single executable (`ochre`). Check your installed 
 ```bash
 # Shorthand execution with optional script arguments
 ochre app.och
-ochre app.och arg1 arg2 --flag
+ochre app.och -- arg1 arg2 --flag
 
 # Explicit subcommand (use `--` to forward hyphenated flags cleanly)
 ochre run app.och -- arg1 arg2 --flag
 ```
 
-Every argument after `<file.och>` (or `--`) is forwarded to `args()` inside the script.
+Use `--` after the file path when forwarding flags or negative numbers. The separator is not included in the script’s arguments.
+
+Save the following as `args.och`. Run `ochre run args.och -- -2 --verbose`. The output includes the two literal arguments on separate lines:
+
+```ochre cli {"args":["-2","--verbose"],"stdout":"-2\n--verbose\n"}
+fn main() {
+    for arg in args() {
+        println(arg)
+    }
+}
+```
 
 ## Complete Subcommand Reference
 
@@ -31,13 +41,13 @@ Every argument after `<file.och>` (or `--`) is forwarded to `args()` inside the 
 | `ochre run <file.och> [-- args...]` | — | Explicit run subcommand with argument forwarding |
 | `ochre build <file.och>` | `-o <path>`, `--emit-obj` | Compile supported programs to native machine code via Cranelift AOT |
 | `ochre check <file.och>` | — | Parse and type-check without executing |
-| `ochre fmt <file.och>` | `-w` / `--write`, `--check` | Canonical formatter preserving comments, raw strings, and precedence |
+| `ochre fmt <file.och>` | `-w` / `--write`, `--check` | Formatter; see the known comment-placement caveat |
 | `ochre test [path]` | — | Discover and run all zero-arg `fn test_*()` tests (default: `.`) |
 | `ochre init [name]` | — | Scaffold `ochre.toml` and `src/main.och` |
 | `ochre disasm <file.och>` | — | Print compiled bytecode instructions for every chunk |
 | `ochre lsp` | — | Start the Language Server Protocol server over stdio |
 | `ochre repl` | — | Launch the interactive REPL (default when invoked with no arguments) |
-| `ochre upgrade` | — | Download and verify the latest GitHub release via the official installer |
+| `ochre upgrade` | — | Invoke the installer for this executable’s directory; uses the latest release by default |
 
 ## Installer Environment Variables
 
@@ -49,3 +59,5 @@ Both `install.sh` and `install.ps1` honor these environment variables:
 | `OCHRE_INSTALL_DIR` | `~/.local/bin` (Unix) / `%USERPROFILE%\.ochre\bin` (Win) | Override installation directory |
 | `OCHRE_REPO` | `ochre-sh/ochre` | Override GitHub repository |
 | `OCHRE_RELEASE_BASE_URL` | GitHub Releases URL | Override download mirror (still verifies `SHA256SUMS.txt`) |
+
+An installer pin does not make an old archive verifiable. The installer rejects an absent or mismatched checksum manifest; versions published before the manifest cannot be installed through the new verified path. A checksum is an integrity check against the downloaded manifest, not a publisher signature. See [Installation](/docs/learn/installation-and-first-program).

@@ -7,14 +7,17 @@ import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage from "./pages/AboutPage";
 import DocsPage from "./pages/DocsPage";
+import DocsIndex from "./components/DocsIndex";
 import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
+import release from "./docs/release.json";
 
 type PageRoute =
   | { page: "home" }
   | { page: "features" }
   | { page: "benchmarks" }
   | { page: "docs"; slug?: string }
-  | { page: "about" };
+  | { page: "about" }
+  | { page: "not-found" };
 
 interface RunResult {
   runId: number;
@@ -37,7 +40,8 @@ function parseRoute(pathname: string): PageRoute {
     const slug = clean.slice("/docs/".length);
     return { page: "docs", slug };
   }
-  return { page: "home" };
+  if (clean === "/" || clean === "/playground") return { page: "home" };
+  return { page: "not-found" };
 }
 
 export default function App() {
@@ -53,12 +57,12 @@ export default function App() {
   const [isStriking, setIsStriking] = useState(false);
 
   const navigate = useCallback((path: string) => {
-    const next = parseRoute(path);
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, "", path);
+    const target = new URL(path, window.location.href);
+    if (target.origin !== window.location.origin) return;
+    if (window.location.href !== target.href) {
+      window.history.pushState({}, "", target);
     }
-    setRoute(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setRoute(parseRoute(target.pathname));
   }, []);
 
   useEffect(() => {
@@ -68,35 +72,66 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const hash = window.location.hash.slice(1);
+      if (!hash) {
+        window.scrollTo(0, 0);
+        return;
+      }
+      let id: string;
+      try { id = decodeURIComponent(hash); } catch { return; }
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView();
+      if (/^H[1-6]$/.test(target.tagName)) {
+        target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [route]);
+
+  useEffect(() => {
     const meta = (() => {
       switch (route.page) {
         case "features":
           return {
             title: "Features — Ochre",
-            desc: "Zero null, explicit T?/T!E error handling, Copy-on-Write safety, colorless concurrency, TypeScript-style closures, and one Rust binary.",
+            desc: "Explicit options and results, copy-on-write value semantics, closures, and VM tasks and channels.",
+            canonical: "https://ochrelang.org/features",
           };
         case "benchmarks":
           return {
             title: "Benchmarks — Ochre",
-            desc: "Ochre Bytecode VM vs Cranelift Native AOT: 166x speedup on fib(35) (61.62s down to 0.37s) with a 164 KB gzipped WASM runtime.",
+            desc: "The published fib(35) measurements compare Ochre’s bytecode VM and native AOT compiler on one workload.",
+            canonical: "https://ochrelang.org/benchmarks",
           };
         case "about":
           return {
             title: "About — Ochre",
-            desc: "What Ochre is, why we built it, its 8-crate Rust compiler architecture, and the roadmap to v0.2.",
+            desc: "What Ochre is, why it exists, and its roadmap.",
+            canonical: "https://ochrelang.org/about",
           };
         case "docs": {
+          if (!route.slug) return {
+            title: "Documentation — Ochre Programming Language",
+            desc: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
+            canonical: "https://ochrelang.org/docs",
+          };
           const doc = resolveDocByPath(route.slug);
+          if (!doc) return { title: "Documentation not found · Ochre", desc: "This documentation route does not exist." };
           return {
             title: `${doc.meta.title} · Docs — Ochre`,
             desc: doc.meta.description,
             canonical: `https://ochrelang.org${doc.path}`,
           };
         }
+        case "not-found":
+          return { title: "Page not found · Ochre", desc: "This Ochre page does not exist." };
         default:
           return {
             title: "Ochre — A language that forges fast",
-            desc: "Ochre (.och) is a statically typed, general-purpose programming language written in Rust — zero null crashes, colorless concurrency, and 166x Cranelift native AOT.",
+            desc: "Ochre is a statically typed alpha language written in Rust, with a bytecode VM, a WebAssembly playground, and experimental native AOT.",
             canonical: "https://ochrelang.org/",
           };
       }
@@ -105,9 +140,15 @@ export default function App() {
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) descEl.setAttribute("content", meta.desc);
     const canonEl = document.querySelector('link[rel="canonical"]');
-    if (canonEl && "canonical" in meta && meta.canonical) {
-      canonEl.setAttribute("href", meta.canonical);
+    if ("canonical" in meta && meta.canonical) {
+      const link = canonEl ?? document.head.appendChild(document.createElement("link"));
+      link.setAttribute("rel", "canonical");
+      link.setAttribute("href", meta.canonical);
+    } else {
+      canonEl?.remove();
     }
+    const robots = document.querySelector('meta[name="robots"]');
+    robots?.setAttribute("content", "canonical" in meta ? "index, follow" : "noindex, follow");
   }, [route]);
 
   const execute = useCallback((src: string, triggerStrike: boolean) => {
@@ -184,15 +225,10 @@ export default function App() {
     (snippet: string) => {
       setActiveId("custom");
       setCode(snippet);
-      navigate("/");
+      navigate("/playground#playground");
       if (wasmReady) {
         execute(snippet, true);
       }
-      window.setTimeout(() => {
-        document
-          .getElementById("playground")
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 60);
     },
     [navigate, wasmReady, execute]
   );
@@ -235,11 +271,12 @@ export default function App() {
                 Benchmarks
               </a>
               <a
-                href={DEFAULT_DOC_PATH}
+                href="/docs"
                 className={route.page === "docs" ? "nav-active" : ""}
                 onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
-                  navigate(DEFAULT_DOC_PATH);
+                  navigate("/docs");
                 }}
               >
                 Docs
@@ -285,7 +322,7 @@ export default function App() {
                     rel="noreferrer"
                     className="announce-pill"
                   >
-                    Ochre v0.1-alpha is here ›
+                    Ochre v{release.version} is here ›
                   </a>
                   <h1 className="hero-title">
                     A language that
@@ -297,9 +334,8 @@ export default function App() {
                   <p className="hero-desc">
                     <strong>Ochre</strong> is a statically typed, general-purpose
                     programming language written in <strong>Rust</strong>. It
-                    eliminates <code>null</code> crashes, <code>async</code>{" "}
-                    coloring, and lifetime friction — running scripts instantly
-                    on its VM or compiling to{" "}
+                    uses explicit optional values and fallible results. Run
+                    scripts in the VM, or compile a supported subset to{" "}
                     <strong>native machine code</strong> with Cranelift.
                   </p>
                   <div className="hero-ctas">
@@ -489,6 +525,13 @@ export default function App() {
         </>
       )}
 
+      {route.page === "not-found" && (
+        <main className="container subpage">
+          <h1>Page not found</h1>
+          <p>This Ochre page does not exist. <a href={DEFAULT_DOC_PATH}>Browse the documentation</a>.</p>
+        </main>
+      )}
+
       {/* Dedicated Subpages */}
       {route.page === "features" && (
         <main className="container">
@@ -502,7 +545,8 @@ export default function App() {
         </main>
       )}
 
-      {route.page === "docs" && (
+      {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate} />}
+      {route.page === "docs" && route.slug && (
         <DocsPage
           slug={route.slug}
           wasmReady={wasmReady}

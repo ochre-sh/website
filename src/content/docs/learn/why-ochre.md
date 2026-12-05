@@ -1,108 +1,35 @@
 ---
-title: Why Ochre Exists & Design Philosophy
+title: Why Ochre? A guide for programmers
 section: learn
 slug: why-ochre
-order: 2
-eyebrow: Learn · 02
-description: The engineering principles behind Ochre — explicit failure, local reasoning through value semantics, colorless concurrency, and zero-friction tooling.
+order: 15
+eyebrow: Learn · 15
+description: Compare familiar choices in JavaScript, TypeScript, Python, Go, and Rust before choosing where to use Ochre.
 status: stable-alpha
 ---
 
-Every programming language encodes a set of opinions about where bugs come from and where developers lose time. Ochre exists to answer a specific question: **can a language feel as clean and direct as TypeScript or Go while catching the highest-impact runtime bugs before your code ever executes?**
+If you already know another language, most Ochre syntax will look familiar. What changes is how it asks you to express three things: **what can change, what can be absent, and what can fail**. This page is a comparison, not a promise that Ochre has the same guarantees or ecosystem as those languages.
 
-## Principle 1: Make Absence and Failure Visible in Types
+| If you use… | Bring this mental model | Watch for this difference |
+| :--- | :--- | :--- |
+| JavaScript or TypeScript | Arrow closures; `??` as a fallback | JS `const` prevents rebinding but allows writes through an object reference. Ochre `let` also disallows writes through that binding to nested collections or fields. A map lookup produces an Option, not `undefined`. |
+| Python | Short scripts, lists, and dictionaries | List element and function types are checked before execution. A missing map key produces `None` (the empty Option) rather than a `KeyError`. Lists and maps have different indexing behavior: an out-of-bounds list index is a runtime error. |
+| Go | Make fallible operations and worker communication visible | Ochre uses a single typed `Result` rather than Go’s familiar value-and-error return pair. `spawn` returns a handle; `join` waits for its result. CLI VM tasks use OS threads, not Go’s goroutine scheduler model. |
+| Rust | `Some`/`None`, `Ok`/`Err`, and propagation with `?` | Ochre does not expose Rust's ownership rules and lifetime annotations. Its collection values keep earlier snapshots when updated, and the native compiler supports a smaller subset than the VM. |
 
-Null-pointer dereferences and forgotten exception handlers remain the most common sources of production crashes. Ochre removes `null` and untyped exceptions entirely:
+## An example: a missing configuration setting
 
-- A value that might be absent has type `T?` (`Some(value)` or `None`).
-- An operation that can fail has type `T!E` (`Ok(value)` or `Err(error)`).
+A missing entry is ordinary input, not an unusual crash. Here the program chooses a port in one line while keeping the fact that lookup might fail visible at the point of use.
 
-You cannot accidentally treat a missing map lookup (`map["key"]`) as a string, because indexing a `Map<K, V>` always returns `V?`.
-
-```ochre runnable
+```ochre runnable {"stdout":"Listening on 127.0.0.1:8080\n"}
 fn main() {
-    let config = #{ "host": "127.0.0.1", "env": "dev" }
+    let config = #{"host": "127.0.0.1"}
     let host = config["host"] ?? "localhost"
     let port = config["port"] ?? "8080"
     println("Listening on {host}:{port}")
 }
 ```
 
-### Expected Output
+Expected output: `Listening on 127.0.0.1:8080`. Use a [match](/docs/learn/pattern-matching) instead when missing and present values need different actions, or when you want to keep a Result's error message rather than replace it with a fallback.
 
-```text
-Listening on 127.0.0.1:8080
-```
-
-## Principle 2: Local Reasoning via Deep Immutability & Copy-on-Write
-
-Shared mutable state is the root of aliasing bugs and data races. Rust solves this with ownership and borrow-checking lifetimes; garbage-collected languages allow pervasive shared mutation.
-
-Ochre takes a third path optimized for ergonomics and local reasoning:
-
-1. **`let` bindings are deeply immutable.** You cannot reassign a `let` variable or mutate any nested list, map, or struct field reachable through it.
-2. **`var` bindings use Copy-on-Write (`Arc`).** Copying a collection is an O(1) reference-count bump; mutating a shared collection clones only when another reference exists.
-
-```ochre runnable
-fn main() {
-    var original = [1, 2, 3]
-    let snapshot = original
-    original[0] = 99
-    println("original={original}, snapshot={snapshot}")
-}
-```
-
-### Expected Output
-
-```text
-original=[99, 2, 3], snapshot=[1, 2, 3]
-```
-
-## Principle 3: Colorless Concurrency
-
-In many ecosystems, introducing concurrency forces you to mark every caller `async` and duplicate standard libraries into sync and async variants. Ochre provides `spawn { ... }` tasks and typed `Channel<T>` queues backed by OS threads in the VM — any function can spawn work and `join` results without changing its signature.
-
-## Principle 4: One Binary, Zero Ceremony
-
-Developers shouldn't have to assemble five third-party tools just to format code, run tests, or get editor diagnostics. The single `ochre` executable provides:
-
-- Fast script execution (`ochre app.och`)
-- Static checking (`ochre check`)
-- Comment-preserving formatting (`ochre fmt`)
-- Built-in test discovery (`ochre test`)
-- Cranelift native compilation (`ochre build`)
-- Language Server Protocol (`ochre lsp`)
-
-## Common Mistake: Mutating a `let` Binding
-
-Developers coming from JavaScript or Python often expect `let` to protect only the variable reference while still allowing element mutation. In Ochre, `let` protects the entire value:
-
-```ochre error
-fn main() {
-    let scores = [10, 20, 30]
-    scores[0] = 99
-}
-```
-
-The type checker rejects this before execution with: `cannot mutate immutable variable 'scores'` and suggests declaring `scores` with `var`.
-
-## Exercise
-
-Write a small function `greeting(name: Str?) -> Str` that returns `"Hello, {n}!"` when `Some(n)` is passed and `"Hello, guest!"` when `None` is passed.
-
-<details>
-<summary>Show Solution</summary>
-
-```ochre runnable
-fn greeting(name: Str?) -> Str {
-    let who = name ?? "guest"
-    return "Hello, {who}!"
-}
-
-fn main() {
-    println(greeting(Some("Ada")))
-    println(greeting(None))
-}
-```
-
-</details>
+These choices reduce some common surprises, but they do not make every operation statically safe. A conversion like `int("not a number")`, a bad list index, or a failed assertion can still stop a program at runtime. See [Current limitations](/docs/reference/limitations) for alpha.4 caveats and [Internals](/docs/internals/architecture) for implementation details.

@@ -1,90 +1,97 @@
 ---
-title: Build a JSON REST API
+title: Build a JSON HTTP API
 section: guides
 slug: build-a-json-rest-api
 order: 3
 eyebrow: Guides · 03
-description: Build a concurrent HTTP/1.1 JSON REST API in Ochre with http_serve, json_parse, json_stringify, validated status codes, and body-less 204 responses.
+description: Build a loopback HTTP API that echoes and validates JSON, including an empty 204 response.
 status: stable-alpha
 ---
 
-Ochre's standard library includes a multi-threaded HTTP/1.1 server (`http_serve`) and native JSON utilities (`json_parse`, `json_stringify`) — no external packages required.
+Build a local API with three routes: a health check, a JSON echo, and a JSON validation endpoint. You need Ochre alpha.4 and two terminal tabs. The server listens only on loopback, so use `curl` on the same machine.
 
-## HTTP Handler & Status Contract (`v0.1.0-alpha.4`)
+## Step 1: Agree on the request and response shape
 
-Before writing routes, understand the exact contract enforced by the type checker and runtime:
+A handler receives one `Map<Str, Str>` argument and returns a response map. Read the `"method"`, `"path"`, and `"body"` keys. In alpha.4 the path contains the raw request target, including any query string; this sample splits at the first question mark and does not parse query parameters.
 
-1. **Handler signature:** Must accept **1 argument** (`req: Map<Str, Any>`) and return a response `Map`. Wrong arity is rejected both at compile time and before binding the TCP port.
-2. **Request keys:** `req["method"]` (`"GET"`, `"POST"`, etc.), `req["path"]`, and `req["body"]`.
-3. **Response keys:**
-   - `"status"`: `Int` (`200..=599`) or numeric `Str` (`"200"`..`"599"`). Missing `"status"` defaults to `200`. Informational (`1xx`) or invalid statuses are logged server-side and return a clean `500 Internal Server Error` without exposing internal runtime details.
-   - `"content_type"`: defaults to `"text/plain; charset=utf-8"`.
-   - `"body"`: response body string. For `204 No Content` and `304 Not Modified`, Ochre automatically omits the body and `Content-Length` header per RFC 9110.
+The response map recognizes:
 
-> [!NOTE] Homogeneous Map Literals
-> Because Ochre map literals are statically typed as `Map<K, V>`, writing `"status": "201"` alongside `"body": "..."` keeps the response map cleanly typed as `Map<Str, Str>`. For body-less status-only responses, you can also return `#{ "status": 204 }` (`Map<Str, Int>`).
+| Key | What to supply |
+| --- | --- |
+| `"status"` | An integer or numeric string in the final-status range 200 through 599. Omit it for 200. Invalid explicit values are logged and produce a 500 response. |
+| `"content_type"` | For JSON, use `"application/json"`. The default is `"text/plain; charset=utf-8"`. |
+| `"body"` | The serialized response payload. For 204 and 304, alpha.4 omits the body and the Content-Length header. |
 
-## Complete REST API (`api.och`)
+For this example, use a numeric **string** for status to keep all values in a literal `Map<Str, Str>`. An integer works in a status-only response such as `#{ "status": 204 }`. The supported request signature uses `Str`, not a user-written `Any` annotation.
 
-```ochre check
+## Step 2: Pick status codes before writing the handler
+
+| Method and path | Success | Bad input |
+| --- | --- | --- |
+| GET /health | 200 with an `ok` status | Not applicable |
+| POST /echo | 200 with the parsed value under `received` | 400 with a JSON error |
+| POST /validate | 204 with no body | 400 with a JSON error |
+
+Unmatched method/path pairs in this demo return 404. When parsing input, match on `json_parse` rather than echoing the raw text as though it was valid JSON.
+
+## Step 3: Write the handler and start the server
+
+Save this as `api.och`:
+
+```ochre http {"port":18774,"requests":[{"method":"GET","path":"/health","status":200,"json":{"status":"ok"},"responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/echo","status":200,"json":{"received":{"hello":"ochre","count":2}},"requestBody":"{\"hello\":\"ochre\",\"count\":2}","responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/echo","status":400,"json":{"error":"invalid JSON body"},"requestBody":"not JSON","responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/validate","status":204,"body":"","requestBody":"[1,2]"},{"method":"GET","path":"/missing","status":404,"json":{"error":"not found"},"responseHeaders":{"Content-Type":"application/json"}}]}
 fn json_response(status: Str, payload: Str) -> Map<Str, Str> {
-    return #{
-        "status": status,
-        "content_type": "application/json",
-        "body": payload,
-    }
+    return #{"status": status, "content_type": "application/json", "body": payload}
 }
 
 fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
-    let method = req["method"] ?? "GET"
-    let path = req["path"] ?? "/"
-    let body = req["body"] ?? ""
+    let method = req["method"] ?? ""
+    let target = req["path"] ?? "/"
+    let path = split(target, "?")[0]
 
     if method == "GET" && path == "/health" {
-        return json_response("200", json_stringify(#{ "status": "ok", "runtime": "ochre" }))
+        return json_response("200", json_stringify(#{"status": "ok"}))
     }
 
     if method == "POST" && path == "/echo" {
-        return match json_parse(body) {
-            Ok(parsed) => json_response("201", json_stringify(#{ "received": parsed })),
-            Err(_) => json_response("400", json_stringify(#{ "error": "invalid JSON body" })),
+        return match json_parse(req["body"] ?? "") {
+            Ok(parsed) => json_response("200", json_stringify(#{"received": parsed})),
+            Err(_) => json_response("400", json_stringify(#{"error": "invalid JSON body"})),
         }
     }
 
-    if method == "DELETE" && path == "/cache" {
-        return #{ "status": "204" }
+    if method == "POST" && path == "/validate" {
+        return match json_parse(req["body"] ?? "") {
+            Ok(_) => #{"status": "204"},
+            Err(_) => json_response("400", json_stringify(#{"error": "invalid JSON body"})),
+        }
     }
 
-    if path == "/health" || path == "/echo" {
-        return json_response("405", json_stringify(#{ "error": "method not allowed" }))
-    }
-
-    return json_response("404", json_stringify(#{ "error": "not found", "path": path }))
+    return json_response("404", json_stringify(#{"error": "not found"}))
 }
 
 fn main() {
-    let port = int(env("PORT") ?? "8080")
-    println("Ochre API listening on http://127.0.0.1:{port}")
-    match http_serve(port, handle) {
+    match http_serve(18774, handle) {
         Ok(_) => println("server stopped"),
-        Err(err) => println("failed to bind port {port}: {err}"),
+        Err(err) => println("server failed: {err}"),
     }
 }
 ```
 
-## Testing Your API with `curl`
-
 ```bash
-ochre api.och
+ochre run api.och
 ```
 
-In another terminal:
+## Step 4: Send both valid and invalid requests
 
 ```bash
-curl -i http://127.0.0.1:8080/health
-curl -i -X POST http://127.0.0.1:8080/echo -d '{"hello": "ochre"}'
-curl -i -X DELETE http://127.0.0.1:8080/cache
-curl -i -X PUT http://127.0.0.1:8080/health
+curl -i http://127.0.0.1:18774/health
+curl -i -H 'Content-Type: application/json' --data '{"hello":"ochre","count":2}' http://127.0.0.1:18774/echo
+curl -i --data 'not JSON' http://127.0.0.1:18774/echo
+curl -i --data '[1,2]' http://127.0.0.1:18774/validate
 ```
 
-Notice that `/cache` returns `HTTP/1.1 204 No Content` with no body, and `PUT /health` returns `HTTP/1.1 405 Method Not Allowed`.
+Expect `200 OK` with `{"status":"ok"}`, `200 OK` with the wrapped object, `400 Bad Request` with an error, and finally `204 No Content` with nothing after the headers. JSON object key order is not part of this interface.
+
+If you get “address already in use,” change the port in the code and in the commands together. If you get “connection refused,” check that Ochre is still running on the same machine. Stop the demo with Ctrl+C.
+
+This is a local VM demo, not a production HTTP server. It does not demonstrate TLS, graceful draining, or arbitrary response headers. Alpha.4 verification found that HEAD and 205 can still transmit supplied body bytes; don't infer support for those semantics from the 204/304 behavior. For a project with business rules, continue to [Build the Juice Point Quote API](/docs/guides/build-a-juice-point-quote-api).

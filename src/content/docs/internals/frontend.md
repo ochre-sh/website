@@ -14,7 +14,7 @@ The frontend (`ochre-syntax` and `ochre-types`) transforms raw UTF-8 source text
 
 - Operates directly on `&[u8]` with a `base_offset` so sub-expressions inside interpolated strings (`"sum = {a + b}"`) preserve exact original source spans for diagnostics.
 - Preserves raw string distinction via `TokenKind::RawStr(String)` vs `TokenKind::Str(String)`.
-- Collects `Comment { text, span, is_line }` entries alongside tokens during `tokenize_with_comments()`, enabling lossless comment preservation in `format_source()`.
+- Collects `Comment { text, span, is_line }` entries alongside tokens during `tokenize_with_comments()`, letting `format_source()` keep comment content. The formatter can still [relocate comments](/docs/reference/known-issues#formatter-can-move-comments).
 - Supports nested block comments (`/* ... /* ... */ ... */`).
 
 ## Pratt Parser (`ochre-syntax/src/parser.rs`)
@@ -29,8 +29,8 @@ The frontend (`ochre-syntax` and `ochre-types`) transforms raw UTF-8 source text
 1. **Pass 1 (Type Names):** Registers all `struct` and `enum` names so mutually recursive or forward-referenced types resolve cleanly.
 2. **Pass 2 (Signatures):** Resolves struct field types, enum variant payloads, function signatures, and `impl` method tables.
 3. **Pass 3 (Bodies):** Type-checks function bodies, method bodies, and top-level statements, enforcing:
-   - Polymorphic built-in checking via `Type::Builtin(BuiltinKind)` (immune to variable aliasing and empty-collection bypasses).
+   - Polymorphic built-in checking via `Type::Builtin(BuiltinKind)`, including tested aliases of collection built-ins and annotated empty lists. This does not resolve every [checker/runtime discrepancy](/docs/reference/known-issues).
    - Contextual parameter type hints when checking closures passed to `map`, `filter`, `reduce`, and `http_serve`.
    - Exhaustiveness checking for `match` over `Enum`, `Option`, and `Result`.
-   - `Task<T>` inference across explicit returns, tail expressions, nested `spawn` blocks, and fallthrough detection (`block_definitely_returns`).
+   - `Task<T>` inference across explicit returns, tail expressions, nested `spawn` blocks, and fallthrough detection (`block_definitely_returns`). Some exhaustive returns are still [diagnosed as fallthrough](/docs/reference/known-issues#exhaustive-task-and-function-returns-can-look-like-fallthrough).
    - Deep immutability (`check_lvalue_mutability`) walking nested `Index`/`Field` lvalues to their root binding.

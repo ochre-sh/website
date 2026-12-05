@@ -1,3 +1,4 @@
+import release from "../docs/release.json";
 const CRATES = [
   {
     name: "ochre-diagnostics",
@@ -63,14 +64,11 @@ export default function AboutPage({ onNavigate }: { onNavigate: (path: string) =
         <div className="about-card">
           <h3>Why we built it</h3>
           <p>
-            Modern languages force an uncomfortable trade-off: Python and
-            JavaScript are quick to write but fragile and slow; Go is simple but
-            lacks sum types and repeats <code>if err != nil</code>; Rust is fast
-            and safe but makes everyday application code fight explicit lifetimes
-            and split <code>async</code> runtimes. Ochre combines proven PL
-            ideas — Copy-on-Write value semantics, colorless parallel tasks,
-            explicit <code>T?</code>/<code>T!E</code> types, and a pure-Rust
-            Cranelift backend — into one cohesive tool.
+            Ochre started as an experiment in writing scripts with explicit
+            errors and value-oriented collections. It borrows familiar ideas
+            from TypeScript, Python, Go, and Rust without promising their
+            runtime behavior, ecosystems, or safety guarantees. The native
+            compiler is experimental and supports a subset of the language.
           </p>
         </div>
       </div>
@@ -97,7 +95,7 @@ export default function AboutPage({ onNavigate }: { onNavigate: (path: string) =
         </h2>
         <div className="roadmap-grid">
           <div className="roadmap-item done">
-            <span className="roadmap-tag">Shipped · v0.1-alpha</span>
+            <span className="roadmap-tag">Shipped · v{release.version}</span>
             <h4>Core Language &amp; Toolchain</h4>
             <p>
               Lexer, parser, type checker, Copy-on-Write VM, colorless spawn +

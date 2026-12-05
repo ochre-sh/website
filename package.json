@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && bun scripts/prerender.mjs",
-    "verify:docs": "bun scripts/verify-docs-examples.mjs",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/prerender.mjs",
+    "verify:docs": "node scripts/verify-docs-examples.mjs",
+    "preview": "vite preview",
+    "verify:routes": "node scripts/verify-docs-routes.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify:ui": "node scripts/verify-docs-ui.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -17,6 +20,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "1.65.2",
     "typescript": "^5.7.3",
     "vite": "^6.0.11"
   }

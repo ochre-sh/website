@@ -1,115 +1,61 @@
 ---
-title: Copy-on-Write Value Semantics
+title: Copies, edits, and snapshots
 section: learn
 slug: copy-on-write
 order: 11
 eyebrow: Learn · 11
-description: Understand Ochre's thread-safe Arc Copy-on-Write memory model, deep immutability, nested updates, and evaluate-once lvalue guarantees.
+description: Save an earlier value and update a mutable collection without changing the snapshot.
 status: stable-alpha
 ---
 
-In many languages, assigning a list or struct copies a **mutable reference**: changing one variable silently mutates every other variable pointing to the same data. Ochre avoids aliasing bugs entirely by giving Lists, Maps, and Structs **Copy-on-Write (CoW) value semantics**.
+You want to show the stock count before and after an order. In JavaScript or Python, assigning one variable to another can leave both pointing at the same mutable list. In Ochre, an update through one binding preserves the other list's old contents. This behavior also applies to maps and structs in the VM.
 
-## How Copy-on-Write Works
+## Save the value before changing it
 
-Every `List`, `Map`, and `Struct` in Ochre is wrapped in an atomic reference-counted pointer (`Arc<T>`):
-
-1. **Assigning or passing a value is O(1):** `let snapshot = items` only increments the reference count — no data is copied.
-2. **Unshared mutation is in-place:** If `items` has a reference count of `1`, mutating `items[0] = 99` updates memory in place.
-3. **Shared mutation clones transparently:** If `snapshot` still holds a reference (`refcount > 1`), mutating `items` clones only the modified path so `snapshot` stays 100% intact.
-
-```ochre runnable
-struct Config {
-    host: Str,
-    port: Int,
-}
-
+```ochre runnable {"stdout":"Before: [8, 6]\nAfter:  [5, 6]\n"}
 fn main() {
-    var base = Config { host: "localhost", port: 8080 }
-    let prod = base
-    base.port = 9090
-
-    var matrix = [[1, 2], [3, 4]]
-    let saved = matrix
-    matrix[0][1] = 77
-
-    println("base={base.port}, prod={prod.port}")
-    println("matrix={matrix}")
-    println("saved={saved}")
+    var counts = [8, 6]
+    let before = counts
+    counts[0] -= 3
+    println("Before: {before}")
+    println("After:  {counts}")
 }
 ```
 
-### Expected Output
+The first list prints `[8, 6]`; the second prints `[5, 6]`. **Copy-on-Write** describes how the runtime makes separate values without eagerly copying all their contents. You do not need to know the implementation to use a snapshot. See the [memory model internals](/docs/internals/cow-memory-model) if you're interested.
+
+## Update one part of a nested value
+
+An inventory might have one list per shelf. Changing one slot in one shelf keeps the earlier view intact.
+
+```ochre runnable {"stdout":"Before: [[8, 6], [4, 10]]\nAfter:  [[8, 6], [1, 10]]\n"}
+fn main() {
+    var shelves = [[8, 6], [4, 10]]
+    let before = shelves
+    shelves[1][0] = 1
+    println("Before: {before}")
+    println("After:  {shelves}")
+}
+```
+
+Expected output:
 
 ```text
-base=9090, prod=8080
-matrix=[[1, 77], [3, 4]]
-saved=[[1, 2], [3, 4]]
+Before: [[8, 6], [4, 10]]
+After:  [[8, 6], [1, 10]]
 ```
 
-## Evaluate-Once Guarantee on Nested Assignments
+## Choose what should change
 
-When you write a nested assignment or compound assignment like `rows[row_idx()][col_idx()] += 5`, Ochre evaluates every object and index expression **exactly once** before applying the Copy-on-Write write-back up to the root `var`:
+Use `var shelves` for the shelf data you plan to edit. Keep `let before` for the snapshot. A `let` prevents changes through that binding even when the assignment targets a nested value:
 
-```ochre runnable
-fn pick_row() -> Int {
-    println("pick_row called")
-    return 0
-}
-
-fn pick_col() -> Int {
-    println("pick_col called")
-    return 1
-}
-
+```ochre error {"diagnostic":"cannot mutate immutable variable `shelves`"}
 fn main() {
-    var rows = [[10, 20]]
-    rows[pick_row()][pick_col()] += 5
-    println("result={rows[0][1]}")
+    let shelves = [[8, 6], [4, 10]]
+    shelves[1][0] = 1
 }
 ```
 
-### Expected Output
+The checker reports that `shelves` is immutable. If the edit was intentional, use a `var` or create a separate mutable value. If a list index is out of bounds, the error instead occurs when the program runs.
 
-```text
-pick_row called
-pick_col called
-result=25
-```
-
-## Deep Immutability on `let` Bindings
-
-Copy-on-Write pairs with `let` to guarantee that immutable variables cannot be mutated at **any** nesting depth:
-
-```ochre error
-fn main() {
-    let rows = [[1, 2], [3, 4]]
-    rows[0][1] = 99
-}
-```
-
-The compiler rejects this with `cannot mutate immutable variable 'rows'`.
-
-## Practical Use Case: Undo Stacks & Safe Concurrency
-
-Because taking a snapshot (`let prev = state`) is O(1) and immutable, implementing undo/redo history or passing state into a `spawn { ... }` background task requires zero defensive cloning and carries zero risk of data races.
-
-## Exercise
-
-Create a `var board = [[0, 0], [0, 0]]`, take a `let initial = board`, update `board[1][1] = 1`, and verify with `assert` that `board[1][1] == 1` while `initial[1][1] == 0`.
-
-<details>
-<summary>Show Solution</summary>
-
-```ochre runnable
-fn main() {
-    var board = [[0, 0], [0, 0]]
-    let initial = board
-    board[1][1] = 1
-    assert(board[1][1] == 1)
-    assert(initial[1][1] == 0)
-    println("board={board}, initial={initial}")
-}
-```
-
-</details>
+**Try it:** In the nested example, set `shelves[0][1]` to `2` and verify that only the `After` line changes.

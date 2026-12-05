@@ -8,13 +8,13 @@ description: Work with typed List<T> and Map<K, V>, higher-order functions (map,
 status: stable-alpha
 ---
 
-Ochre provides two core built-in generic collections: **`List<T>`** (ordered dynamic arrays) and **`Map<K, V>`** (ordered key-value maps). Both are statically typed, homogeneous, and backed by Copy-on-Write value semantics.
+Choose a list when position matters, such as each item on a receipt. Choose a map when you know the key, such as a flavor name. `List<T>` names the element type, and `Map<K, V>` names the key and value types.
 
 ## Lists (`List<T>`)
 
-Create lists with `[...]`, append with `push(list, elem)` (which returns a new list), and index with `xs[i]`:
+Create lists with `[...]`, append with `push(list, elem)` (which returns a new list), and index from zero with `xs[i]`. Keep the index between `0` and `len(xs) - 1`; an out-of-bounds index is a runtime error, not a missing Option.
 
-```ochre runnable
+```ochre runnable {"stdout":"primes=[2, 3, 5, 7] (len=4)\nmore=[2, 3, 5, 7, 11], contains 11? true\n"}
 fn main() {
     let primes = [2, 3, 5, 7]
     let more = push(primes, 11)
@@ -30,11 +30,39 @@ primes=[2, 3, 5, 7] (len=4)
 more=[2, 3, 5, 7, 11], contains 11? true
 ```
 
+## Maps (`Map<K, V>`)
+
+Create maps with `#{ key: value }`. Because a key might not exist, the result of looking up a key is optional. `V?` means either a value of type `V` is present, or it is absent. Start with `??` to use a fallback, then see [Option & Result](/docs/learn/option-and-result) for other ways to handle absence:
+
+```ochre runnable {"stdout":"ada=98, unknown=-1\nkeys=[ada, grace, linus], has grace? true\n"}
+fn main() {
+    var scores = #{ "ada": 98, "linus": 92 }
+    scores["grace"] = 100
+
+    let ada = scores["ada"] ?? 0
+    let unknown = scores["guest"] ?? -1
+
+    let has_grace = contains(scores, "grace")
+    println("ada={ada}, unknown={unknown}")
+    println("keys={keys(scores)}, has grace? {has_grace}")
+}
+```
+
+### Expected Output
+
+```text
+ada=98, unknown=-1
+keys=[ada, grace, linus], has grace? true
+```
+
+> [!NOTE] Alpha.4 map keys
+> In examples that call `keys()`, use a string-keyed map. With integer keys the checker and VM disagree about the element type. See [Current limitations](/docs/reference/limitations).
+
 ## Higher-Order Transforms: `map`, `filter`, `reduce`
 
 Transform collections declaratively without mutating state. The type checker automatically infers closure parameter types from the list element type:
 
-```ochre runnable
+```ochre runnable {"stdout":"squares=[1, 4, 9, 16, 25, 36]\nbig=[16, 25, 36], total=77\n"}
 fn main() {
     let nums = [1, 2, 3, 4, 5, 6]
     let squares = map(nums, (n) => n * n)
@@ -53,36 +81,11 @@ squares=[1, 4, 9, 16, 25, 36]
 big=[16, 25, 36], total=77
 ```
 
-## Maps (`Map<K, V>`)
-
-Create maps with `#{ key: value }`. Because a key might not exist, indexing a map (`m[k]`) **always returns `V?`** (`Option<V>`). Combine it with `??` or `match`:
-
-```ochre runnable
-fn main() {
-    var scores = #{ "ada": 98, "linus": 92 }
-    scores["grace"] = 100
-
-    let ada = scores["ada"] ?? 0
-    let unknown = scores["guest"] ?? -1
-
-    let has_grace = contains(scores, "grace")
-    println("ada={ada}, unknown={unknown}")
-    println("keys={keys(scores)}, has grace? {has_grace}")
-}
-```
-
-### Expected Output
-
-```text
-ada=98, unknown=-1
-keys=["ada", "grace", "linus"], has grace? true
-```
-
 ## Nested Collection Mutation
 
-When declared with `var`, nested list/map assignments (`rows[0][1] = 7`, `rows[0][1] += 5`) work cleanly and preserve Copy-on-Write isolation for any snapshot:
+A nested list can represent rows and columns. With a `var` root, you can replace one cell or add to it without changing a snapshot. Map lookup instead yields an Option: in alpha.4, avoid `m[key] += n`; use `m[key] = (m[key] ?? 0) + n` for a counter that starts at zero.
 
-```ochre runnable
+```ochre runnable {"stdout":"grid=[[1, 7], [13, 4]]\nbefore=[[1, 2], [3, 4]]\n"}
 fn main() {
     var grid = [[1, 2], [3, 4]]
     let before = grid
@@ -104,25 +107,25 @@ before=[[1, 2], [3, 4]]
 
 ### 1. Pushing the wrong element type
 
-```ochre error
+```ochre error {"diagnostic":"cannot push `Str` into `List<Int>`"}
 fn main() {
     let xs = [1, 2, 3]
     let ys = push(xs, "four")
 }
 ```
 
-The compiler catches this statically: `cannot push 'Str' into 'List<Int>'` — even if `push` is aliased or `xs` started as an annotated empty `let xs: List<Int> = []`.
+The checker points to the string argument. Here `xs` is a `List<Int>`, so append an integer, or use a separate list of strings.
 
 ### 2. Returning a non-`Bool` from `filter`
 
-```ochre error
+```ochre error {"diagnostic":"`filter` predicate must return `Bool`, found `Int`"}
 fn main() {
     let xs = [1, 2, 3]
     let bad = filter(xs, (x) => x + 1)
 }
 ```
 
-The compiler reports: `'filter' predicate must return 'Bool', found 'Int'`.
+A filter callback must answer yes or no. For example, use `(x) => x > 1` instead of returning the adjusted number.
 
 ## Exercise
 
@@ -131,7 +134,7 @@ Given `let prices = [12, 5, 25, 8, 30]`, keep only prices `>= 10`, apply a `+2` 
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"eligible=[12, 25, 30], total=73\n"}
 fn main() {
     let prices = [12, 5, 25, 8, 30]
     let eligible = filter(prices, (p) => p >= 10)

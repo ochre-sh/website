@@ -4,22 +4,21 @@ section: guides
 slug: build-a-concurrent-processor
 order: 4
 eyebrow: Guides · 04
-description: Build a parallel fan-out / fan-in job processor using spawn, join, typed Channel<T>, and clock() timing in Ochre.
+description: Build a fan-out/fan-in processor with spawn, join, typed channels, and explicit shutdown.
 status: stable-alpha
 ---
 
-In this guide you will build a concurrent batch processor that fans out independent jobs across parallel tasks using `spawn`, streams progress events over a typed `Channel<Str>`, and aggregates typed results with `join`.
+Build a batch processor for three independent jobs. Each does a little numeric work and sends a completion event. At the end, the program prints how many events arrived and the sum of the job results. Use the terminal: this example needs native worker threads, not the browser playground.
 
-## Architecture
+## Step 1: Separate job results from progress events
 
-1. A shared `Channel<Str>` collects status messages from all workers.
-2. Each worker is launched with `spawn { ... }` and returns a typed `Int` result (`Task<Int>`).
-3. A coordinator task joins all workers and closes the channel once every worker completes.
-4. `main()` drains the channel until `recv(ch)` returns `None`, then prints total elapsed time using `clock()`.
+A `Task<Int>` returns one number through `join`. The `Channel<Str>` carries status messages separately, so you can consume events while jobs are still running. The work here is a repeatable calculation rather than file I/O; you can replace it later without changing the coordination.
 
-## Complete Implementation (`processor.och`)
+## Step 2: Launch, collect, and close
 
-```ochre check
+Save this as `processor.och`. The coordinator joins all three workers before closing the shared channel. That makes it the one place responsible for signaling completion; a worker cannot close the channel while its peers still have events to send. The receiver exits when `recv` yields `None`.
+
+```ochre cli {"stdout":"events=3, grand_total=718308\n","stdin":"","args":[]}
 fn heavy_work(job_id: Int, rounds: Int) -> Int {
     var acc = 0
     for i in 1..rounds {
@@ -29,7 +28,6 @@ fn heavy_work(job_id: Int, rounds: Int) -> Int {
 }
 
 fn main() {
-    let t0 = clock()
     let events: Channel<Str> = channel()
 
     let w1 = spawn {
@@ -56,10 +54,13 @@ fn main() {
         return total
     }
 
+    var received = 0
     var active = true
     while active {
         match recv(events) {
-            Some(line) => println("[event] {line}"),
+            Some(line) => {
+                received += 1
+            },
             None => {
                 active = false
             },
@@ -67,24 +68,20 @@ fn main() {
     }
 
     let grand_total: Int = join(summary_task)
-    let elapsed = clock() - t0
-    println("grand_total={grand_total}, elapsed={elapsed}s")
+    println("events={received}, grand_total={grand_total}")
 }
 ```
 
-## Running the Processor
+## Step 3: Run and check the totals
 
 ```bash
-ochre processor.och
+ochre run processor.och
 ```
 
-### Example Output
+Expected output:
 
 ```text
-[event] worker-2 finished: 239900
-[event] worker-1 finished: 239952
-[event] worker-3 finished: 239850
-grand_total=719702, elapsed=0.014s
+events=3, grand_total=718308
 ```
 
-Notice that workers execute in parallel on OS threads, so event order reflects real concurrent completion, while `join(summary_task)` guarantees deterministic aggregation.
+The queue preserves arrival order, not worker-number order. The sample counts events rather than printing their nondeterministic order; to see it, add `println(line)` immediately after incrementing the count. If the receiver waits forever after you change the example, make sure every worker can finish and that the coordinator still closes the channel after joining. The deterministic total does not establish a speedup; measure serial and parallel workloads on the same machine before drawing a performance conclusion.

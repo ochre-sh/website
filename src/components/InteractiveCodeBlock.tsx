@@ -25,9 +25,9 @@ export default function InteractiveCodeBlock({
   onTryCode,
 }: InteractiveCodeBlockProps) {
   const isOchre = lang === "ochre";
-  const isRunnable = isOchre && meta.includes("runnable");
-  const isError = isOchre && meta.includes("error");
-  const isCli = isOchre && meta.includes("check");
+  const mode = isOchre ? meta[0] : undefined;
+  const isRunnable = mode === "runnable";
+  const isError = mode === "error" || mode === "runtime-error";
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(code);
@@ -36,8 +36,15 @@ export default function InteractiveCodeBlock({
 
   const badgeLabel = (() => {
     if (isRunnable) return "Ochre · Runnable (WASM)";
-    if (isError) return "Expected Compile Error";
-    if (isCli) return "Ochre · CLI / VM";
+    if (mode === "error") return "Expected Compile Error";
+    if (mode === "runtime-error") return "Expected Runtime Error";
+    if (mode === "check") return "Ochre · Type-check only";
+    if (mode === "http") return "Ochre · CLI / HTTP";
+    if (mode === "test") return "Ochre · CLI test";
+    if (mode === "aot") return "Ochre · Native AOT";
+    if (mode === "cli") return "Ochre · CLI / VM";
+    if (mode === "format") return "Ochre · CLI formatter";
+    if (mode === "illustrative") return "Ochre · Fragment";
     if (isOchre) return "Ochre";
     if (lang === "bash" || lang === "sh" || lang === "powershell") return "Terminal";
     if (lang === "text") return "Output";
@@ -45,19 +52,17 @@ export default function InteractiveCodeBlock({
   })();
 
   const handleCopy = () => {
-    navigator.clipboard?.writeText(editing ? draft : code);
+    navigator.clipboard?.writeText(draft);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   };
 
   const handleRun = () => {
     if (!wasmReady) return;
-    const src = editing ? draft : code;
     const t0 = performance.now();
-    const raw = run_ochre(src);
-    const ms = performance.now() - t0;
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(run_ochre(draft));
+      const ms = performance.now() - t0;
       setRunResult({
         ok: Boolean(parsed.ok),
         output: parsed.output || "",
@@ -68,8 +73,8 @@ export default function InteractiveCodeBlock({
       setRunResult({
         ok: false,
         output: "",
-        error: "Failed to parse WASM runtime output.",
-        ms,
+        error: "The browser runtime could not complete this example.",
+        ms: performance.now() - t0,
       });
     }
   };
@@ -107,11 +112,12 @@ export default function InteractiveCodeBlock({
               <button
                 type="button"
                 className="doc-code-btn"
+                aria-pressed={editing}
                 onClick={() => setEditing((v) => !v)}
               >
                 {editing ? "Done" : "Edit"}
               </button>
-              {editing && draft !== code && (
+              {draft !== code && (
                 <button
                   type="button"
                   className="doc-code-btn"
@@ -126,7 +132,7 @@ export default function InteractiveCodeBlock({
               <button
                 type="button"
                 className="doc-code-btn"
-                onClick={() => onTryCode(editing ? draft : code)}
+                onClick={() => onTryCode(draft)}
               >
                 Playground ↗
               </button>
@@ -159,6 +165,7 @@ export default function InteractiveCodeBlock({
 
       {runResult && (
         <div
+          role="status"
           className={`doc-code-output ${
             runResult.ok ? "output-ok" : "output-err"
           }`}

@@ -8,7 +8,7 @@ description: Overview of Ochre's 8-crate Rust compiler workspace, compilation pi
 status: stable-alpha
 ---
 
-Ochre is organized as a modular **8-crate Rust Cargo workspace**. Every stage has a narrow responsibility and clean public boundaries, allowing the exact same frontend (`ochre-syntax` + `ochre-types`) to power the CLI, Bytecode VM, Cranelift AOT compiler, Language Server, and WebAssembly browser playground.
+Ochre is organized as a modular **8-crate Rust Cargo workspace**. The crates separate responsibilities and share a frontend (`ochre-syntax` + `ochre-types`) across the CLI, Bytecode VM, Cranelift AOT compiler, Language Server, and WebAssembly browser playground.
 
 ## Compilation Pipeline
 
@@ -32,7 +32,7 @@ ochre-types    ──► 3-Pass Static Type Checker + Exhaustiveness + SymbolTab
 | Crate | Responsibility |
 | :--- | :--- |
 | `ochre-diagnostics` | Byte `Span`s, `Diagnostic` builder, and `ariadne` terminal rendering |
-| `ochre-syntax` | Hand-written lexer, comment collector, Pratt parser, AST, and idempotent formatter |
+| `ochre-syntax` | Hand-written lexer, comment collector, Pratt parser, AST, and formatter |
 | `ochre-types` | 3-pass static type checker, polymorphic built-ins, `Task<T>` inference, exhaustiveness, `SymbolTable` |
 | `ochre-vm` | Stack-based bytecode compiler, VM execution loop, `Arc` CoW `Value`, stdlib, HTTP/1.1 server |
 | `ochre-codegen` | Cranelift `0.116` IR lowering, `cranelift-object` emission, and C runtime shim linking |
@@ -42,5 +42,5 @@ ochre-types    ──► 3-Pass Static Type Checker + Exhaustiveness + SymbolTab
 
 ## Design Trade-offs
 
-- **Zero LLVM dependency:** Using pure-Rust `cranelift-codegen` keeps compile times fast and cross-platform builds clean.
-- **Shared frontend:** Fixes to parsing, type checking, or formatting automatically apply across `ochre run`, `ochre build`, `ochre fmt`, `ochre lsp`, and the browser playground.
+- **Cranelift rather than LLVM:** Cranelift supplies native code generation in Rust. Linking the current native executable still requires system `cc`.
+- **Shared frontend:** Parser or checker fixes can be reused across tools, but the published browser bundle must be rebuilt, and a shared frontend does not imply runtime parity. See [backend compatibility](/docs/reference/compatibility-matrix).

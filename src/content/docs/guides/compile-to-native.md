@@ -17,7 +17,7 @@ status: experimental
 
 ## Step 1: Write a Compute-Heavy Program (`fib.och`)
 
-```ochre runnable
+```ochre aot {"stdout":"17711\n"}
 fn fib(n: Int) -> Int {
     if n <= 1 {
         return n
@@ -55,15 +55,26 @@ ochre build fib.och --emit-obj -o fib.o
 objdump -d fib.o | head -n 40
 ```
 
-## Step 4: Benchmark VM vs. Native AOT
+## Step 4: Compare the VM and native build
 
-On `examples/bench_fib.och` (`fib(35) = 9,227,465`):
+First verify that the outputs agree:
 
-| Execution Mode | Command | Measured Runtime |
-| :--- | :--- | :--- |
-| Bytecode VM | `ochre examples/bench_fib.och` | `61.62s` |
-| Cranelift Native AOT | `ochre build examples/bench_fib.och -o fib && ./fib` | **`0.37s`** (~166x faster) |
+```bash
+ochre run fib.och > fib.vm.out
+./fib > fib.native.out
+diff -u fib.vm.out fib.native.out
+```
 
-## Semantic Parity with the VM
+No output from `diff` means the two files match. To time execution, compile first, then time each program separately:
 
-As of `v0.1.0-alpha.4`, `ochre-codegen` lowers `&&` and `||` with true short-circuit basic blocks and is verified with automated VM-vs-AOT differential tests so supported programs produce byte-for-byte identical output on both backends.
+```bash
+time ochre run fib.och
+time ./fib
+```
+
+This small input is for checking the workflow. It may finish too quickly to make a useful benchmark. For a more meaningful comparison, use a larger input, repeat both runs on the same machine, and report build time separately from execution time.
+
+## Troubleshooting
+
+- If the build cannot launch `cc`, install a C compiler for your platform or use `--emit-obj` when you only need an object file.
+- When the compiler rejects a construct outside the supported subset, use `ochre run` for that program. The CLI and HTTP projects in this guide set use VM features, so this native build workflow is not a drop-in replacement for running them.

@@ -1,20 +1,20 @@
 ---
-title: Complete Language Syntax
+title: Language Syntax
 section: reference
 slug: syntax
 order: 1
 eyebrow: Reference · 01
-description: Formal syntax reference for Ochre v0.1.0-alpha.4 — keywords, comments, literals, declarations, statements, expressions, and patterns.
+description: Syntax reference for this Ochre release — keywords, comments, literals, declarations, statements, expressions, and patterns.
 status: stable-alpha
 ---
 
-This page documents the exact lexical and syntactic grammar accepted by `ochre-syntax` in Ochre `v0.1.0-alpha.4`.
+This page summarizes the lexical and syntactic forms in the documented release.
 
 ## Comments & Whitespace
 
 - Single-line comments: `// comment to end of line`
 - Block comments (nesting supported): `/* outer /* inner */ outer */`
-- Semicolons (`;`) are optional; newlines terminate statements cleanly. Both `//` and `/* */` comments are preserved by `ochre fmt`.
+- Semicolons (`;`) are optional; newlines terminate statements cleanly. `ochre fmt` preserves tested `//` and `/* */` comments, but [can move an inline block comment](/docs/reference/known-issues#formatter-can-move-comments).
 
 ## Reserved Keywords
 
