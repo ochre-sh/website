@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { mobileSiteLinks } from "../src/site-links.ts";
 
 const dist = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const contentTypes = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -182,6 +183,135 @@ try {
     assert.deepEqual(layout, { stacked: true, wideEnough: true, tappable: true, noOverflow: true });
   }
   console.log("PASS: 320px and 390px About layouts stack the diagram and keep touch targets within the viewport");
+
+  const release = JSON.parse(await readFile(new URL("../src/docs/release.json", import.meta.url), "utf8"));
+  const destinations = mobileSiteLinks.map(({ label }) => label);
+  const primary = page => page.getByRole("navigation", { name: "Primary", exact: true });
+  const toggle = page => primary(page).getByRole("button", { name: "Site menu" });
+  const panel = page => page.locator("#mobile-site-navigation");
+  const isExpanded = async (page, expanded) => {
+    await page.waitForFunction(expected => document.querySelector(".mobile-nav-toggle")?.getAttribute("aria-expanded")
+      === String(expected), expanded);
+    assert.equal(await panel(page).evaluate(el => el.inert), !expanded);
+  };
+
+  for (const width of [320, 375, 390, 430, 768, 820]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: width < 500, hasTouch: true });
+    await page.goto(base + "/about", { waitUntil: "domcontentloaded" });
+    await toggle(page).waitFor(wait);
+    assert.equal(await primary(page).getByRole("link", { name: "ochre" }).getAttribute("href"), "/");
+    await primary(page).getByRole("button", { name: "Install" }).waitFor(wait);
+    assert.equal(await primary(page).getByRole("link", { name: "GitHub" }).count(), 0);
+    assert.equal(await toggle(page).getAttribute("aria-controls"), "mobile-site-navigation");
+    await isExpanded(page, false);
+    assert.equal(await panel(page).getByRole("link").count(), 0, "closed links must be hidden from the accessibility tree");
+    await toggle(page).tap(wait);
+    await isExpanded(page, true);
+    const items = panel(page).getByRole("link");
+    await items.first().waitFor(wait);
+    assert.deepEqual(await items.allTextContents(), destinations);
+    assert.equal(await items.nth(4).getAttribute("aria-current"), "page");
+    assert.equal(await items.last().getAttribute("href"), "https://github.com/ochre-sh/ochre");
+    await panel(page).getByText(`Ochre v${release.version}`, { exact: true }).waitFor(wait);
+    // Wait for the full animation before measuring the available space.
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#mobile-site-navigation")).opacity === "1");
+    const fits = await panel(page).evaluate(el => {
+      const row = document.querySelector(".site-navigation .nav").getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const rects = [...el.querySelectorAll("a"), ...document.querySelectorAll(".nav-install,.mobile-nav-toggle")]
+        .map(node => node.getBoundingClientRect());
+      return document.documentElement.scrollWidth <= innerWidth + 1
+        && Math.abs(box.top - row.bottom) <= 1 && Math.abs(box.width - row.width) <= 1
+        && rects.every(rect => rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth);
+    });
+    assert.equal(fits, true, `mobile menu fits header and touch targets at ${width}px`);
+    await items.first().tap(wait);
+    await page.waitForURL(base + "/docs", wait);
+    await isExpanded(page, false);
+    await page.waitForFunction(() => document.activeElement?.textContent === "Ochre Documentation");
+    await page.close();
+  }
+  console.log("PASS: site menu, 44px targets, active route, pinned release and touch navigation at 320, 375, 390, 430, 768 and 820px");
+
+  const navPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await navPage.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  await navPage.goto(base + home, { waitUntil: "domcontentloaded" });
+  await primary(navPage).getByRole("button", { name: "Install" }).click(wait);
+  await primary(navPage).getByRole("button", { name: "✓ Copied" }).waitFor(wait);
+  assert.equal(await navPage.evaluate(() => navigator.clipboard.readText()),
+    "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh");
+  const chapterToggle = navPage.locator("button[aria-controls='docs-chapters']");
+  await toggle(navPage).focus();
+  await navPage.keyboard.press("Space");
+  await isExpanded(navPage, true);
+  assert.equal(await panel(navPage).evaluate(el => getComputedStyle(el).transitionDuration), "0s");
+  const docLink = panel(navPage).getByRole("link", { name: "Documentation" });
+  assert.equal(await docLink.getAttribute("aria-current"), "location");
+  assert.equal(await toggle(navPage).evaluate(el => el === document.activeElement), true);
+  await navPage.keyboard.press("Tab");
+  assert.equal(await docLink.evaluate(el => el === document.activeElement), true);
+  assert.equal(await docLink.evaluate(el => getComputedStyle(el).outlineStyle), "solid");
+  await navPage.keyboard.press("Tab");
+  const playground = panel(navPage).getByRole("link", { name: "Playground" });
+  assert.equal(await playground.evaluate(el => el === document.activeElement), true);
+  await navPage.keyboard.press("Escape");
+  await isExpanded(navPage, false);
+  assert.equal(await toggle(navPage).evaluate(el => el === document.activeElement), true);
+
+  await toggle(navPage).click(wait);
+  await chapterToggle.click(wait);
+  await isExpanded(navPage, false);
+  assert.equal(await chapterToggle.getAttribute("aria-expanded"), "true");
+  await navPage.locator("#docs-chapters").getByRole("link", { name: "Five-minute interactive tour" }).click(wait);
+  await navPage.waitForURL(new RegExp(tour + "$"), wait);
+  assert.equal(await chapterToggle.getAttribute("aria-expanded"), "false");
+
+  await toggle(navPage).click(wait);
+  await playground.focus();
+  await navPage.keyboard.press("Enter");
+  await navPage.waitForURL(base + "/playground#playground", wait);
+  await isExpanded(navPage, false);
+  await navPage.waitForFunction(() => document.activeElement?.textContent === "Run Ochre in your browser");
+  await toggle(navPage).click(wait);
+  assert.equal(await playground.getAttribute("aria-current"), "page");
+  await navPage.goBack({ waitUntil: "domcontentloaded" });
+  await navPage.waitForURL(new RegExp(tour + "$"), wait);
+  await isExpanded(navPage, false);
+  await toggle(navPage).click(wait);
+  await navPage.setViewportSize({ width: 821, height: 844 });
+  await isExpanded(navPage, false);
+  await toggle(navPage).waitFor({ state: "hidden", ...wait });
+  await navPage.setViewportSize({ width: 390, height: 844 });
+  await isExpanded(navPage, false);
+  for (const [label, path] of [["Features", "/features"], ["Benchmarks", "/benchmarks"], ["About", "/about"]]) {
+    await toggle(navPage).click(wait);
+    const destination = panel(navPage).getByRole("link", { name: label });
+    await destination.click(wait);
+    await navPage.waitForURL(base + path, wait);
+    await isExpanded(navPage, false);
+    await toggle(navPage).click(wait);
+    assert.equal(await destination.getAttribute("aria-current"), "page");
+    await toggle(navPage).click(wait);
+  }
+  console.log("PASS: clipboard Install, keyboard disclosure, Escape and destination focus, reduced motion, chapters, history and resize");
+
+  for (const width of [821, 1024, 1366]) {
+    await desktop.setViewportSize({ width, height: 850 });
+    await desktop.goto(base + "/about", { waitUntil: "domcontentloaded" });
+    const desktopNav = primary(desktop);
+    await desktopNav.getByRole("button", { name: "Install" }).waitFor(wait);
+    assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["ochre", "Features", "Benchmarks", "Docs", "About", "GitHub"]);
+    assert.equal(await desktopNav.getByRole("link", { name: "About" }).getAttribute("aria-current"), "page");
+    assert.equal(await toggle(desktop).count(), 0);
+  }
+  console.log("PASS: desktop header retains its existing links and actions at 821, 1024 and 1366px");
+
+  await noJs.goto(base + "/", { waitUntil: "domcontentloaded" });
+  assert.deepEqual(await primary(noJs).getByRole("link").allTextContents(), ["ochre", ...destinations]);
+  await primary(noJs).getByRole("link", { name: "Playground" }).click(wait);
+  await noJs.waitForURL(base + "/playground#playground", wait);
+  await noJs.locator("main#playground").waitFor(wait);
+  console.log("PASS: pre-rendered primary links are crawlable and navigable without JavaScript");
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));

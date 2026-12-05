@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { parseDoc } from "../src/docs/markdown.ts";
 import { docRedirects } from "../src/docs/routes.ts";
+import { currentSiteLink, mobileSiteLinks } from "../src/site-links.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "src/docs/release.json"), "utf8"));
@@ -75,6 +76,20 @@ function renderBlocksHtml(blocks) {
     .join("\n");
 }
 
+function renderSiteNavigation(pathname) {
+  const link = ({ href, label, brand = false }) => {
+    const current = currentSiteLink(href, pathname);
+    return `<a href="${escapeHtml(href)}"${brand ? ' class="brand"' : ""}${current ? ` aria-current="${current}"` : ""}>${escapeHtml(label)}</a>`;
+  };
+  return `<nav class="container static-site-navigation" aria-label="Primary">${[
+    { href: "/", label: "ochre", brand: true }, ...mobileSiteLinks,
+  ].map(link).join("")}</nav>`;
+}
+
+function injectBody(template, body) {
+  return template.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+}
+
 function injectMeta(template, { title, description, url, bodyHtml, jsonLd, noIndex = false }) {
   let html = template;
   const escTitle = escapeHtml(title);
@@ -124,10 +139,7 @@ function injectMeta(template, { title, description, url, bodyHtml, jsonLd, noInd
   }
 
   if (bodyHtml) {
-    html = html.replace(
-      '<div id="root"></div>',
-      () => `<div id="root">${bodyHtml}</div>`
-    );
+    html = injectBody(html, renderSiteNavigation(noIndex ? "/404" : new URL(url).pathname) + bodyHtml);
   }
 
   if (noIndex) {
@@ -148,6 +160,7 @@ function writeRouteHtml(routePath, html) {
 }
 
 const template = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+writeRouteHtml("/", injectBody(template, renderSiteNavigation("/")));
 
 const SECTION_ORDER = { learn: 0, guides: 1, reference: 2, internals: 3 };
 const docs = walk(DOCS_DIR)
@@ -168,7 +181,6 @@ const docIndexHtml = Object.entries(sectionNames).map(([id, label]) =>
     `<li><a href="${escapeHtml(d.path)}">${escapeHtml(d.meta.title)}</a></li>`
   ).join("")}</ul></section>`
 ).join("");
-const navHtml = '<nav class="docs-breadcrumb" aria-label="Site"><a href="/">Ochre</a> / <a href="/docs">Documentation</a></nav>';
 
 function renderDoc(doc, index) {
   const prev = docs[index - 1];
@@ -179,7 +191,7 @@ function renderDoc(doc, index) {
     ? `<nav aria-label="On this page"><ul>${doc.headings.map((h) =>
       `<li><a href="#${escapeHtml(h.id)}">${renderInlineHtml(h.text)}</a></li>`
     ).join("")}</ul></nav>` : "";
-  return `<main class="docs-shell"><article class="docs-article-pane">${navHtml}
+  return `<main class="docs-shell"><article class="docs-article-pane">
     <header class="docs-article-header"><p>${escapeHtml(doc.meta.eyebrow)}</p><h1 class="docs-article-title">${escapeHtml(doc.meta.title)}</h1><p class="docs-article-lead">${escapeHtml(doc.meta.description)}</p><p>Release v${escapeHtml(version)}</p></header>
     <details><summary>Browse chapters</summary>${docIndexHtml}</details>
     <div class="docs-prose">${tocHtml}${renderBlocksHtml(doc.blocks)}</div>
@@ -218,7 +230,7 @@ writeRouteHtml("/docs", injectMeta(template, {
   title: "Documentation — Ochre Programming Language",
   description: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
   url: `${SITE_URL}/docs`,
-  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane">${navHtml}<h1>Ochre Documentation</h1><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
+  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>Ochre Documentation</h1><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
 }));
 const redirects = Object.entries(docRedirects(docs)).flatMap(([slug, canonical]) => {
   if (!paths.has(canonical)) throw new Error(`Legacy documentation alias ${slug} points to missing ${canonical}`);
@@ -229,7 +241,7 @@ const notFoundHtml = (docsOnly) => injectMeta(template, {
   title: docsOnly ? "Documentation page not found — Ochre" : "Page not found — Ochre",
   description: "This page does not exist. Browse the Ochre documentation to find the current chapter.",
   url: `${SITE_URL}/docs`,
-  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane">${navHtml}<h1>${docsOnly ? "Documentation page not found" : "Page not found"}</h1><p><a href="/docs">Browse Ochre documentation</a></p></article></main>`,
+  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>${docsOnly ? "Documentation page not found" : "Page not found"}</h1><p><a href="/docs">Browse Ochre documentation</a></p></article></main>`,
   noIndex: true,
 });
 fs.writeFileSync(path.join(DIST_DIR, "404.html"), notFoundHtml(false));
@@ -258,7 +270,7 @@ async function buildAboutPage() {
         description: aboutMeta.description,
         url: `${SITE_URL}/about`,
       },
-      bodyHtml: `<main class="container">${navHtml}${renderAboutPage()}</main>`,
+      bodyHtml: `<main class="container">${renderAboutPage()}</main>`,
     };
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
@@ -292,7 +304,7 @@ for (const p of staticPages) {
     description: p.description,
     url: `${SITE_URL}${p.path}`,
     jsonLd: p.jsonLd,
-    bodyHtml: p.bodyHtml ?? `<main class="docs-shell">${navHtml}<h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
+    bodyHtml: p.bodyHtml ?? `<main class="docs-shell"${p.path === "/playground" ? ' id="playground"' : ""}><h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
   });
   writeRouteHtml(p.path, html);
 }
