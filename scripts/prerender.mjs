@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "vite";
 import { parseDoc } from "../src/docs/markdown.ts";
 import { docRedirects } from "../src/docs/routes.ts";
 
@@ -234,7 +235,36 @@ const notFoundHtml = (docsOnly) => injectMeta(template, {
 fs.writeFileSync(path.join(DIST_DIR, "404.html"), notFoundHtml(false));
 fs.writeFileSync(path.join(DIST_DIR, "docs", "404.html"), notFoundHtml(true));
 
-// 3. Pre-render top-level marketing pages
+// 3. Pre-render top-level marketing pages. Render the About article from the
+// same React component as the client, so JS-free visitors get the full page.
+async function buildAboutPage() {
+  const outDir = fs.mkdtempSync(path.join(ROOT, ".about-ssr-"));
+  try {
+    await build({
+      root: ROOT,
+      configFile: false,
+      esbuild: { jsx: "automatic" },
+      logLevel: "error",
+      build: { ssr: "src/pages/about-server.tsx", outDir, copyPublicDir: false },
+    });
+    const { aboutMeta, renderAboutPage } = await import(pathToFileURL(path.join(outDir, "about-server.js")).href);
+    return {
+      path: "/about",
+      ...aboutMeta,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: aboutMeta.title,
+        description: aboutMeta.description,
+        url: `${SITE_URL}/about`,
+      },
+      bodyHtml: `<main class="container">${navHtml}${renderAboutPage()}</main>`,
+    };
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+}
+const about = await buildAboutPage();
 const staticPages = [
   {
     path: "/playground",
@@ -253,12 +283,7 @@ const staticPages = [
     description:
       "Ochre Bytecode VM vs Cranelift Native AOT: 166x speedup on fib(35) (61.62s down to 0.37s) with a 173 KB gzipped WASM runtime.",
   },
-  {
-    path: "/about",
-    title: "About — Ochre",
-    description:
-      "What Ochre is, why it exists, its 8-crate Rust compiler architecture, and roadmap.",
-  },
+  about,
 ];
 
 for (const p of staticPages) {
@@ -266,7 +291,8 @@ for (const p of staticPages) {
     title: p.title,
     description: p.description,
     url: `${SITE_URL}${p.path}`,
-    bodyHtml: `<main class="docs-shell">${navHtml}<h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
+    jsonLd: p.jsonLd,
+    bodyHtml: p.bodyHtml ?? `<main class="docs-shell">${navHtml}<h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
   });
   writeRouteHtml(p.path, html);
 }
@@ -312,6 +338,7 @@ const llmsLines = [
   "> Ochre (.och) is an alpha-stage, statically typed programming language implemented in Rust. It has explicit optional values and errors, Copy-on-Write collection semantics, VM tasks, a WebAssembly playground, and a subset that compiles ahead of time with Cranelift. See the compatibility matrix and known issues before relying on a capability.",
   "",
   `- Website: ${SITE_URL}`,
+  `- [About Ochre](${SITE_URL}${about.path}): ${about.description}`,
   `- Repository: https://github.com/ochre-sh/ochre`,
   `- Full Markdown Corpus: ${SITE_URL}/llms-full.txt`,
   "",

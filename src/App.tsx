@@ -5,7 +5,7 @@ import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
 import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
-import AboutPage from "./pages/AboutPage";
+import AboutPage, { aboutMeta } from "./pages/AboutPage";
 import DocsPage from "./pages/DocsPage";
 import DocsIndex from "./components/DocsIndex";
 import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
@@ -108,8 +108,8 @@ export default function App() {
           };
         case "about":
           return {
-            title: "About — Ochre",
-            desc: "What Ochre is, why it exists, and its roadmap.",
+            title: aboutMeta.title,
+            desc: aboutMeta.description,
             canonical: "https://ochrelang.org/about",
           };
         case "docs": {
@@ -557,7 +557,7 @@ export default function App() {
 
       {route.page === "about" && (
         <main className="container">
-          <AboutPage onNavigate={navigate} />
+          <AboutPage />
         </main>
       )}
 
