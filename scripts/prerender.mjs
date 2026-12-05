@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseDoc } from "../src/docs/markdown.ts";
+import { docRedirects } from "../src/docs/routes.ts";
 
-const ROOT = path.resolve(import.meta.dir, "..");
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "src/docs/release.json"), "utf8"));
 const DOCS_DIR = path.join(ROOT, "src/content/docs");
 const DIST_DIR = path.join(ROOT, "dist");
 const SITE_URL = "https://ochrelang.org";
@@ -71,7 +74,7 @@ function renderBlocksHtml(blocks) {
     .join("\n");
 }
 
-function injectMeta(template, { title, description, url, bodyHtml, jsonLd }) {
+function injectMeta(template, { title, description, url, bodyHtml, jsonLd, noIndex = false }) {
   let html = template;
   const escTitle = escapeHtml(title);
   const escDesc = escapeHtml(description);
@@ -112,19 +115,27 @@ function injectMeta(template, { title, description, url, bodyHtml, jsonLd }) {
   );
 
   if (jsonLd) {
+    html = html.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "");
     html = html.replace(
       "</head>",
-      `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n  </head>`
+      () => `  <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  </head>`
     );
   }
 
   if (bodyHtml) {
     html = html.replace(
       '<div id="root"></div>',
-      `<div id="root">${bodyHtml}</div>`
+      () => `<div id="root">${bodyHtml}</div>`
     );
   }
 
+  if (noIndex) {
+    // No application boot: an unknown route must remain a not-found page.
+    html = html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<link\s+rel="canonical"[^>]*>/i, "")
+      .replace("</head>", '<meta name="robots" content="noindex" /></head>');
+  }
   return html;
 }
 
@@ -145,58 +156,96 @@ const docs = walk(DOCS_DIR)
     return d !== 0 ? d : a.meta.order - b.meta.order;
   });
 
-// 1. Pre-render every documentation chapter
-for (const doc of docs) {
+const sectionNames = {
+  learn: "Learn",
+  guides: "Guides",
+  reference: "Reference",
+  internals: "Internals",
+};
+const docIndexHtml = Object.entries(sectionNames).map(([id, label]) =>
+  `<section><h2>${label}</h2><ul>${docs.filter((d) => d.meta.section === id).map((d) =>
+    `<li><a href="${escapeHtml(d.path)}">${escapeHtml(d.meta.title)}</a></li>`
+  ).join("")}</ul></section>`
+).join("");
+const navHtml = '<nav class="docs-breadcrumb" aria-label="Site"><a href="/">Ochre</a> / <a href="/docs">Documentation</a></nav>';
+
+function renderDoc(doc, index) {
+  const prev = docs[index - 1];
+  const next = docs[index + 1];
+  const pageLink = (item, rel, prefix) => item
+    ? `<a href="${escapeHtml(item.path)}" rel="${rel}">${prefix} ${escapeHtml(item.meta.title)}</a>` : "";
+  const tocHtml = doc.headings.length
+    ? `<nav aria-label="On this page"><ul>${doc.headings.map((h) =>
+      `<li><a href="#${escapeHtml(h.id)}">${renderInlineHtml(h.text)}</a></li>`
+    ).join("")}</ul></nav>` : "";
+  return `<main class="docs-shell"><article class="docs-article-pane">${navHtml}
+    <header class="docs-article-header"><p>${escapeHtml(doc.meta.eyebrow)}</p><h1 class="docs-article-title">${escapeHtml(doc.meta.title)}</h1><p class="docs-article-lead">${escapeHtml(doc.meta.description)}</p><p>Release v${escapeHtml(version)}</p></header>
+    <details><summary>Browse chapters</summary>${docIndexHtml}</details>
+    <div class="docs-prose">${tocHtml}${renderBlocksHtml(doc.blocks)}</div>
+    <nav class="docs-prev-next" aria-label="Chapter pagination">${pageLink(prev, "prev", "Previous:")}${pageLink(next, "next", "Next:")}</nav>
+  </article></main>`;
+}
+
+// 1. Pre-render every documentation chapter.
+const paths = new Set(docs.map((doc) => doc.path));
+if (docs.length !== paths.size) throw new Error("Duplicate documentation routes");
+for (const [index, doc] of docs.entries()) {
   const fullUrl = `${SITE_URL}${doc.path}`;
-  const title = `${doc.meta.title} · Docs — Ochre`;
-  const articleHtml = `<main class="docs-shell"><article class="docs-article-pane"><header><p>${escapeHtml(doc.meta.eyebrow)}</p><h1>${escapeHtml(doc.meta.title)}</h1><p>${escapeHtml(doc.meta.description)}</p></header>${renderBlocksHtml(doc.blocks)}</article></main>`;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: doc.meta.title,
-    description: doc.meta.description,
-    url: fullUrl,
-    dateModified: TODAY,
-    proficiencyLevel:
-      doc.meta.section === "learn"
-        ? "Beginner"
-        : doc.meta.section === "internals"
-          ? "Expert"
-          : "Intermediate",
-    author: { "@type": "Organization", name: "Ochre Contributors" },
-  };
-
   const html = injectMeta(template, {
-    title,
+    title: `${doc.meta.title} · Docs — Ochre`,
     description: doc.meta.description,
     url: fullUrl,
-    bodyHtml: articleHtml,
-    jsonLd,
+    bodyHtml: renderDoc(doc, index),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      headline: doc.meta.title,
+      description: doc.meta.description,
+      url: fullUrl,
+      dateModified: TODAY,
+      version,
+      proficiencyLevel: doc.meta.section === "learn" ? "Beginner"
+        : doc.meta.section === "internals" ? "Expert" : "Intermediate",
+      author: { "@type": "Organization", name: "Ochre Contributors" },
+    },
   });
   writeRouteHtml(doc.path, html);
 }
 
-// 2. Pre-render /docs index (same content as first Learn chapter)
-if (docs[0]) {
-  const first = docs[0];
-  const html = injectMeta(template, {
-    title: "Documentation — Ochre Programming Language",
-    description:
-      "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
-    url: `${SITE_URL}/docs`,
-    bodyHtml: `<main class="docs-shell"><article><h1>Ochre Documentation</h1><p>${escapeHtml(first.meta.description)}</p>${renderBlocksHtml(first.blocks)}</article></main>`,
-  });
-  writeRouteHtml("/docs", html);
-}
+// 2. Build a crawlable index and canonical redirects for old public URLs.
+writeRouteHtml("/docs", injectMeta(template, {
+  title: "Documentation — Ochre Programming Language",
+  description: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
+  url: `${SITE_URL}/docs`,
+  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane">${navHtml}<h1>Ochre Documentation</h1><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
+}));
+const redirects = Object.entries(docRedirects(docs)).flatMap(([slug, canonical]) => {
+  if (!paths.has(canonical)) throw new Error(`Legacy documentation alias ${slug} points to missing ${canonical}`);
+  return [`/docs/${slug} ${canonical} 301`, `/docs/${slug}/ ${canonical} 301`];
+});
+fs.writeFileSync(path.join(DIST_DIR, "_redirects"), `${redirects.join("\n")}\n`);
+const notFoundHtml = (docsOnly) => injectMeta(template, {
+  title: docsOnly ? "Documentation page not found — Ochre" : "Page not found — Ochre",
+  description: "This page does not exist. Browse the Ochre documentation to find the current chapter.",
+  url: `${SITE_URL}/docs`,
+  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane">${navHtml}<h1>${docsOnly ? "Documentation page not found" : "Page not found"}</h1><p><a href="/docs">Browse Ochre documentation</a></p></article></main>`,
+  noIndex: true,
+});
+fs.writeFileSync(path.join(DIST_DIR, "404.html"), notFoundHtml(false));
+fs.writeFileSync(path.join(DIST_DIR, "docs", "404.html"), notFoundHtml(true));
 
 // 3. Pre-render top-level marketing pages
 const staticPages = [
   {
+    path: "/playground",
+    title: "Ochre Playground",
+    description: "Try Ochre in the browser with the WebAssembly-powered playground.",
+  },
+  {
     path: "/features",
     title: "Features — Ochre",
     description:
-      "Zero null, explicit T?/T!E error handling, deep immutability, Copy-on-Write value semantics, colorless concurrency, and Cranelift native AOT.",
+      "Explore optional values, explicit errors, immutable bindings, collection value semantics, tasks and Cranelift native builds.",
   },
   {
     path: "/benchmarks",
@@ -217,6 +266,7 @@ for (const p of staticPages) {
     title: p.title,
     description: p.description,
     url: `${SITE_URL}${p.path}`,
+    bodyHtml: `<main class="docs-shell">${navHtml}<h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
   });
   writeRouteHtml(p.path, html);
 }
@@ -256,17 +306,10 @@ Sitemap: ${SITE_URL}/sitemap.xml
 fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), robotsTxt, "utf8");
 
 // 6. Generate llms.txt & llms-full.txt
-const sectionNames = {
-  learn: "Learn",
-  guides: "Guides",
-  reference: "Reference",
-  internals: "Internals",
-};
-
 const llmsLines = [
-  "# Ochre Programming Language Documentation (v0.1.0-alpha.4)",
+  `# Ochre Programming Language Documentation (v${version})`,
   "",
-  "> Ochre (.och) is a statically typed, general-purpose programming language written in Rust with zero null, explicit T?/T!E error handling, deep immutability, Copy-on-Write value semantics, colorless concurrency, and Cranelift native AOT compilation.",
+  "> Ochre (.och) is an alpha-stage, statically typed programming language implemented in Rust. It has explicit optional values and errors, Copy-on-Write collection semantics, VM tasks, a WebAssembly playground, and a subset that compiles ahead of time with Cranelift. See the compatibility matrix and known issues before relying on a capability.",
   "",
   `- Website: ${SITE_URL}`,
   `- Repository: https://github.com/ochre-sh/ochre`,
@@ -289,7 +332,7 @@ fs.writeFileSync(path.join(DIST_DIR, "llms.txt"), llmsLines.join("\n"), "utf8");
 const llmsFull = docs
   .map(
     (d) =>
-      `# ${d.meta.title}\n\nURL: ${SITE_URL}${d.path}\nSection: ${d.meta.eyebrow}\nSummary: ${d.meta.description}\n\n${d.rawBody}\n`
+      `# ${d.meta.title}\n\nURL: ${SITE_URL}${d.path}\nSection: ${d.meta.eyebrow}\nRelease: v${version}\nSummary: ${d.meta.description}\n\n${d.rawBody}\n`
   )
   .join("\n---\n\n");
 fs.writeFileSync(path.join(DIST_DIR, "llms-full.txt"), llmsFull, "utf8");

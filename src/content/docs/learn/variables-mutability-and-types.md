@@ -8,13 +8,13 @@ description: Learn let vs var, local type inference, explicit type annotations, 
 status: stable-alpha
 ---
 
-Ochre is **statically typed** with **local type inference**. Every variable has a single concrete type known at compile time, yet you rarely have to repeat obvious types.
+Say a retry counter should increase, but its maximum should never change during a run. Give both names, then mark only the counter as mutable. Ochre often infers a binding’s type from its first value, so write `let max_retries = 3` instead of repeating `: Int`.
 
 ## `let` (Immutable) vs `var` (Mutable)
 
 Bindings are immutable by default using `let`. When you genuinely need to update a variable over time (such as a counter or accumulator), declare it with `var`:
 
-```ochre runnable
+```ochre runnable {"stdout":"max=3, rate=0.75, enabled=true, attempts=2\n"}
 fn main() {
     let max_retries = 3          // inferred as Int (immutable)
     let rate: Float = 0.75       // explicit type annotation
@@ -34,7 +34,7 @@ fn main() {
 max=3, rate=0.75, enabled=true, attempts=2
 ```
 
-Why default to `let`? When reading a 60-line function, knowing that a binding can never change eliminates an entire class of mental bookkeeping — and in Ochre, `let` also prevents nested mutations on lists, maps, and structs.
+Start with `let`, then use `var` only for data you need to update. If you know JavaScript, `let` here is closer to `const` for a number, but stricter for a list: writes through an Ochre `let` binding to nested elements or fields are also rejected.
 
 ## Primitive Types
 
@@ -48,9 +48,9 @@ Why default to `let`? When reading a 60-line function, knowing that a binding ca
 
 ## Explicit Type Conversions
 
-Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `Str` and `Int`. This prevents subtle precision loss and unexpected string concatenation. Use the built-in conversion functions `int()`, `float()`, and `str()`:
+Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `Str` and `Int`. Choose the conversion explicitly so the reader can see it. Use `int()`, `float()`, or `str()`. In alpha.4, malformed text passed to `int()` or `float()` is a runtime error, not an `Err` value:
 
-```ochre runnable
+```ochre runnable {"stdout":"ratio=3.5, parsed=50, label=Result: 50\ntypes: Int, Float, Str\n"}
 fn main() {
     let whole = 7
     let ratio = float(whole) / 2.0
@@ -69,11 +69,19 @@ ratio=3.5, parsed=50, label=Result: 50
 types: Int, Float, Str
 ```
 
+Try this invalid input in a terminal. `ochre check` accepts the call because the argument is a string, but `ochre run` cannot turn the string into a number. Use validated numeric input in this release.
+
+```ochre runtime-error {"diagnostic":"cannot parse `many` as Int"}
+fn main() {
+    println(int("many"))
+}
+```
+
 ## Type Annotations for Empty Collections
 
-When initializing an empty list `[]` or channel `channel()`, add a type annotation so the type checker can enforce element types on every subsequent operation:
+When initializing an empty list `[]` or channel `channel()`, add a type annotation to make the intended element type explicit:
 
-```ochre runnable
+```ochre runnable {"stdout":"ids=[], more=[101, 102]\n"}
 fn main() {
     let ids: List<Int> = []
     let updated = push(ids, 101)
@@ -92,7 +100,7 @@ ids=[], more=[101, 102]
 
 ### 1. Reassigning a `let` binding
 
-```ochre error
+```ochre error {"diagnostic":"cannot assign to immutable variable `count`"}
 fn main() {
     let count = 10
     count = 20
@@ -103,7 +111,7 @@ The compiler reports: `cannot assign to immutable variable 'count'` and advises 
 
 ### 2. Mixing `Int` and `Float` without conversion
 
-```ochre error
+```ochre error {"diagnostic":"cannot apply `+` to `Int` and `Float`"}
 fn main() {
     let x: Int = 5
     let y: Float = 2.5
@@ -124,7 +132,7 @@ Create an immutable `price_cents: Int = 1999` and `tax_rate: Float = 0.08`. Comp
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"Subtotal: $19.99, Total: $21.589199999999998\n"}
 fn main() {
     let price_cents: Int = 1999
     let tax_rate: Float = 0.08

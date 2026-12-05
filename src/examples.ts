@@ -12,9 +12,9 @@ export const EXAMPLES: PlaygroundExample[] = [
 
 fn main() {
     let lang = "Ochre"
-    println("Hello from {lang} v0.1!")
+    println("Hello from {lang}!")
 
-    // Copy-on-Write value semantics: mutating \`nums\` never corrupts \`snapshot\`
+    // Copy-on-Write value semantics: this assignment changes \`nums\` and preserves \`snapshot\`
     var nums = [10, 20, 30]
     let snapshot = nums
     nums[1] = 99
@@ -60,7 +60,7 @@ fn main() {
   {
     id: "errors",
     label: "Errors (? / ??)",
-    code: `// No null! First-class Result (T!E), Option (T?), \`?\`, and \`??\`
+    code: `// Model failure and absence explicitly: Result (T!E), Option (T?), \`?\`, and \`??\`
 
 fn divide(a: Float, b: Float) -> Float!Str {
     if b == 0.0 {

@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
 import DocsSearch from "../components/DocsSearch";
-import { type MdBlock } from "../docs/markdown";
+import { type MdBlock, type ParsedDoc } from "../docs/markdown";
+import release from "../docs/release.json";
 import {
   DOCS_BY_SECTION,
   DOC_SECTIONS_META,
@@ -14,6 +15,19 @@ interface DocsPageProps {
   wasmReady: boolean;
   onNavigate: (path: string) => void;
   onTryCode: (code: string) => void;
+}
+
+function navigateLink(event: MouseEvent<HTMLAnchorElement>, href: string, onNavigate: (href: string) => void) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  onNavigate(href);
+}
+
+function moveFocus(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
 }
 
 function renderInline(
@@ -57,10 +71,7 @@ function renderInline(
             rel={isInternal ? undefined : "noreferrer"}
             onClick={
               isInternal
-                ? (e) => {
-                    e.preventDefault();
-                    onNavigate(href);
-                  }
+                ? (e) => navigateLink(e, href, onNavigate)
                 : undefined
             }
           >
@@ -95,6 +106,7 @@ function renderBlocks(
           <Tag
             key={idx}
             id={block.id}
+            tabIndex={-1}
             className={block.level === 2 ? "doc-h2" : "doc-h3"}
           >
             <span>{renderInline(block.text, onNavigate)}</span>
@@ -102,13 +114,7 @@ function renderBlocks(
               href={`${docPath}#${block.id}`}
               className="doc-anchor-link"
               aria-label={`Link to ${block.text}`}
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.replaceState({}, "", `${docPath}#${block.id}`);
-                document
-                  .getElementById(block.id)
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={(e) => navigateLink(e, `${docPath}#${block.id}`, onNavigate)}
             >
               #
             </a>
@@ -197,13 +203,26 @@ function renderBlocks(
   });
 }
 
-export default function DocsPage({
-  slug,
+export default function DocsPage(props: DocsPageProps) {
+  const doc = resolveDocByPath(props.slug);
+  if (!doc) return (
+    <main className="docs-shell">
+      <article className="docs-article-pane">
+        <h1 className="docs-article-title">Documentation page not found</h1>
+        <p className="docs-article-lead">That chapter may have moved or the address may be incomplete.</p>
+        <a className="doc-link" href="/docs" onClick={(e) => navigateLink(e, "/docs", props.onNavigate)}>Browse Ochre documentation</a>
+      </article>
+    </main>
+  );
+  return <DocArticle {...props} doc={doc} />;
+}
+
+function DocArticle({
+  doc,
   wasmReady,
   onNavigate,
   onTryCode,
-}: DocsPageProps) {
-  const doc = resolveDocByPath(slug);
+}: DocsPageProps & { doc: ParsedDoc }) {
   const { prev, next } = getPrevNext(doc);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -211,26 +230,48 @@ export default function DocsPage({
     doc.headings[0]?.id ?? ""
   );
 
-  // Cmd/Ctrl + K shortcut for search
+  const searchTrigger = useRef<HTMLElement | null>(null);
+  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const closeSearch = () => {
+    setSearchOpen(false);
+    window.requestAnimationFrame(() => searchTrigger.current?.focus());
+  };
+  const openSearch = (event?: MouseEvent<HTMLButtonElement>) => {
+    searchTrigger.current = event?.currentTarget ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setSearchOpen(true);
+  };
+
+  // Cmd/Ctrl+K opens search; Escape and the close button dismiss it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen((v) => !v);
+        if (!searchOpen) openSearch();
+      } else if (e.key === "Escape" && mobileNavOpen && !searchOpen) {
+        e.preventDefault();
+        setMobileNavOpen(false);
+        mobileTrigger.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [searchOpen, mobileNavOpen]);
 
-  // Scroll to hash anchor if present
+  // After mounting a chapter (or following browser history), restore a deep link.
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
-    if (hash) {
-      window.setTimeout(() => {
-        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
-      }, 40);
-    }
+    const restoreHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash) window.requestAnimationFrame(() => {
+        try { moveFocus(decodeURIComponent(hash)); } catch { /* malformed fragment */ }
+      });
+    };
+    restoreHash();
+    window.addEventListener("hashchange", restoreHash);
+    window.addEventListener("popstate", restoreHash);
+    return () => {
+      window.removeEventListener("hashchange", restoreHash);
+      window.removeEventListener("popstate", restoreHash);
+    };
   }, [doc.path]);
 
   // Right-rail Table of Contents scroll-spy
@@ -253,34 +294,41 @@ export default function DocsPage({
     return () => window.removeEventListener("scroll", onScroll);
   }, [doc.path, doc.headings]);
 
-  const statusLabel = (() => {
-    if (doc.meta.status === "experimental") return "Experimental · v0.1.0-alpha.4";
-    if (doc.meta.status === "vm-only") return "VM Only · v0.1.0-alpha.4";
-    return "Verified · v0.1.0-alpha.4";
-  })();
+  const statusLabel = `${({
+    "experimental": "Experimental",
+    "vm-only": "VM Only",
+    "planned": "Planned",
+    "stable-alpha": "Alpha release",
+  })[doc.meta.status ?? "stable-alpha"]} · v${release.version}`;
 
   const sectionLabel =
     DOC_SECTIONS_META.find((s) => s.id === doc.meta.section)?.label ?? "Docs";
 
   const handleNav = (path: string) => {
     setMobileNavOpen(false);
-    const [pathname, hash] = path.split("#");
-    onNavigate(pathname);
-    if (hash) {
-      window.setTimeout(() => {
-        window.history.replaceState({}, "", `${pathname}#${hash}`);
-        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
-      }, 50);
+    const url = new URL(path, window.location.href);
+    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) {
+      if (url.hash !== window.location.hash) window.history.pushState({}, "", url.hash);
+      try { moveFocus(decodeURIComponent(url.hash.slice(1))); } catch { /* malformed fragment */ }
+      return;
     }
+    onNavigate(`${url.pathname}${url.search}${url.hash}`);
+    if (!url.hash) window.requestAnimationFrame(() => {
+      document.getElementById("docs-main-heading")?.focus({ preventScroll: true });
+    });
   };
 
   return (
     <main className="docs-shell">
+      <a className="docs-skip-link" href="#docs-main-heading" onClick={(e) => navigateLink(e, "#docs-main-heading", handleNav)}>Skip to article</a>
       {/* Mobile top bar */}
       <div className="docs-mobile-bar">
         <button
           type="button"
           className="docs-mobile-btn"
+          ref={mobileTrigger}
+          aria-controls="docs-chapters"
+          aria-expanded={mobileNavOpen}
           onClick={() => setMobileNavOpen((v) => !v)}
         >
           {mobileNavOpen ? "✕ Close Menu" : `☰ ${sectionLabel} · ${doc.meta.title}`}
@@ -288,7 +336,8 @@ export default function DocsPage({
         <button
           type="button"
           className="docs-mobile-btn"
-          onClick={() => setSearchOpen(true)}
+          aria-haspopup="dialog"
+          onClick={openSearch}
         >
           ⌕ Search
         </button>
@@ -298,17 +347,19 @@ export default function DocsPage({
         {/* Left Navigation Sidebar */}
         <aside
           className={`docs-left-sidebar ${mobileNavOpen ? "is-open" : ""}`}
+          id="docs-chapters"
           aria-label="Documentation navigation"
         >
           <button
             type="button"
             className="docs-search-trigger"
-            onClick={() => setSearchOpen(true)}
+            aria-haspopup="dialog"
+          onClick={openSearch}
           >
             <span className="docs-search-trigger-left">
               <span aria-hidden="true">⌕</span> Search docs…
             </span>
-            <kbd className="docs-kbd">⌘K</kbd>
+            <kbd className="docs-kbd" aria-hidden="true">⌘ / Ctrl K</kbd>
           </button>
 
           <nav className="docs-nav-groups">
@@ -326,10 +377,7 @@ export default function DocsPage({
                           href={item.path}
                           className={`docs-nav-link ${active ? "active" : ""}`}
                           aria-current={active ? "page" : undefined}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleNav(item.path);
-                          }}
+                          onClick={(e) => navigateLink(e, item.path, handleNav)}
                         >
                           {item.meta.title}
                         </a>
@@ -346,11 +394,8 @@ export default function DocsPage({
         <article className="docs-article-pane">
           <div className="docs-breadcrumb">
             <a
-              href="/docs/learn/what-is-ochre"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNav("/docs/learn/what-is-ochre");
-              }}
+              href="/docs"
+              onClick={(e) => navigateLink(e, "/docs", handleNav)}
             >
               Docs
             </a>
@@ -371,7 +416,7 @@ export default function DocsPage({
                 {statusLabel}
               </span>
             </div>
-            <h1 className="docs-article-title">{doc.meta.title}</h1>
+            <h1 id="docs-main-heading" tabIndex={-1} className="docs-article-title">{doc.meta.title}</h1>
             <p className="docs-article-lead">{doc.meta.description}</p>
           </header>
 
@@ -391,10 +436,8 @@ export default function DocsPage({
               <a
                 href={prev.path}
                 className="docs-pager-card"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav(prev.path);
-                }}
+                rel="prev"
+                onClick={(e) => navigateLink(e, prev.path, handleNav)}
               >
                 <span className="docs-pager-dir">← Previous</span>
                 <span className="docs-pager-title">{prev.meta.title}</span>
@@ -407,10 +450,8 @@ export default function DocsPage({
               <a
                 href={next.path}
                 className="docs-pager-card docs-pager-next"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav(next.path);
-                }}
+                rel="next"
+                onClick={(e) => navigateLink(e, next.path, handleNav)}
               >
                 <span className="docs-pager-dir">Next →</span>
                 <span className="docs-pager-title">{next.meta.title}</span>
@@ -435,13 +476,8 @@ export default function DocsPage({
                     className={`docs-toc-link ${
                       h.level === 3 ? "is-sub" : ""
                     } ${activeHeading === h.id ? "active" : ""}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.history.replaceState({}, "", `${doc.path}#${h.id}`);
-                      document
-                        .getElementById(h.id)
-                        ?.scrollIntoView({ behavior: "smooth" });
-                    }}
+                    aria-current={activeHeading === h.id ? "location" : undefined}
+                    onClick={(e) => navigateLink(e, `${doc.path}#${h.id}`, handleNav)}
                   >
                     {h.text}
                   </a>
@@ -467,8 +503,11 @@ export default function DocsPage({
 
       <DocsSearch
         open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelect={handleNav}
+        onClose={closeSearch}
+        onSelect={(path) => {
+          setSearchOpen(false);
+          handleNav(path);
+        }}
       />
     </main>
   );

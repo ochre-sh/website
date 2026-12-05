@@ -4,11 +4,11 @@ section: internals
 slug: cow-memory-model
 order: 4
 eyebrow: Internals · 04
-description: How Ochre achieves safe value semantics, O(1) snapshots, zero GC pauses, and data-race-free concurrency using Rust Arc::make_mut.
+description: How the Ochre VM shares and copies collection storage through Rust Arc and where mutation incurs cost.
 status: stable-alpha
 ---
 
-Ochre's runtime value representation (`crates/ochre-vm/src/value.rs`) avoids both tracing garbage collection and borrow-checker lifetimes by combining **immutable-by-default bindings** with **thread-safe Copy-on-Write (`Arc`)**.
+Ochre's runtime value representation (`crates/ochre-vm/src/value.rs`) implements Copy-on-Write value behavior for supported compounds with Rust’s atomically reference-counted pointers (`Arc`). This is a VM implementation note, not a language-level complexity or concurrency guarantee.
 
 ## `Value` Representation
 
@@ -25,21 +25,16 @@ Value::Closure { fn_id: usize, captures: Arc<Vec<Value>> }
 
 ## Mutation via `Arc::make_mut`
 
-When the VM executes `Op::SetIndex` on a `Value::List(mut arc)` or `Op::SetField` on a `Value::Struct(mut arc)`:
+The VM uses `Arc::make_mut` when updating supported compounds. When it owns the backing allocation uniquely, the implementation can mutate it without cloning the container. When the allocation is shared, cloning the container lets the mutation update a separate value. This is how a list snapshot can remain unchanged when another binding is updated.
 
-```text
-let inner = Arc::make_mut(&mut arc);
-```
+For a deep write, the compiler captures the index expressions and writes the updated child containers back along the path to the root. Untouched sibling subtrees can keep their existing backing storage. A shared container's copy cost depends on its size and operation; a map insertion or growing a list is not necessarily constant time.
 
-- **Unique owner (`strong_count == 1`):** `Arc::make_mut` returns a mutable reference directly to the existing heap allocation — **zero cloning, O(1) in-place update**.
-- **Shared owner (`strong_count > 1`):** `Arc::make_mut` clones the container once, decrements the old `Arc`, and mutates the fresh private copy — leaving all other snapshots and spawned threads untouched.
+## Why use atomic reference counting?
 
-## Why `Arc` Instead of `Rc`?
-
-Because `ochre-vm` runs `spawn { ... }` tasks on real OS threads, `Value` must be `Send + Sync`. Using `Arc` means passing a large `List` or `Map` into a `spawn` block or over a `Channel<T>` is a single atomic increment with zero deep copying and zero possibility of unsynchronized shared mutation.
+The CLI runtime can pass values to worker threads. Rust's `Arc` is a thread-safe ownership mechanism for shared backing allocations; cloning an individual `Arc` increments a reference count instead of walking the data. Handles such as tasks and channels have their own synchronization. Reference counting is an implementation technique, not a promise that all Ochre programs avoid races, type errors, blocking, or unexpected ordering.
 
 ## Trade-offs
 
-- **Deterministic deallocation:** Memory is freed immediately when the last `Arc` drops — no stop-the-world GC pauses.
-- **No reference cycles:** Because Ochre has value semantics (mutating a container updates a new version rather than creating cyclic interior pointers), `Arc` leaks from reference cycles cannot occur in normal Ochre code.
-- **Path-copy cost on shared deep structures:** Mutating a shared nested collection clones only the containers along the modified path (root → leaf), never untouched sibling subtrees.
+- The VM uses reference counting for these values rather than a tracing collector. Dropping the last reference lets the backing allocations be reclaimed; deallocation can still do work.
+- Sharing an existing container is typically cheaper than copying its entire contents, but the first write while shared may copy that container. Deep writes may repeat this cost along the changed path.
+- The independent alpha.4 tests verified isolation for several nested list, map, and struct updates. The result is narrower than the safety guarantees of writing the equivalent program in Rust, and the alpha still has [known checker/runtime discrepancies](/docs/reference/known-issues).

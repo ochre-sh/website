@@ -1,0 +1,43 @@
+name: Documentation verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - name: Install pinned, checksummed Ochre
+        shell: bash
+        run: |
+          release="$(node -p 'require("./src/docs/release.json").version')"
+          [[ "$release" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]
+          bin="$RUNNER_TEMP/ochre-docs-bin"
+          curl --fail --silent --show-error --location --max-time 60 \
+            "https://raw.githubusercontent.com/ochre-sh/ochre/v${release}/install.sh" \
+            --output "$RUNNER_TEMP/install-ochre.sh"
+          OCHRE_VERSION="v$release" OCHRE_INSTALL_DIR="$bin" sh "$RUNNER_TEMP/install-ochre.sh"
+          printf 'OCHRE_BIN=%s\n' "$bin/ochre" >> "$GITHUB_ENV"
+      - run: npm run typecheck
+      - run: npm run verify:docs
+      - run: node --test scripts/test-docs-verifier.mjs
+      - run: npm run build
+      - run: npm run verify:routes
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run verify:ui

@@ -10,9 +10,9 @@ interface FeatureBlock {
 const FEATURES: FeatureBlock[] = [
   {
     num: "01",
-    title: "No null. Explicit error handling.",
+    title: "Model absence and errors explicitly.",
     summary:
-      "Ochre eliminates null-pointer crashes at the type level. Optional values use T?, fallible operations return T!E, errors propagate cleanly with ?, fallbacks resolve with ??, and match enforces exhaustiveness at compile time.",
+      "Optional values use T?, and APIs that model failure can return T!E. Use ? to propagate those values, ?? for a fallback, and match to handle alternatives. Some operations still report runtime errors.",
     code: `fn divide(a: Float, b: Float) -> Float!Str {
     if b == 0.0 { return Err("division by zero") }
     return Ok(a / b)
@@ -27,13 +27,13 @@ let val = compute(10.0, 0.0) ?? -1.0`,
   },
   {
     num: "02",
-    title: "Safe memory without lifetime friction",
+    title: "Copy-on-write value semantics",
     summary:
-      "Bindings are immutable by default (let) and explicitly mutable with var. Collections and structs use thread-safe Copy-on-Write value semantics — you get local reasoning and zero GC pause spikes without fighting a borrow checker.",
+      "Use let for immutable bindings and var for writable values. In this example, editing a list leaves its earlier snapshot unchanged. See the compatibility matrix for where this works.",
     code: `var nums = [10, 20, 30]
 let snapshot = nums
 
-// Mutating nums never corrupts snapshot
+// This index assignment changes nums, not snapshot
 nums[1] = 99
 println(nums)     // [10, 99, 30]
 println(snapshot) // [10, 20, 30]`,
@@ -42,11 +42,12 @@ println(snapshot) // [10, 20, 30]`,
     num: "03",
     title: "Colorless parallel concurrency",
     summary:
-      "No async/await function coloring and no split sync/async ecosystems. Write normal synchronous-looking code — spawn runs tasks in parallel on real OS threads and typed channels pass messages safely.",
-    code: `let ch = channel()
+      "In the native CLI’s VM, spawn runs a task on an OS thread. Use a channel to exchange messages and join to collect a result. Give channels an explicit type at creation; alpha.4 has a known aliasing limitation.",
+    code: `let ch: Channel<Int> = channel()
 
 let worker = spawn {
     send(ch, 42)
+    close(ch)
     return "done"
 }
 
@@ -91,8 +92,7 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
           Built to remove everyday language friction.
         </h1>
         <p className="subpage-lead">
-          Every feature in Ochre is chosen to maximize clarity, safety, and
-          execution speed — with zero configuration boilerplate.
+          Ochre is an alpha language. These examples show what works today; the documentation lists runtime support and known issues.
         </p>
       </div>
 
@@ -112,9 +112,9 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
       <div className="subpage-cta">
         <div>
           <h3>Try these features live right now</h3>
-          <p>Ochre compiles to 164 KB of WebAssembly and runs directly in your browser.</p>
+          <p>Try the browser-compatible examples in WebAssembly. OS threads, file I/O, and HTTP serving require the native CLI.</p>
         </div>
-        <button className="pill-white" onClick={() => onNavigate("/")}>
+        <button className="pill-white" onClick={() => onNavigate("/playground#playground")}>
           Open Playground →
         </button>
       </div>

@@ -1,3 +1,4 @@
+import { DEFAULT_DOC_PATH, docRedirects } from "./routes";
 import { parseDoc, type DocSectionId, type ParsedDoc } from "./markdown";
 
 export interface SectionInfo {
@@ -58,39 +59,16 @@ export const DOCS_BY_SECTION: Record<DocSectionId, ParsedDoc[]> = {
   internals: ALL_DOCS.filter((d) => d.meta.section === "internals"),
 };
 
-/** Backwards-compatible aliases for previously shared /docs/<slug> links */
-export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
-  "getting-started": "/docs/learn/installation-and-first-program",
-  variables: "/docs/learn/variables-mutability-and-types",
-  collections: "/docs/learn/collections",
-  "control-flow": "/docs/learn/functions-and-control-flow",
-  functions: "/docs/learn/functions-and-control-flow",
-  "structs-enums": "/docs/learn/structs-and-enums",
-  errors: "/docs/learn/option-and-result",
-  concurrency: "/docs/learn/concurrency-and-channels",
-  toolchain: "/docs/reference/cli",
-  reference: "/docs/reference/stdlib",
-  learn: "/docs/learn/what-is-ochre",
-  guides: "/docs/guides/build-a-cli",
-  internals: "/docs/internals/architecture",
-};
+export { DEFAULT_DOC_PATH, LEGACY_SLUG_REDIRECTS } from "./routes";
 
-export const DEFAULT_DOC_PATH = "/docs/learn/what-is-ochre";
+const DOC_REDIRECTS = docRedirects(ALL_DOCS);
 
-export function resolveDocByPath(subpath?: string): ParsedDoc {
+export function resolveDocByPath(subpath?: string): ParsedDoc | null {
   const clean = (subpath || "").replace(/^\/+|\/+$/g, "");
-  if (!clean) {
-    return (
-      ALL_DOCS.find((d) => d.path === DEFAULT_DOC_PATH) ?? ALL_DOCS[0]
-    );
-  }
-  const alias = LEGACY_SLUG_REDIRECTS[clean];
-  const targetPath = alias ?? `/docs/${clean}`;
-  return (
-    ALL_DOCS.find((d) => d.path === targetPath) ??
-    ALL_DOCS.find((d) => d.meta.slug === clean) ??
-    ALL_DOCS[0]
-  );
+  const targetPath = !clean ? DEFAULT_DOC_PATH
+    : Object.hasOwn(DOC_REDIRECTS, clean) ? DOC_REDIRECTS[clean]
+    : `/docs/${clean}`;
+  return ALL_DOCS.find((d) => d.path === targetPath) ?? null;
 }
 
 export function getPrevNext(doc: ParsedDoc): {

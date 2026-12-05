@@ -2125,3 +2125,38 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Documentation keyboard affordances without changing the site palette. */
+.docs-sr-only,
+.docs-skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.docs-skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1001;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface);
+}
+.docs-shell :is(a, button, summary, input):focus-visible {
+  outline: 2px solid var(--ochre-bright);
+  outline-offset: 3px;
+}
+.docs-shell :is(h1, h2, h3)[id] {
+  scroll-margin-top: 4rem;
+}
+.docs-search-input {
+  min-width: 0;
+}
+.docs-search-close {
+  cursor: pointer;
+}

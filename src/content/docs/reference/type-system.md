@@ -4,11 +4,11 @@ section: reference
 slug: type-system
 order: 2
 eyebrow: Reference · 02
-description: Complete reference for Ochre's static type system — primitives, generics, Option/Result, Task/Channel, function types, deep immutability, and dynamic JSON interop.
+description: Reference for Ochre's static type system — primitives, generics, Option/Result, Task/Channel, function types, deep immutability, and dynamic JSON interop.
 status: stable-alpha
 ---
 
-Ochre checks types statically in `ochre-types` before execution or code generation.
+Ochre normally checks types before execution or code generation. See [Known Issues](/docs/reference/known-issues) for cases where the checker and runtime disagree.
 
 ## Built-in Types
 
@@ -29,19 +29,20 @@ Ochre checks types statically in `ochre-types` before execution or code generati
 | `EnumName` | User-defined nominal tagged enum type |
 | `fn(P1, ...) -> R` | Function / closure type |
 
-## Polymorphic Built-ins & Anti-Bypass Enforcement
+## Polymorphic Built-ins
 
-In `v0.1.0-alpha.4`, polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `contains`, `keys`, `send`, `recv`, `close`, `join`, `http_serve`, `int`, `float`) are tracked as first-class `Type::Builtin` values. This guarantees type safety even when:
+Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `contains`, `keys`, `send`, `recv`, `close`, `join`, `http_serve`, `int`, `float`) use type rules that infer or check relationships between arguments and results. This release rejects the following forms in tested cases:
 
-- A built-in is aliased to a variable (`let f = push; f([1, 2], "x")` is rejected).
-- A collection starts empty with an explicit annotation (`let xs: List<Int> = []; push(xs, "x")` is rejected).
-- An unannotated closure is passed to `map`, `filter`, `reduce`, or `http_serve` (parameter types are inferred from the collection or request type).
+- A list element does not match the list type, even through a tested alias (`let f = push; f([1, 2], "x")`).
+- An incompatible value is inserted into an explicitly typed empty list (`let xs: List<Int> = []; push(xs, "x")`).
+
+The checker can infer contextual parameter types for supported closure calls, such as `map`. The checker/runtime mismatch for numeric map keys and the unspecialized-channel alias case are [known issues](/docs/reference/known-issues).
 
 ## `Task<T>` Inference Rules
 
 For `spawn { ... }`:
 1. Both explicit `return expr` statements and a trailing tail expression contribute to the inferred `T`.
-2. If all control-flow paths return compatible types, `spawn` infers `Task<T>`.
+2. The checker tries to infer `Task<T>` from compatible return paths. Some exhaustive branches are still [misdiagnosed as fallthrough](/docs/reference/known-issues#exhaustive-task-and-function-returns-can-look-like-fallthrough).
 3. If two return paths produce incompatible types (e.g., `Int` vs `Str`), the checker emits a compile-time error.
 4. If one branch returns a value (`Int`) while another path falls through without returning (`Void`), the checker emits a compile-time error.
 5. Nested `spawn` blocks maintain isolated return contexts.
@@ -49,9 +50,9 @@ For `spawn { ... }`:
 ## Deep Immutability (`let` vs `var`)
 
 - `let` bindings disallow reassignment **and** nested field/index mutations (`xs[0] = 1`, `rows[0][1] = 2`, `p.x = 3`).
-- `var` bindings allow reassignment and nested mutation, with Copy-on-Write isolation for any aliased snapshots.
+- `var` bindings allow reassignment and nested mutation, with Copy-on-Write snapshot behavior for the supported collection and field mutations.
 - Assigning into a non-variable temporary expression (`[1, 2][0] = 9`) is rejected at compile time.
 
 ## Dynamic JSON Boundary (`json_parse`)
 
-Because JSON schemas are not known at compile time, `json_parse(raw: Str)` returns `Any!Str`. When unwrapped (`let data = json_parse(raw) ?? #{}`), dynamic JSON values can be indexed and bridged into typed variables; type mismatches on dynamic values are checked at runtime by the VM.
+Because JSON schemas are not known at compile time, `json_parse(raw: Str)` returns `Any!Str`. When unwrapped (`let data = json_parse(raw) ?? #{}`), dynamic JSON values can be indexed. Do not treat an annotation on a dynamic value as schema validation; check that the data has the shape your application expects.

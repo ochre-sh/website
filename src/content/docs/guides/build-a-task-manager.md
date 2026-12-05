@@ -4,15 +4,17 @@ section: guides
 slug: build-a-task-manager
 order: 2
 eyebrow: Guides · 02
-description: Build an interactive terminal task manager with structs, impl methods, Copy-on-Write nested state updates, and JSON persistence.
+description: Build a terminal checklist with structs, mutable nested state, and a JSON summary export.
 status: stable-alpha
 ---
 
-In this guide you will build a terminal task manager that models tasks with a `struct`, updates nested task fields safely using `var` + Copy-on-Write, and persists tasks to disk as JSON.
+Build a terminal checklist with commands to add and complete tasks, then export a JSON summary. Tasks live in memory for the current run. The summary is for reading or sharing, **not** a saved state the app can reload.
 
-## Step 1: Model the Task Struct
+## Step 1: Model a task and update it
 
-```ochre runnable
+A task needs an ID, a title, and a completion flag. Put formatting in an `impl` method so listing and exporting use the same labels. The list is bound to `var` because changing a nested field mutates the list through that binding.
+
+```ochre runnable {"stdout":"1. [x] Design schema\n2. [x] Write tests\n"}
 struct Task {
     id: Int,
     title: Str,
@@ -41,18 +43,11 @@ fn main() {
 }
 ```
 
-### Expected Output
+## Step 2: Add the command loop and summary export
 
-```text
-1. [x] Design schema
-2. [x] Write tests
-```
+Save this complete program as `tasks.och`. `add` assigns a new ID; `done` converts an ID to a zero-based list index. That lookup works because this sample never deletes tasks or reorders them. `save` formats the current labels, encodes the list as JSON, and checks the result of `write_file`.
 
-## Step 2: Interactive Terminal Loop with File Persistence (`tasks.och`)
-
-Run this complete CLI application with `ochre tasks.och`:
-
-```ochre check
+```ochre cli {"stdout":"Ochre Task Manager — commands: add, list, done, save, quit\n> Title: Added task.\n> 1. [ ] Design schema\n> Task ID: Marked complete.\n> 1. [x] Design schema\n> Saved to tasks.json\n> ","stdin":"add\nDesign schema\nlist\ndone\n1\nlist\nsave\nquit\n","args":[]}
 struct Task {
     id: Int,
     title: Str,
@@ -69,11 +64,8 @@ impl Task {
 fn save_summary(path: Str, tasks: List<Task>) -> Void!Str {
     let labels = map(tasks, (t) => t.format())
     let payload = json_stringify(labels)
-    write_file(path, payload)?
-    return Ok(void_noop())
+    return write_file(path, payload)
 }
-
-fn void_noop() {}
 
 fn main() {
     var tasks: List<Task> = []
@@ -111,7 +103,7 @@ fn main() {
                 Ok(_) => println("Saved to tasks.json"),
                 Err(e) => println("Save failed: {e}"),
             }
-        } else if cmd == "quit" {
+        } else if cmd == "quit" || cmd == "" {
             running = false
         } else {
             println("Unknown command: {cmd}")
@@ -120,5 +112,21 @@ fn main() {
 }
 ```
 
-> [!TIP] Safe State Snapshots
-> Because `tasks` uses Copy-on-Write, adding an `undo` command is as simple as storing `let prev_tasks = tasks` before each mutation!
+## Step 3: Try an add–complete–export session
+
+```bash
+printf 'add\nDesign schema\nlist\ndone\n1\nlist\nsave\nquit\n' | ochre run tasks.och
+cat tasks.json
+```
+
+The first listing shows `1. [ ] Design schema`; the second shows `1. [x] Design schema`. The exported file contains:
+
+```text
+["1. [x] Design schema"]
+```
+
+For an interactive session, run `ochre run tasks.och` without the pipe. Use `quit` or a blank command to exit. If saving fails, check that the current directory is writable. `save` overwrites that directory's `tasks.json`, so use a fresh demo folder with no existing file of that name.
+
+## Step 4: Decide what to build next
+
+A genuine reload feature needs a structured file containing IDs, titles, and completion flags separately, plus validation when loading and a rule for restoring `next_id`. Keep the display summary separate from the data file.

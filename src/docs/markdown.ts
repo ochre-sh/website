@@ -97,13 +97,42 @@ export function parseFrontmatter(raw: string): {
   return { meta, body };
 }
 
+function parseTableRow(row: string): string[] {
+  const cells: string[] = [];
+  const line = row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  let ticks = 0;
+  let cell = "";
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === "\\" && line[i + 1] === "|") {
+      cell += "|";
+      i++;
+    } else if (ch === "`") {
+      let end = i + 1;
+      while (line[end] === "`") end++;
+      const count = end - i;
+      if (ticks === 0) ticks = count;
+      else if (count === ticks) ticks = 0;
+      cell += line.slice(i, end);
+      i = end - 1;
+    } else if (ch === "|" && ticks === 0) {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
 export function parseMarkdownBlocks(
   body: string,
-  headings?: TocHeading[]
+  headings?: TocHeading[],
+  usedIds = new Map<string, number>()
 ): MdBlock[] {
   const lines = body.replace(/\r\n/g, "\n").split("\n");
   const blocks: MdBlock[] = [];
-  const usedIds = new Map<string, number>();
 
   const uniqueId = (base: string) => {
     const count = usedIds.get(base) ?? 0;
@@ -148,7 +177,7 @@ export function parseMarkdownBlocks(
       blocks.push({
         type: "details",
         summary,
-        blocks: parseMarkdownBlocks(innerLines.join("\n").trim()),
+        blocks: parseMarkdownBlocks(innerLines.join("\n").trim(), undefined, usedIds),
       });
       continue;
     }
@@ -233,19 +262,11 @@ export function parseMarkdownBlocks(
       i + 1 < lines.length &&
       /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())
     ) {
-      const parseRow = (r: string) =>
-        r
-          .trim()
-          .replace(/^\|/, "")
-          .replace(/\|$/, "")
-          .split("|")
-          .map((c) => c.trim());
-
-      const headers = parseRow(lines[i]);
+      const headers = parseTableRow(lines[i]);
       i += 2; // skip header + separator
       const rows: string[][] = [];
       while (i < lines.length && lines[i].trim().startsWith("|")) {
-        rows.push(parseRow(lines[i]));
+        rows.push(parseTableRow(lines[i]));
         i++;
       }
       blocks.push({ type: "table", headers, rows });

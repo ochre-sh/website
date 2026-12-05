@@ -4,17 +4,17 @@ section: learn
 slug: pattern-matching
 order: 9
 eyebrow: Learn · 09
-description: Use exhaustive match expressions over enums, Option, Result, literals, and wildcards to handle every case safely at compile time.
+description: Use match to choose one branch and handle every variant of an enum, Option, or Result.
 status: stable-alpha
 ---
 
-`match` is Ochre's primary branching construct for structured data. Unlike `switch` in C or JavaScript, `match` is an **expression** (it returns a value), never falls through between arms, and is **exhaustiveness-checked** by the compiler for enums, `Option`, and `Result`.
+A status message should say “not found” for 404 and still have an answer for unfamiliar codes. Use `match` to choose a value from several cases. There is no fall-through after a matching arm. On an enum, Option, or Result, the checker requires coverage of every variant, or a wildcard.
 
 ## Matching Literals & Wildcards
 
 Match integers, booleans, or strings, and use `_` as a catch-all arm:
 
-```ochre runnable
+```ochre runnable {"stdout":"ok\nnot found\nother\n"}
 fn status_category(code: Int) -> Str {
     return match code {
         200 => "ok",
@@ -44,7 +44,7 @@ other
 
 When you match on an enum without a `_` wildcard, the type checker verifies that **every variant** is handled. If you later add a new variant to the enum, every incomplete `match` becomes a compile-time error instead of a silent bug:
 
-```ochre runnable
+```ochre runnable {"stdout":"[INF] server booted\n[ERR] timeout\n"}
 enum LogLevel {
     Debug,
     Info,
@@ -74,35 +74,11 @@ fn main() {
 [ERR] timeout
 ```
 
-## Destructuring `Option` and `Result`
-
-`match` binds the inner value of `Some(v)`, `Ok(v)`, and `Err(e)` directly in the arm scope:
-
-```ochre runnable
-fn format_lookup(v: Int?) -> Str {
-    return match v {
-        Some(n) => "found {n}",
-        None => "missing",
-    }
-}
-
-fn main() {
-    let ports = #{ "http": 80, "https": 443 }
-    println(format_lookup(ports["https"]))
-    println(format_lookup(ports["ssh"]))
-}
-```
-
-### Expected Output
-
-```text
-found 443
-missing
-```
+The same pattern works with optional values and errors. The next chapter, [Option & Result](/docs/learn/option-and-result), introduces the wrappers before matching them.
 
 ## Common Mistake: Non-Exhaustive `match`
 
-```ochre error
+```ochre error {"diagnostic":"non-exhaustive `match` on enum `Color`: missing Blue"}
 enum Color {
     Red,
     Green,
@@ -126,7 +102,7 @@ Create an enum `Command` with `Ping`, `Echo(Str)`, and `Quit`. Write a `run_cmd(
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"pong\nhello ochre\nbye\n"}
 enum Command {
     Ping,
     Echo(Str),

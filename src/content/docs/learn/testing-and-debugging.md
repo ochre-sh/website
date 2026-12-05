@@ -8,13 +8,13 @@ description: Write built-in unit tests with fn test_*() and assert(), run ochre 
 status: stable-alpha
 ---
 
-Ochre builds testing, static checking, formatting, and bytecode inspection directly into the CLI so you can verify code without installing external frameworks.
+When a function has more than one path through it, write one check for each case. Start with a pair of `assert` calls for normal and empty input. Then let the CLI discover the same assertions as tests.
 
 ## Writing Unit Tests (`fn test_*()`)
 
 Any zero-argument function whose name starts with `test_` is automatically discovered and executed by `ochre test`. Use `assert(cond)` to verify invariants:
 
-```ochre runnable
+```ochre runnable {"stdout":"all assertions passed\n"}
 fn normalize(s: Str) -> Str {
     return trim(s)
 }
@@ -34,15 +34,33 @@ fn main() {
 }
 ```
 
-### Running Tests from the CLI
+### Running tests from the CLI
+
+Save this version as `normalize_tests.och`. It does not need a `main`: the test runner executes the zero-argument `test_...` functions.
+
+```ochre test {"diagnostic":"test result: 2 passed, 0 failed","filename":"normalize_tests.och"}
+fn normalize(s: Str) -> Str {
+    return trim(s)
+}
+
+fn test_normal_text() {
+    assert(normalize("  ochre  ") == "ochre")
+}
+
+fn test_blank_text() {
+    assert(normalize("   ") == "")
+}
+```
 
 ```bash
 # Run all test_*() functions in a single file
-ochre test math_tests.och
+ochre test normalize_tests.och
 
 # Or discover all .och files recursively in the current directory
 ochre test
 ```
+
+The CLI should report `test result: 2 passed, 0 failed` followed by the elapsed time.
 
 ## Debugging Toolkit
 
@@ -51,7 +69,7 @@ ochre test
 3. **`ochre disasm <file.och>`** — Disassemble compiled bytecode chunks to inspect instructions, locals, and jump targets.
 4. **`ochre fmt --check <file.och>`** — Verify canonical formatting in CI without modifying files.
 
-```ochre runnable
+```ochre runnable {"stdout":"count=3 (Int), tags=[a, b] (List)\n"}
 fn main() {
     let parsed = json_parse('{"count": 3, "tags": ["a", "b"]}') ?? #{}
     let count = parsed["count"] ?? 0
@@ -68,7 +86,7 @@ count=3 (Int), tags=[a, b] (List)
 
 ## Common Mistake: Non-Boolean Argument to `assert()`
 
-```ochre error
+```ochre error {"diagnostic":"argument type mismatch: expected `Bool`, found `Int`"}
 fn main() {
     assert(1)
 }
@@ -83,7 +101,7 @@ Write a function `is_even(n: Int) -> Bool` and two test functions `test_even_num
 <details>
 <summary>Show Solution</summary>
 
-```ochre runnable
+```ochre runnable {"stdout":"tests passed\n"}
 fn is_even(n: Int) -> Bool {
     return n % 2 == 0
 }
