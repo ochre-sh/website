@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDoc, parseMarkdownBlocks } from "../src/docs/markdown.ts";
 import { docRedirects } from "../src/docs/routes.ts";
+import { currentSiteLink, mobileSiteLinks } from "../src/site-links.ts";
 
 // Focused parser regressions: literal pipes must not shift columns, and
 // collapsible chapter snippets share the document's anchor namespace.
@@ -57,6 +58,20 @@ for (const [slug, target] of Object.entries(docRedirects(docs))) {
 }
 
 const htmlByPath = new Map(pages.map((route) => [route, read(htmlPath(route))]));
+for (const [route, html] of htmlByPath) {
+  const nav = html.match(/<nav\b[^>]*aria-label="Primary"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const hrefs = attr(nav, "href");
+  check(JSON.stringify(hrefs) === JSON.stringify(["/", ...mobileSiteLinks.map(({ href }) => href)]),
+    `${route}: missing or unordered pre-rendered primary links`);
+  for (const href of hrefs) {
+    const current = currentSiteLink(href, route);
+    if (current) {
+      check((nav.match(/<a\b[^>]*>/g) ?? [])
+        .some(tag => tag.includes(`href="${href}"`) && tag.includes(`aria-current="${current}"`)),
+        `${route}: wrong static active state for ${href}`);
+    }
+  }
+}
 for (const doc of docs) {
   const html = htmlByPath.get(doc.path);
   const ids = attr(html, "id");

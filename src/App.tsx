@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import initWasm, { run_ochre, format_ochre } from "./wasm/ochre_wasm";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
+import SiteNavigation from "./components/SiteNavigation";
 import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage, { aboutMeta } from "./pages/AboutPage";
@@ -56,26 +57,38 @@ export default function App() {
   const [strikeCount, setStrikeCount] = useState(0);
   const [isStriking, setIsStriking] = useState(false);
 
-  const navigate = useCallback((path: string) => {
+  const focusNextDestination = useRef(false);
+  const navigate = useCallback((path: string, focusDestination = false) => {
     const target = new URL(path, window.location.href);
     if (target.origin !== window.location.origin) return;
     if (window.location.href !== target.href) {
       window.history.pushState({}, "", target);
     }
+    focusNextDestination.current = focusDestination;
     setRoute(parseRoute(target.pathname));
   }, []);
 
   useEffect(() => {
-    const onPop = () => setRoute(parseRoute(window.location.pathname));
+    const onPop = () => {
+      focusNextDestination.current = false;
+      setRoute(parseRoute(window.location.pathname));
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
+      const shouldFocus = focusNextDestination.current;
+      focusNextDestination.current = false;
+      const focusHeading = (heading: HTMLElement | null) => {
+        heading?.setAttribute("tabindex", "-1");
+        heading?.focus({ preventScroll: true });
+      };
       const hash = window.location.hash.slice(1);
       if (!hash) {
         window.scrollTo(0, 0);
+        if (shouldFocus) focusHeading(document.querySelector("h1"));
         return;
       }
       let id: string;
@@ -83,10 +96,8 @@ export default function App() {
       const target = document.getElementById(id);
       if (!target) return;
       target.scrollIntoView();
-      if (/^H[1-6]$/.test(target.tagName)) {
-        target.setAttribute("tabindex", "-1");
-        target.focus({ preventScroll: true });
-      }
+      if (/^H[1-6]$/.test(target.tagName)) focusHeading(target);
+      else if (shouldFocus) focusHeading(target.querySelector("h1, h2"));
     });
     return () => cancelAnimationFrame(frame);
   }, [route]);
@@ -235,79 +246,12 @@ export default function App() {
 
   return (
     <div>
-      {/* Minimal Top Bar */}
-      <div className="container">
-        <nav className="nav">
-          <div className="nav-left">
-            <a
-              href="/"
-              className="brand"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/");
-              }}
-            >
-              ochre
-            </a>
-            <div className="nav-links">
-              <a
-                href="/features"
-                className={route.page === "features" ? "nav-active" : ""}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("/features");
-                }}
-              >
-                Features
-              </a>
-              <a
-                href="/benchmarks"
-                className={route.page === "benchmarks" ? "nav-active" : ""}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("/benchmarks");
-                }}
-              >
-                Benchmarks
-              </a>
-              <a
-                href="/docs"
-                className={route.page === "docs" ? "nav-active" : ""}
-                onClick={(e) => {
-                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  navigate("/docs");
-                }}
-              >
-                Docs
-              </a>
-              <a
-                href="/about"
-                className={route.page === "about" ? "nav-active" : ""}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("/about");
-                }}
-              >
-                About
-              </a>
-            </div>
-          </div>
-          <div className="nav-right">
-            <a
-              href="https://github.com/ochre-sh/ochre"
-              target="_blank"
-              rel="noreferrer"
-              className="nav-ghost"
-            >
-              GitHub
-            </a>
-            <button className="pill-white" onClick={handleCopyInstall}>
-              {copied ? "✓ Copied" : "Install"}
-            </button>
-          </div>
-        </nav>
-      </div>
+      <SiteNavigation
+        pathname={window.location.pathname}
+        copied={copied}
+        onCopyInstall={handleCopyInstall}
+        onNavigate={navigate}
+      />
 
       {/* Home Page */}
       {route.page === "home" && (
