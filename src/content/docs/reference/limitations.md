@@ -29,4 +29,4 @@ Ochre is a developer preview. See [Known Issues](/docs/reference/known-issues) f
 
 ## HTTP Server Limitations
 
-- `http_serve` is an HTTP/1.1 development/lightweight server (`127.0.0.1:port`) using one OS thread per connection with `Connection: close`. It is not a production HTTP stack. TLS, chunked transfer, keep-alive, WebSockets, exposed request headers, and arbitrary response headers are not part of the current [HTTP contract](/docs/reference/stdlib#http-handler-contract). Check the [known response limitations](/docs/reference/known-issues#http-some-body-and-callback-constraints-are-not-enforced).
+- `http_serve` is an HTTP/1.1 development/lightweight server (`127.0.0.1:port`) using one OS thread per connection with `Connection: close`. It is not a production HTTP stack. TLS, chunked transfer, keep-alive, WebSockets, exposed request headers, and arbitrary response headers are not part of the current [HTTP contract](/docs/reference/stdlib#http-handler-contract).

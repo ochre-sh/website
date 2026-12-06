@@ -10,7 +10,7 @@ status: experimental
 
 `ochre build` compiles supported Ochre programs directly to native machine code using **Cranelift** (written in pure Rust — no LLVM installation needed) and links a native executable via your system C compiler (`cc`).
 
-> [!IMPORTANT] Supported Native Subset & Prerequisites (`v0.1.0-alpha.5`)
+> [!IMPORTANT] Supported Native Subset & Prerequisites (`v0.1.0-alpha.6`)
 > - **Supported in `ochre build`:** `Int`, `Float`, `Bool`, `Str` literals, named functions, recursion, `let`/`var`, arithmetic/comparisons, short-circuit `&&`/`||`, `if`/`else`, `while`, `for i in a..b`, `break`/`continue`, `print`/`println`.
 > - **Not yet in AOT (run on VM instead):** `struct`, `enum`, `List`, `Map`, closures, string interpolation, `Option`/`Result`, `spawn`, channels, `json_parse`, `http_serve`.
 > - **Linker prerequisite:** Linking an executable requires a system C compiler (`cc`, e.g. `gcc` or `clang`) and links dynamically against system `libc`. Use `--emit-obj` to emit a `.o` object file without invoking `cc`.

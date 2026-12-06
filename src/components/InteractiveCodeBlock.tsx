@@ -13,6 +13,8 @@ interface InteractiveCodeBlockProps {
 interface InlineRun {
   ok: boolean;
   output: string;
+  stderr?: string;
+  exit_code?: number;
   error: string | null;
   ms: number;
 }
@@ -66,6 +68,8 @@ export default function InteractiveCodeBlock({
       setRunResult({
         ok: Boolean(parsed.ok),
         output: parsed.output || "",
+        stderr: parsed.stderr || "",
+        exit_code: typeof parsed.exit_code === "number" ? parsed.exit_code : undefined,
         error: parsed.error || null,
         ms,
       });
@@ -176,8 +180,11 @@ export default function InteractiveCodeBlock({
           </div>
           <pre className="doc-output-pre">
             {runResult.ok
-              ? runResult.output || "(no output)"
-              : runResult.error || "Unknown error"}
+              ? [runResult.output, runResult.stderr].filter(Boolean).join("") || "(no output)"
+              : runResult.error ||
+                (typeof runResult.exit_code === "number"
+                  ? `${runResult.stderr ? runResult.stderr : ""}Exited with status ${runResult.exit_code}`
+                  : "Unknown error")}
           </pre>
         </div>
       )}

@@ -16,24 +16,42 @@ These functions need no imports. The Runtime column indicates where they execute
 | :--- | :--- | :--- | :--- |
 | `print(val)` | `Void` | VM, AOT, WASM | Print supported value to stdout without trailing newline |
 | `println(val)` | `Void` | VM, AOT, WASM | Print supported value to stdout with trailing newline |
+| `eprintln([val])` | `Void` | VM, AOT, WASM | Print optional value to stderr with trailing newline (empty line if omitted) |
 | `input(prompt: Str)` | `Str` | VM (CLI) | Display prompt and read one line from stdin |
+| `read_line()` | `Str?!Str` | VM (CLI) | Read one line from stdin (`Ok(Some(line))`, `Ok(None)` on EOF; strips `\n` and `\r\n`) |
+| `exit(code: Int)` | `Never` | VM, AOT, WASM | Terminate execution with exit code `0..=255` (rejected inside `spawn` and HTTP handlers) |
 | `args()` | `List<Str>` | VM (CLI) | Return script arguments passed after the `.och` path |
 | `env(key: Str)` | `Str?` | VM (CLI) | Read environment variable (`Some(val)` or `None`) |
 
-## Conversions, Inspection & Assertions
+## Conversions, Parsing, Inspection & Assertions
 
 | Function | Return Type | Runtime | Description |
 | :--- | :--- | :--- | :--- |
-| `int(val)` | `Int` | VM, WASM | Convert `Int`, `Float`, `Str`, or `Bool` to `Int` |
-| `float(val)` | `Float` | VM, WASM | Convert `Int`, `Float`, or `Str` to `Float` |
+| `int(val)` | `Int` | VM, WASM | Convert `Int`, `Float`, `Str`, or `Bool` to `Int` (aborts on invalid `Str`) |
+| `float(val)` | `Float` | VM, WASM | Convert `Int`, `Float`, or `Str` to `Float` (aborts on invalid `Str`) |
+| `parse_int(s: Str)` | `Int!Str` | VM, WASM | Checked decimal integer parser returning `Ok(Int)` or `Err(Str)` |
+| `parse_float(s: Str)` | `Float!Str` | VM, WASM | Checked finite float parser returning `Ok(Float)` or `Err(Str)` (rejects `NaN`/`Infinity`/overflow) |
+| `is_finite(x: Float)` | `Bool` | VM, AOT, WASM | Return `true` if `x` is neither `NaN` nor infinite (`inf`/`-inf`) |
 | `str(val)` | `Str` | VM, WASM | Convert any value to its string representation |
 | `len(col)` | `Int` | VM, WASM | Unicode scalar count for `Str`; element or entry count for collections |
 | `type_of(val)` | `Str` | VM, WASM | Return runtime type name (`"Int"`, `"List"`, `"Struct"`, etc.) |
 | `assert(cond: Bool)` | `Void` | VM, WASM | Abort with error if `cond` is `false` |
 
-### Numeric conversions can fail
+### Checked numeric parsing vs `int()` / `float()`
 
-`int()` and `float()` return plain values, not `Result`. The checker can reject an incompatible input type, but it cannot know whether a string supplied at runtime is parseable. An invalid numeric string terminates execution with a runtime diagnostic; `??` cannot catch it. For untrusted input, validate a narrow accepted domain first or return your own `Result` from a bounded parser. The [Juice Point guide](/docs/guides/build-a-juice-point-quote-api) shows bounded quantity validation without calling `int()` on arbitrary request text.
+`int()` and `float()` return plain values, not `Result`. An invalid numeric string terminates execution with a runtime diagnostic; `??` cannot catch it. For untrusted input, prefer `parse_int(s)` and `parse_float(s)`, which return `Result` values you can propagate with `?` or handle with `match`:
+
+```ochre runnable {"stdout":"Ok(42)\nErr\nOk(3.5)\nfalse\n"}
+fn main() {
+    println(parse_int("42"))
+    match parse_int("mango") {
+        Ok(n) => println(n),
+        Err(_) => println("Err"),
+    }
+    println(parse_float("3.5"))
+    println(is_finite(0.0 / 0.0))
+}
+```
 
 ```ochre runtime-error {"diagnostic":"cannot parse `mango` as Int"}
 fn main() {
@@ -44,6 +62,35 @@ fn main() {
 ```ochre runtime-error {"diagnostic":"cannot parse `mango` as Float"}
 fn main() {
     println(float("mango"))
+}
+```
+
+## Checked dynamic-value extraction
+
+`json_parse` returns `Any!Str`. Static type annotations on `Any` values do not validate at runtime; use the strict `as_*` extractors to validate dynamic values without implicit coercion:
+
+| Function | Return Type | Runtime | Description |
+| :--- | :--- | :--- | :--- |
+| `as_int(val: Any)` | `Int!Str` | VM, WASM | Succeed only if `val` is an `Int` (rejects `Float`, `Str`, `Bool`) |
+| `as_float(val: Any)` | `Float!Str` | VM, WASM | Succeed only if `val` is a `Float` (rejects `Int`, `Str`) |
+| `as_str(val: Any)` | `Str!Str` | VM, WASM | Succeed only if `val` is a `Str` |
+| `as_bool(val: Any)` | `Bool!Str` | VM, WASM | Succeed only if `val` is a `Bool` |
+| `as_list(val: Any)` | `List<Any>!Str` | VM, WASM | Validate outer `List` container (elements remain `Any`) |
+| `as_map(val: Any)` | `Map<Str, Any>!Str` | VM, WASM | Validate outer `Map` container (values remain `Any`) |
+
+```ochre runnable {"stdout":"Ok(2)\nErr\n"}
+fn parse_count(raw: Str) -> Int!Str {
+    let data = json_parse(raw)?
+    let obj = as_map(data)?
+    return as_int(obj["count"] ?? 0)
+}
+
+fn main() {
+    println(parse_count(json_stringify(#{"count": 2})))
+    match parse_count(json_stringify(#{"count": "2"})) {
+        Ok(n) => println(n),
+        Err(_) => println("Err"),
+    }
 }
 ```
 
@@ -109,7 +156,7 @@ The simplest checked handler is `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`
 | `content_type` | Content-Type string; default is `text/plain; charset=utf-8`. |
 | `body` | Text to send; omitted means empty. Use `json_stringify` explicitly for JSON and set the content type. |
 
-Use a numeric status **string** so it fits in a homogeneous string response map with `body` and `content_type`. For a status-only integer map, the handler return type can be `Map<Str, Int>`. Preserve string keys even though the checker can currently accept an incompatible map. The runtime suppresses bodies for 204 and 304 but has [known HEAD and 205 limitations](/docs/reference/known-issues#http-some-body-and-callback-constraints-are-not-enforced). Request headers are not exposed in the map, and arbitrary response headers cannot be configured through this contract. In particular, it cannot add an `Allow` header to 405 responses. See [Current Limitations](/docs/reference/limitations#http-server-limitations) for protocol scope.
+Use a numeric status **string** so it fits in a homogeneous string response map with `body` and `content_type`. For a status-only integer map, the handler return type can be `Map<Str, Int>`. The type checker enforces `Str` keys on the response map (rejecting maps such as `Map<Int, Str>`), and malformed response maps or non-string `content_type` fields produce `500 Internal Server Error`. The runtime automatically suppresses response bodies for `HEAD` requests (preserving headers and `Content-Length`) and for `204`, `205`, and `304` status codes (`205 Reset Content` sends `Content-Length: 0` with no body). Request headers are not exposed in the map, and arbitrary response headers cannot be configured through this contract. In particular, it cannot add an `Allow` header to 405 responses. See [Current Limitations](/docs/reference/limitations#http-server-limitations) for protocol scope.
 
 ```ochre http {"port":18776,"requests":[{"method":"GET","path":"/health","status":200,"json":{"status":"ready"}},{"method":"GET","path":"/missing","status":404,"body":"Not found"}]}
 fn handle(req: Map<Str, Str>) -> Map<Str, Str> {

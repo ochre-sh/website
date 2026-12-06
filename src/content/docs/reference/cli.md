@@ -55,7 +55,7 @@ Both `install.sh` and `install.ps1` honor these environment variables:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.5`) |
+| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.6`) |
 | `OCHRE_INSTALL_DIR` | `~/.local/bin` (Unix) / `%USERPROFILE%\.ochre\bin` (Win) | Override installation directory |
 | `OCHRE_REPO` | `ochre-sh/ochre` | Override GitHub repository |
 | `OCHRE_RELEASE_BASE_URL` | GitHub Releases URL | Override download mirror (still verifies `SHA256SUMS.txt`) |

@@ -67,4 +67,4 @@ error: `http_serve` callback expects 1 parameter(s), found 0
 ```
 
 **Cause:** Passing a handler function or closure that does not accept the request map argument, or returns a non-`Map` value.
-**Fix:** Use a handler of the form `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`. See the [HTTP contract](/docs/reference/stdlib#http-handler-contract) for valid response fields. Error messages may point at a caller: a [worker failure can highlight join](/docs/reference/known-issues#worker-failure-points-at-join).
+**Fix:** Use a handler of the form `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`. See the [HTTP contract](/docs/reference/stdlib#http-handler-contract) for valid response fields.

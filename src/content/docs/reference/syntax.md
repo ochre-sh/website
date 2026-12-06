@@ -14,7 +14,7 @@ This page summarizes the lexical and syntactic forms in the documented release.
 
 - Single-line comments: `// comment to end of line`
 - Block comments (nesting supported): `/* outer /* inner */ outer */`
-- Semicolons (`;`) are optional when statements are separated by a newline, and **required** when placing multiple statements on the same line. Function calls always require parentheses (e.g., `float(input("..."))`, not `float input("...")`). `ochre fmt` preserves tested `//` and `/* */` comments, grouping parentheses, and raw strings, though it [can move an inline operand block comment](/docs/reference/known-issues#formatter-can-move-inline-operand-block-comments).
+- Semicolons (`;`) are optional when statements are separated by a newline, and **required** when placing multiple statements on the same line. Function calls always require parentheses (e.g., `float(input("..."))`, not `float input("...")`). `ochre fmt` preserves `//` and inline `/* */` comments, grouping parentheses, and raw strings.
 
 ## Reserved Keywords
 

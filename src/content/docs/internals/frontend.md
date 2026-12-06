@@ -14,7 +14,7 @@ The frontend (`ochre-syntax` and `ochre-types`) transforms raw UTF-8 source text
 
 - Operates directly on `&[u8]` with a `base_offset` so sub-expressions inside interpolated strings (`"sum = {a + b}"`) preserve exact original source spans for diagnostics.
 - Preserves raw string distinction via `TokenKind::RawStr(String)` vs `TokenKind::Str(String)`.
-- Collects `Comment { text, span, is_line }` entries alongside tokens during `tokenize_with_comments()`, letting `format_source()` keep comment content. The formatter can still [relocate inline operand block comments](/docs/reference/known-issues#formatter-can-move-inline-operand-block-comments).
+- Collects `Comment { text, span, is_line }` entries alongside tokens during `tokenize_with_comments()`, letting `format_source()` preserve line and inline block comments in place.
 - Supports nested block comments (`/* ... /* ... */ ... */`).
 
 ## Pratt Parser (`ochre-syntax/src/parser.rs`)

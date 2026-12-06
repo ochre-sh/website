@@ -4,7 +4,7 @@ section: learn
 slug: installation-and-first-program
 order: 3
 eyebrow: Learn · 03
-description: Install Ochre v0.1.0-alpha.5 with fail-closed SHA-256 verification, verify your installation, and run your first .och program.
+description: Install Ochre v0.1.0-alpha.6 with fail-closed SHA-256 verification, verify your installation, and run your first .och program.
 status: stable-alpha
 ---
 
@@ -12,7 +12,7 @@ Use this chapter when you want to work with local files or run Ochre outside the
 
 ## Installing Ochre
 
-The installers download a release binary and verify it using the release's `SHA256SUMS.txt`. They stop rather than install an archive they cannot verify. Set `OCHRE_VERSION` to pin a release; the pinned examples on this page use alpha.5.
+The installers download a release binary and verify it using the release's `SHA256SUMS.txt`. They stop rather than install an archive they cannot verify. Set `OCHRE_VERSION` to pin a release; the pinned examples on this page use alpha.6.
 
 ### Linux & macOS
 
@@ -21,7 +21,7 @@ The installers download a release binary and verify it using the release's `SHA2
 curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh
 
 # Or pin a specific version
-curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | OCHRE_VERSION=v0.1.0-alpha.5 sh
+curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | OCHRE_VERSION=v0.1.0-alpha.6 sh
 ```
 
 ### Windows (PowerShell)
@@ -31,13 +31,13 @@ curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | OC
 irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
 
 # Or pin a specific version
-$env:OCHRE_VERSION="v0.1.0-alpha.5"; irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
+$env:OCHRE_VERSION="v0.1.0-alpha.6"; irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
 ```
 
 ### Build from source with Cargo
 
 ```bash
-cargo install --git https://github.com/ochre-sh/ochre --tag v0.1.0-alpha.5 ochre-cli
+cargo install --git https://github.com/ochre-sh/ochre --tag v0.1.0-alpha.6 ochre-cli
 ```
 
 ### Verify Your Installation
@@ -47,7 +47,7 @@ ochre --version
 ```
 
 ```text
-ochre 0.1.0-alpha.5
+ochre 0.1.0-alpha.6
 ```
 
 A different version can mean another installation is earlier on PATH. Check `command -v ochre` on Linux/macOS or `Get-Command ochre` in PowerShell. If the command is not found, follow the installer's PATH instructions, open a new terminal, and try again. If the checksum fails, check the pinned tag and retry; do not bypass verification.

@@ -24,6 +24,8 @@ interface RunResult {
   runId: number;
   ok: boolean;
   output: string;
+  stderr?: string;
+  exit_code?: number;
   error: string | null;
   ms: number;
 }
@@ -176,6 +178,8 @@ export default function App() {
       const parsed = JSON.parse(raw) as {
         ok: boolean;
         output: string;
+        stderr?: string;
+        exit_code?: number;
         error: string | null;
       };
       setResult((prev) => ({
@@ -447,10 +451,23 @@ export default function App() {
                       {wasmReady && result && (
                         <>
                           {result.output}
+                          {result.stderr && (
+                            <div className="output-err">{result.stderr}</div>
+                          )}
                           {result.error && (
                             <div className="output-err">{result.error}</div>
                           )}
-                          {result.ok && !result.output && "(no output)"}
+                          {!result.ok &&
+                            !result.error &&
+                            typeof result.exit_code === "number" && (
+                              <div className="output-err">
+                                {`Exited with status ${result.exit_code}`}
+                              </div>
+                            )}
+                          {result.ok &&
+                            !result.output &&
+                            !result.stderr &&
+                            "(no output)"}
                         </>
                       )}
                     </pre>
