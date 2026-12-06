@@ -30,8 +30,8 @@ Operators are listed from **highest precedence** (tightest binding) to **lowest 
 
 - **No implicit numeric coercion:** `Int + Float` is a compile-time error. Use `float(a) + b` or `a + int(b)`.
 - **String concatenation:** `+` concatenates `Str + Str`, returning `Str`.
-- **Short-circuit behavior:** The right-hand operand is skipped when the left-hand side determines the result. The alpha.4 VM and Cranelift AOT passed the same side-effecting short-circuit test.
-- **Compound assignments (`+=`, `-=`, `*=`, `/=`):** Valid on `Int` and `Float` targets (including nested `var` indices/fields like `rows[i][j] += 5`). Tested nested list/field writes evaluate each object and index expression on the left-hand side once. A map lookup is optional; [map compound assignment is a known issue](/docs/reference/known-issues#map-compound-assignment-fails-after-checking).
+- **Short-circuit behavior:** The right-hand operand is skipped when the left-hand side determines the result across VM, Cranelift AOT, and WASM.
+- **Compound assignments (`+=`, `-=`, `*=`, `/=`):** Valid on `Int` and `Float` targets (including nested `var` indices/fields like `rows[i][j] += 5`). Tested nested list/field writes evaluate each object and index expression on the left-hand side once. Compound assignment on `Map` indexing (`m[k] += n`) is rejected at compile time because map lookup yields an `Option` (`V?`); update explicitly with `m[k] = (m[k] ?? default) + n`.
 
 ```ochre runnable {"stdout":"a=9, b=7, c=7\n"}
 fn main() {

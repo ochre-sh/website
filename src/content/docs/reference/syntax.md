@@ -14,7 +14,7 @@ This page summarizes the lexical and syntactic forms in the documented release.
 
 - Single-line comments: `// comment to end of line`
 - Block comments (nesting supported): `/* outer /* inner */ outer */`
-- Semicolons (`;`) are optional; newlines terminate statements cleanly. `ochre fmt` preserves tested `//` and `/* */` comments, but [can move an inline block comment](/docs/reference/known-issues#formatter-can-move-comments).
+- Semicolons (`;`) are optional when statements are separated by a newline, and **required** when placing multiple statements on the same line. Function calls always require parentheses (e.g., `float(input("..."))`, not `float input("...")`). `ochre fmt` preserves tested `//` and `/* */` comments, grouping parentheses, and raw strings, though it [can move an inline operand block comment](/docs/reference/known-issues#formatter-can-move-inline-operand-block-comments).
 
 ## Reserved Keywords
 
@@ -29,8 +29,8 @@ This page summarizes the lexical and syntactic forms in the documented release.
 
 | Kind | Syntax Examples |
 | :--- | :--- |
-| Integer | `0`, `42`, `1_000_000` |
-| Float | `3.14`, `0.5`, `1_000.25` |
+| Integer | `0`, `42`, `1_000_000`, `-9223372036854775808` (64-bit signed) |
+| Float | `3.14`, `0.5`, `1_000.25` (leading digit required; no exponent literal syntax yet) |
 | Boolean | `true`, `false` |
 | Interpolated String | `"hello {name}"`, `"escaped \{brace\} \n \t \\ \""` |
 | Raw String | `'{"a": 1}'`, `'C:\path\no\escapes'` |

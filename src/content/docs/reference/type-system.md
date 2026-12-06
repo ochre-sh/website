@@ -20,32 +20,32 @@ Ochre normally checks types before execution or code generation. See [Known Issu
 | `Str` | UTF-8 string |
 | `Void` | Unit type for statements / functions without a return value |
 | `List<T>` | Homogeneous Copy-on-Write dynamic array |
-| `Map<K, V>` | Homogeneous Copy-on-Write ordered map; indexing returns `V?` |
+| `Map<K, V>` | Homogeneous Copy-on-Write ordered map; indexing returns `V?`; keys are stored as strings at runtime and `keys(m)` returns `List<Str>` |
 | `T?` | `Option<T>` (`Some(T)` or `None`) |
 | `T!E` | `Result<T, E>` (`Ok(T)` or `Err(E)`) |
 | `Task<T>` | Handle returned by `spawn { ... }`; `join(task)` yields `T` |
-| `Channel<T>` | Typed thread-safe queue; `send(ch, T)` and `recv(ch) -> T?` |
+| `Channel<T>` | Invariant typed thread-safe queue; `send(ch, T)` and `recv(ch) -> T?` |
 | `StructName` | User-defined nominal struct type |
 | `EnumName` | User-defined nominal tagged enum type |
-| `fn(P1, ...) -> R` | Function / closure type |
+| `fn(P1, ...) -> R` | Inferred function / closure type (conceptual notation; not yet supported as a source-level type annotation) |
 
-## Polymorphic Built-ins
+## Polymorphic Built-ins & Generic Invariance
 
-Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `contains`, `keys`, `send`, `recv`, `close`, `join`, `http_serve`, `int`, `float`) use type rules that infer or check relationships between arguments and results. This release rejects the following forms in tested cases:
+Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `contains`, `keys`, `channel`, `send`, `recv`, `close`, `join`, `http_serve`, `int`, `float`) use inference variables and invariant generic unification to enforce relationships between arguments and results:
 
-- A list element does not match the list type, even through a tested alias (`let f = push; f([1, 2], "x")`).
-- An incompatible value is inserted into an explicitly typed empty list (`let xs: List<Int> = []; push(xs, "x")`).
+- A list element must match the list type, even through aliases (`let f = push; f([1, 2], "x")`) or empty lists (`let xs: List<Int> = []; push(xs, "x")`).
+- Unannotated `channel()` bindings specialize invariantly on first constraint; aliasing the same channel as both `Channel<Int>` and `Channel<Str>` is rejected at compile time.
+- `keys(map)` always returns `List<Str>`, matching the runtime stringified map key representation.
+- Compound assignment (`+=`, `-=`, `*=`, `/=`) on `Map` indexing is rejected at compile time because map indexing yields `V?`; update explicitly with `m[k] = (m[k] ?? default) + delta`.
 
-The checker can infer contextual parameter types for supported closure calls, such as `map`. The checker/runtime mismatch for numeric map keys and the unspecialized-channel alias case are [known issues](/docs/reference/known-issues).
+## Control Flow, Closures & `Task<T>` Inference
 
-## `Task<T>` Inference Rules
-
-For `spawn { ... }`:
-1. Both explicit `return expr` statements and a trailing tail expression contribute to the inferred `T`.
-2. The checker tries to infer `Task<T>` from compatible return paths. Some exhaustive branches are still [misdiagnosed as fallthrough](/docs/reference/known-issues#exhaustive-task-and-function-returns-can-look-like-fallthrough).
-3. If two return paths produce incompatible types (e.g., `Int` vs `Str`), the checker emits a compile-time error.
-4. If one branch returns a value (`Int`) while another path falls through without returning (`Void`), the checker emits a compile-time error.
-5. Nested `spawn` blocks maintain isolated return contexts.
+1. **Exhaustive returns:** Functions, closures, and `spawn` blocks unify all reachable `return` statements, `?` propagation exits, and tail expressions. Exhaustive `if`/`else` chains and exhaustive `match` expressions where every branch returns satisfy a non-`Void` return type without needing an unreachable trailing `return`.
+2. **Closures:** Both annotated (`(x: Int) -> Int => { return x + 1 }`) and unannotated closures support explicit `return` statements and capture outer variables **by value**.
+3. **Task propagation (`?`):** Using `?` inside `spawn { ... }` contributes its propagated `Option` or `Result` type to the task's inferred `Task<T>`. Propagating a `Result` or `Option` into an incompatible `Task<T>` is rejected at compile time.
+4. **Loop isolation:** `spawn` blocks and closures establish independent control-flow boundaries; `break` and `continue` cannot target loops outside the task or closure.
+5. **Pattern matching exhaustiveness:** All `Enum`, `Option`, and `Result` matches, as well as any value-producing match on `Bool`, `Int`, `Str`, or other types, must be exhaustive (`true`/`false` for `Bool`, all variants for enums, or a `_` wildcard arm).
+6. **Entrypoints (`fn main`):** `main` takes no parameters (use `args()` for CLI arguments) and must return `Void` or a `Result` (`T!E`). In the CLI VM, returning `Err(e)` prints `Error: <e>` to stderr and exits with status `1`.
 
 ## Deep Immutability (`let` vs `var`)
 

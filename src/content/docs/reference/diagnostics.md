@@ -47,8 +47,8 @@ help: handle all variants or add a `_ => ...` wildcard arm
 error: conflicting return types in `spawn` block: expected `Int`, found `Void`
 ```
 
-**Cause:** A `spawn` block returns a value on one branch while another path falls through without returning, or returns two incompatible types.
-**Fix:** Ensure every reachable path returns the same type. If even an exhaustive if/else triggers this error, use an unconditional trailing return as shown in [Known Issues](/docs/reference/known-issues#exhaustive-task-and-function-returns-can-look-like-fallthrough).
+**Cause:** A `spawn` block returns a value on one branch while another path falls through without returning, propagates an incompatible `?` exit, or returns two incompatible types.
+**Fix:** Ensure every reachable return path and `?` propagation in the `spawn` block produces a compatible type.
 
 ### `?` Propagation Mismatch
 

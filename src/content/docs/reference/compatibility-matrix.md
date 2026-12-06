@@ -33,10 +33,10 @@ Ochre has three execution paths: the CLI bytecode VM used by `ochre run`, the su
 | `spawn`, `join`, `channel`, `send`, `recv`, `sleep`, `clock` | Supported | Not supported | Not supported (no CLI task runtime) |
 | `http_serve` (HTTP/1.1 server) | Supported | Not supported | Not supported (no raw sockets) |
 
-## Linking Notes for `ochre build`
+## Entrypoint & Arithmetic Semantics Across Targets
 
-- `ochre build` compiles via `cranelift-object` and links a tiny C runtime shim (`ochre_print_*`) using your system `cc` compiler (`gcc` or `clang`).
-- Output binaries link dynamically against system `libc` (not static musl binaries by default).
-- Pass `--emit-obj` to emit a standalone `.o` object file without invoking `cc`.
-
-Native and VM output are not interchangeable for all values. In this release, [Float division by zero](/docs/reference/known-issues#floating-point-behavior-differs-between-vm-and-native-aot) and Float display differ. For files, OS threads, or the local HTTP server, use the CLI VM.
+- **Execution order:** Top-level statements always execute in source order first, followed by `fn main()` if defined (across VM, native AOT, and WASM).
+- **Entrypoint signature:** `fn main()` takes zero parameters across all targets. `fn main() -> T!E` is supported in the CLI VM and WASM (`Err(e)` prints `Error: <e>` to stderr and exits with status `1`); native AOT explicitly rejects fallible `main()` with a target diagnostic.
+- **Integer division & overflow:** Integer `/` and `%` by `0`, as well as `i64::MIN / -1` and `i64::MIN % -1`, produce controlled runtime errors (stderr diagnostic + exit code `1`) on both the VM and native AOT.
+- **Floating-point arithmetic:** `Float` `/` and `%` follow IEEE 754 semantics (`inf`, `-inf`, `NaN`) consistently across the VM, native AOT, and WASM.
+- **Linking notes for `ochre build`:** `ochre build` compiles via `cranelift-object` and links a tiny C runtime shim (`ochre_print_*`, `-lm`) using your system `cc` compiler (`gcc` or `clang`). Output binaries link dynamically against system `libc` and `libm`. Pass `--emit-obj` to emit a standalone `.o` object file without invoking `cc`.

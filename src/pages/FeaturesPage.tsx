@@ -42,7 +42,7 @@ println(snapshot) // [10, 20, 30]`,
     num: "03",
     title: "Colorless parallel concurrency",
     summary:
-      "In the native CLI’s VM, spawn runs a task on an OS thread. Use a channel to exchange messages and join to collect a result. Give channels an explicit type at creation; alpha.4 has a known aliasing limitation.",
+      "In the native CLI’s VM, spawn runs a task on an OS thread. Use a typed channel to exchange messages and join to collect a result; unannotated channels specialize invariantly on first use.",
     code: `let ch: Channel<Int> = channel()
 
 let worker = spawn {

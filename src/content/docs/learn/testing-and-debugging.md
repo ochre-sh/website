@@ -71,10 +71,14 @@ The CLI should report `test result: 2 passed, 0 failed` followed by the elapsed 
 
 ```ochre runnable {"stdout":"count=3 (Int), tags=[a, b] (List)\n"}
 fn main() {
-    let parsed = json_parse('{"count": 3, "tags": ["a", "b"]}') ?? #{}
-    let count = parsed["count"] ?? 0
-    let tags = parsed["tags"] ?? []
-    println("count={count} ({type_of(count)}), tags={tags} ({type_of(tags)})")
+    match json_parse('{"count": 3, "tags": ["a", "b"]}') {
+        Ok(parsed) => {
+            let count = parsed["count"] ?? 0
+            let tags = parsed["tags"] ?? []
+            println("count={count} ({type_of(count)}), tags={tags} ({type_of(tags)})")
+        },
+        Err(msg) => println("parse error: {msg}"),
+    }
 }
 ```
 

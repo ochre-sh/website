@@ -83,7 +83,7 @@ big=[16, 25, 36], total=77
 
 ## Nested Collection Mutation
 
-A nested list can represent rows and columns. With a `var` root, you can replace one cell or add to it without changing a snapshot. Map lookup instead yields an Option: in alpha.4, avoid `m[key] += n`; use `m[key] = (m[key] ?? 0) + n` for a counter that starts at zero.
+A nested list can represent rows and columns. With a `var` root, you can replace one cell or add to it without changing a snapshot. Map lookup instead yields an `Option` (`V?`), so compound assignment (`m[key] += n`) is rejected at compile time; use `m[key] = (m[key] ?? 0) + n` for a counter that starts at zero.
 
 ```ochre runnable {"stdout":"grid=[[1, 7], [13, 4]]\nbefore=[[1, 2], [3, 4]]\n"}
 fn main() {

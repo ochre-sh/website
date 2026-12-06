@@ -20,4 +20,4 @@ status: experimental
 
 ## Differential Verification
 
-`ochre-codegen` includes differential tests for selected common programs. The independent alpha.4 retest confirmed the original side-effecting boolean program runs identically in the VM and AOT. This is not blanket parity: [Float exceptional arithmetic and display](/docs/reference/known-issues#floating-point-behavior-differs-between-vm-and-native-aot) still differ. See the [compatibility matrix](/docs/reference/compatibility-matrix) before building.
+`ochre-codegen` includes differential tests comparing the VM and Cranelift AOT for short-circuit booleans, lexical block shadowing, top-level + `main()` execution order, checked integer division/overflow, and IEEE 754 floating-point arithmetic. See the [compatibility matrix](/docs/reference/compatibility-matrix) and [known issues](/docs/reference/known-issues) before building.

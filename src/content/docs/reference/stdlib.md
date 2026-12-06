@@ -52,7 +52,7 @@ fn main() {
 | Function | Return Type | Runtime | Description |
 | :--- | :--- | :--- | :--- |
 | `push(list: List<T>, elem: T)` | `List<T>` | VM, WASM | Return new Copy-on-Write list with `elem` appended |
-| `keys(map: Map<K, V>)` | `List<K>` at check time | VM, WASM | Runtime returns strings, in key order; restrict key enumeration to `Map<Str, V>` in this release |
+| `keys(map: Map<K, V>)` | `List<Str>` | VM, WASM | Returns stringified map keys in sorted order |
 | `contains(col, item)` | `Bool` | VM, WASM | Check substring (`Str`), element (`List`), or key (`Map`) |
 | `map(list: List<T>, f: fn(T) -> U)` | `List<U>` | VM, WASM | Transform every element into a new list |
 | `filter(list: List<T>, p: fn(T) -> Bool)` | `List<T>` | VM, WASM | Keep elements matching predicate `p` |
@@ -72,9 +72,9 @@ fn main() {
 }
 ```
 
-### Use string keys with keys()
+### Map keys are stored as strings
 
-There is a [checker/runtime discrepancy for numeric map keys](/docs/reference/known-issues#numeric-map-keys-disagree-between-checker-and-runtime). String-keyed maps avoid it:
+Maps stringify keys internally, so `keys(map)` always returns `List<Str>` in sorted key order:
 
 ```ochre runnable {"stdout":"[mango, orange]\n"}
 fn main() {
@@ -136,4 +136,4 @@ fn main() {
 | `sleep(ms: Int)` | `Void` | VM (CLI) | Sleep current thread for `ms` milliseconds |
 | `clock()` | `Float` | VM (CLI) | Wall-clock Unix timestamp in seconds; not a monotonic timer |
 
-A closed channel can still have buffered values. Closing or joining is not implicit when the sending task returns. Annotate a channel at creation, not after it has been used; see the [channel aliasing issue](/docs/reference/known-issues#unspecialized-channel-can-acquire-an-incompatible-typed-alias).
+A closed channel can still have buffered values. Closing or joining is not implicit when the sending task returns. Unannotated `channel()` bindings specialize invariantly on first typed use or assignment, rejecting conflicting aliases at compile time.
