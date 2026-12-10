@@ -30,7 +30,9 @@ Expected output: `Hello, Ochre!`. `main` is where this program starts; `println`
 - **[Installation & first program](/docs/learn/installation-and-first-program)**: Get a working CLI and learn the commands you will actually use.
 - Already use JavaScript, TypeScript, Python, Go, or Rust? Read **[How Ochre compares](/docs/learn/why-ochre)**.
 - **[Guides](/docs/guides/build-a-cli)**: Build a CLI, API, or concurrent worker. Start here after you can run a file.
-- **[Reference](/docs/reference/syntax)** and **[Internals](/docs/internals/architecture)**: Look up a rule or explore the runtime and compiler. Neither is a prerequisite for Learn.
+- **[Reference](/docs/reference/syntax)**: Look up syntax and standard-library APIs.
+- **[Specification](/docs/specification)**: Read the working draft of the language's intended behavior.
+- **[Internals](/docs/internals/architecture)**: Explore how the runtime and compiler implement it.
 
 > [!NOTE] Ochre is an alpha
 > The browser playground is not the full CLI. For example, local files, HTTP servers and worker threads need the CLI VM. The native AOT compiler currently covers a smaller numeric and control-flow subset. See the [compatibility matrix](/docs/reference/compatibility-matrix) before choosing a runtime for a project.

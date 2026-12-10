@@ -724,6 +724,7 @@ a {
 }
 
 .output-pane {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: #050507;
@@ -763,6 +764,8 @@ a {
 
 .output-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
@@ -813,16 +816,60 @@ a {
   color: var(--red);
 }
 
-.output-pre {
+.status-exit,
+.step-pill.terminated {
+  color: var(--ochre-bright);
+}
+
+.step-pill.terminated {
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.output-run-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+
+.output-exit-status {
+  white-space: nowrap;
+  color: #e8e8ee;
+}
+
+.output-content {
   flex: 1;
+  min-width: 0;
   padding: 16px;
   font-family: var(--mono);
   font-size: 0.84rem;
-  white-space: pre-wrap;
-  word-break: break-word;
   overflow: auto;
   color: #e8e8ee;
   animation: fadeIn 0.2s ease-out;
+}
+
+.output-block + .output-block {
+  margin-top: 12px;
+}
+
+.output-block pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output-stream-label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.67rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.output-stderr {
+  border-left: 2px solid var(--ochre-bright);
+  padding-left: 10px;
 }
 
 @keyframes fadeIn {

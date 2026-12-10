@@ -1,11 +1,12 @@
 // Browser integration tests for the generated website. No public server or external UI is used.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { mobileSiteLinks } from "../src/site-links.ts";
+import { SPECIFICATION_PATH, SPECIFICATION_VERSION } from "../src/docs/specification.ts";
 
 const dist = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const contentTypes = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -43,12 +44,12 @@ try {
   const wait = { timeout: 10000 };
   await desktop.goto(base + "/docs", { waitUntil: "domcontentloaded" });
   await desktop.getByRole("heading", { level: 1, name: "Ochre Documentation" }).waitFor(wait);
-  for (const label of ["Learn", "Guides", "Reference", "Internals"]) {
+  for (const label of ["Learn", "Guides", "Reference", "Specification", "Internals"]) {
     await desktop.getByRole("heading", { level: 2, name: label, exact: true }).waitFor(wait);
   }
   await desktop.getByRole("link", { name: "Five-minute interactive tour" }).click(wait);
   await desktop.waitForURL(new RegExp(tour + "$"), wait);
-  console.log("PASS: hydrated index retains all four documentation sections");
+  console.log("PASS: hydrated index retains all five documentation sections");
 
   const h1 = desktop.getByRole("heading", { level: 1, name: "Five-minute interactive tour" });
   await h1.waitFor(wait);
@@ -305,6 +306,56 @@ try {
     assert.equal(await toggle(desktop).count(), 0);
   }
   console.log("PASS: desktop header retains its existing links and actions at 821, 1024 and 1366px");
+
+
+  const specDesktop = await browser.newPage({ viewport: { width: 1366, height: 960 } });
+  const specLink = `${SPECIFICATION_PATH}/types#spec-type-001`;
+  await specDesktop.goto(base + SPECIFICATION_PATH, { waitUntil: "domcontentloaded" });
+  const specHeading = specDesktop.getByRole("heading", { level: 1, name: "Language Specification" });
+  await specHeading.waitFor(wait);
+  await specDesktop.getByText(`Working Draft · v${SPECIFICATION_VERSION}`, { exact: true }).waitFor(wait);
+  const groups = specDesktop.locator(".docs-nav-group-title");
+  assert.deepEqual(await groups.allTextContents(), ["Learn", "Guides", "Reference", "Specification", "Internals"]);
+  const specShots = process.env.SPECIFICATION_SCREENSHOTS;
+  if (specShots) {
+    await mkdir(specShots, { recursive: true });
+    await specDesktop.screenshot({ path: resolve(specShots, "specification-desktop.png") });
+  }
+  await specDesktop.getByRole("button", { name: /Search docs/ }).filter({ visible: true }).focus();
+  await specDesktop.keyboard.press("Control+k");
+  const specSearch = specDesktop.getByRole("searchbox");
+  await specSearch.fill("SPEC-TYPE-001");
+  await specSearch.press("Enter");
+  await specDesktop.waitForURL(base + specLink, wait);
+  await specDesktop.waitForFunction(() => document.activeElement?.id === "spec-type-001");
+  await specDesktop.locator(".docs-breadcrumb").getByRole("link", { name: "Specification" }).click(wait);
+  await specDesktop.waitForURL(base + SPECIFICATION_PATH, wait);
+  await specDesktop.locator('.docs-prev-next a[rel="next"]').click(wait);
+  await specDesktop.waitForURL(base + SPECIFICATION_PATH + "/lexical-structure", wait);
+  await specDesktop.locator('.docs-prev-next a[rel="prev"]').click(wait);
+  await specDesktop.waitForURL(base + SPECIFICATION_PATH, wait);
+  await specDesktop.close();
+
+  for (const width of [320, 390, 430]) {
+    const page = await browser.newPage({ viewport: { width, height: 850 }, isMobile: true, hasTouch: true });
+    await page.goto(base + SPECIFICATION_PATH, { waitUntil: "domcontentloaded" });
+    const chapters = page.locator('button[aria-controls="docs-chapters"]');
+    await chapters.waitFor(wait);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    if (specShots && width === 390) await page.screenshot({ path: resolve(specShots, "specification-mobile.png") });
+    await chapters.click(wait);
+    await page.locator("#docs-chapters").getByRole("link", { name: "Concurrency and task ownership" }).click(wait);
+    await page.waitForURL(base + SPECIFICATION_PATH + "/concurrency", wait);
+    assert.equal(await chapters.getAttribute("aria-expanded"), "false");
+    await page.getByRole("heading", { name: /SPEC-CONC-003/ }).waitFor(wait);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    await page.close();
+  }
+  await noJs.goto(base + specLink, { waitUntil: "domcontentloaded" });
+  await noJs.getByRole("heading", { name: /SPEC-TYPE-001/ }).waitFor(wait);
+  await noJs.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Specification" }).click(wait);
+  await noJs.waitForURL(base + SPECIFICATION_PATH, wait);
+  console.log("PASS: Specification keyboard search, stable anchors, breadcrumbs, chapter pagination, mobile navigation and JS-free HTML");
 
   await noJs.goto(base + "/", { waitUntil: "domcontentloaded" });
   assert.deepEqual(await primary(noJs).getByRole("link").allTextContents(), ["ochre", ...destinations]);

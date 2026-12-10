@@ -1,34 +1,7 @@
 import { DEFAULT_DOC_PATH, docRedirects } from "./routes";
-import { parseDoc, type DocSectionId, type ParsedDoc } from "./markdown";
+import { compareDocs, DOC_SECTIONS_META, parseDoc, type DocSectionId, type ParsedDoc } from "./markdown";
 
-export interface SectionInfo {
-  id: DocSectionId;
-  label: string;
-  tagline: string;
-}
-
-export const DOC_SECTIONS_META: SectionInfo[] = [
-  {
-    id: "learn",
-    label: "Learn",
-    tagline: "Step-by-step book from first program to concurrency and testing.",
-  },
-  {
-    id: "guides",
-    label: "Guides",
-    tagline: "End-to-end projects: CLIs, REST APIs, task processors, and native builds.",
-  },
-  {
-    id: "reference",
-    label: "Reference",
-    tagline: "Syntax, types, operators, stdlib, CLI, diagnostics, and compatibility.",
-  },
-  {
-    id: "internals",
-    label: "Internals",
-    tagline: "How Ochre's compiler, bytecode VM, CoW memory, and Cranelift AOT work.",
-  },
-];
+export { DOC_SECTIONS_META };
 
 const RAW_MODULES = import.meta.glob("../content/docs/**/*.md", {
   query: "?raw",
@@ -36,28 +9,11 @@ const RAW_MODULES = import.meta.glob("../content/docs/**/*.md", {
   eager: true,
 }) as Record<string, string>;
 
-const SECTION_ORDER: Record<DocSectionId, number> = {
-  learn: 0,
-  guides: 1,
-  reference: 2,
-  internals: 3,
-};
+export const ALL_DOCS: ParsedDoc[] = Object.values(RAW_MODULES).map(parseDoc).sort(compareDocs);
 
-export const ALL_DOCS: ParsedDoc[] = Object.values(RAW_MODULES)
-  .map((raw) => parseDoc(raw))
-  .sort((a, b) => {
-    const secDiff =
-      SECTION_ORDER[a.meta.section] - SECTION_ORDER[b.meta.section];
-    if (secDiff !== 0) return secDiff;
-    return a.meta.order - b.meta.order;
-  });
-
-export const DOCS_BY_SECTION: Record<DocSectionId, ParsedDoc[]> = {
-  learn: ALL_DOCS.filter((d) => d.meta.section === "learn"),
-  guides: ALL_DOCS.filter((d) => d.meta.section === "guides"),
-  reference: ALL_DOCS.filter((d) => d.meta.section === "reference"),
-  internals: ALL_DOCS.filter((d) => d.meta.section === "internals"),
-};
+export const DOCS_BY_SECTION = Object.fromEntries(
+  DOC_SECTIONS_META.map(({ id }) => [id, ALL_DOCS.filter((doc) => doc.meta.section === id)]),
+) as Record<DocSectionId, ParsedDoc[]>;
 
 export { DEFAULT_DOC_PATH, LEGACY_SLUG_REDIRECTS } from "./routes";
 

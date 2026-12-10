@@ -21,6 +21,8 @@ export const DEFAULT_DOC_PATH = "/docs/learn/what-is-ochre";
 export function docRedirects(docs: Array<{ path: string; meta: { slug: string } }>): Record<string, string> {
   const redirects = Object.assign(Object.create(null) as Record<string, string>, LEGACY_SLUG_REDIRECTS);
   for (const doc of docs) {
+    // Specification routes are new, not legacy slugs. Do not create alias collisions.
+    if (doc.path === "/docs/specification" || doc.path.startsWith("/docs/specification/")) continue;
     if (!Object.hasOwn(redirects, doc.meta.slug)) redirects[doc.meta.slug] = doc.path;
   }
   return redirects;

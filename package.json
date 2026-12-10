@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "verify:routes": "node scripts/verify-docs-routes.mjs",
     "typecheck": "tsc --noEmit",
-    "verify:ui": "node scripts/verify-docs-ui.mjs"
+    "verify:ui": "node scripts/verify-docs-ui.mjs && node scripts/verify-playground-output.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

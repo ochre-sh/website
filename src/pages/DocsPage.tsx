@@ -3,6 +3,7 @@ import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
 import DocsSearch from "../components/DocsSearch";
 import { type MdBlock, type ParsedDoc } from "../docs/markdown";
 import release from "../docs/release.json";
+import { SPECIFICATION_PATH, SPECIFICATION_VERSION } from "../docs/specification";
 import {
   DOCS_BY_SECTION,
   DOC_SECTIONS_META,
@@ -294,12 +295,15 @@ function DocArticle({
     return () => window.removeEventListener("scroll", onScroll);
   }, [doc.path, doc.headings]);
 
+  const isSpecification = doc.meta.section === "specification";
+  const docVersion = isSpecification ? SPECIFICATION_VERSION : release.version;
   const statusLabel = `${({
     "experimental": "Experimental",
     "vm-only": "VM Only",
     "planned": "Planned",
     "stable-alpha": "Alpha release",
-  })[doc.meta.status ?? "stable-alpha"]} · v${release.version}`;
+    "working-draft": "Working Draft",
+  })[doc.meta.status ?? "stable-alpha"]} · v${docVersion}`;
 
   const sectionLabel =
     DOC_SECTIONS_META.find((s) => s.id === doc.meta.section)?.label ?? "Docs";
@@ -400,9 +404,15 @@ function DocArticle({
               Docs
             </a>
             <span>/</span>
-            <span>{sectionLabel}</span>
-            <span>/</span>
-            <span className="docs-breadcrumb-cur">{doc.meta.title}</span>
+            {isSpecification && doc.path !== SPECIFICATION_PATH ? (
+              <a href={SPECIFICATION_PATH} onClick={(e) => navigateLink(e, SPECIFICATION_PATH, handleNav)}>{sectionLabel}</a>
+            ) : (
+              <span>{sectionLabel}</span>
+            )}
+            {doc.path !== SPECIFICATION_PATH && <>
+              <span>/</span>
+              <span className="docs-breadcrumb-cur">{doc.meta.title}</span>
+            </>}
           </div>
 
           <header className="docs-article-header">
@@ -410,7 +420,7 @@ function DocArticle({
               <span className="eyebrow">{doc.meta.eyebrow}</span>
               <span
                 className={`docs-status-pill ${
-                  doc.meta.status === "experimental" ? "status-exp" : ""
+                  (doc.meta.status === "experimental" || isSpecification) ? "status-exp" : ""
                 }`}
               >
                 {statusLabel}

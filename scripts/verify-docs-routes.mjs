@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDoc, parseMarkdownBlocks } from "../src/docs/markdown.ts";
 import { docRedirects } from "../src/docs/routes.ts";
+import { SPECIFICATION_PATH, SPECIFICATION_VERSION } from "../src/docs/specification.ts";
 import { currentSiteLink, mobileSiteLinks } from "../src/site-links.ts";
 
 // Focused parser regressions: literal pipes must not shift columns, and
@@ -18,6 +19,7 @@ assert.deepEqual(table.rows, [["`left || right`", "bool"], ["escaped | separator
 const anchored = parseMarkdownBlocks("## Try it\n<details>\n<summary>Open</summary>\n## Try it\n</details>");
 assert.equal(anchored[0].id, "try-it");
 assert.equal(anchored[1].blocks[0].id, "try-it-1");
+assert.equal(parseMarkdownBlocks("## SPEC-TYPE-001 — Renamable heading")[0].id, "spec-type-001");
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
@@ -79,11 +81,26 @@ for (const doc of docs) {
   check(h1s.length === 1 && h1s[0] === doc.meta.title, `${doc.path}: missing or incorrect static h1`);
   check(html.includes('class="docs-prose"') && html.includes("<article"), `${doc.path}: missing static article`);
   check(html.includes(`rel="canonical" href="${site.origin}${doc.path}"`), `${doc.path}: unexpected canonical URL`);
-  check(html.includes(`Release v${release.version}`) && html.includes(`"version":"${release.version}"`), `${doc.path}: wrong release metadata`);
+  const docVersion = doc.meta.section === "specification" ? SPECIFICATION_VERSION : release.version;
+  check(html.includes(`Release v${docVersion}`) && html.includes(`"version":"${docVersion}"`), `${doc.path}: wrong release metadata`);
   check(JSON.stringify(ids) === JSON.stringify([...new Set(ids)]), `${doc.path}: duplicate anchor IDs`);
   for (const heading of doc.headings) check(ids.includes(heading.id), `${doc.path}: missing #${heading.id}`);
 }
 check(/<h1>Ochre Documentation<\/h1>/.test(htmlByPath.get("/docs")), "/docs: missing static index");
+const specification = docs.filter((doc) => doc.meta.section === "specification");
+check(specification.length === 15, "Expected 15 Specification chapters");
+check(specification.some((doc) => doc.path === SPECIFICATION_PATH), "Missing canonical Specification landing page");
+check(!aliases.has(SPECIFICATION_PATH), "Specification landing page must not be an alias");
+const specAnchors = specification.flatMap((doc) => doc.headings.filter((heading) => heading.id.startsWith("spec-")).map((heading) => heading.id));
+check(specAnchors.every((id) => /^spec-[a-z]+-[0-9]{3}$/.test(id)), "Specification anchors must be stable rule IDs");
+check(new Set(specAnchors).size === specAnchors.length && specAnchors.length >= 20, "Specification rule IDs must be distinct");
+for (const doc of specification) {
+  const html = htmlByPath.get(doc.path);
+  check(html.includes("Working Draft") && html.includes('aria-label="Breadcrumb"'), `${doc.path}: missing draft status or breadcrumbs`);
+}
+const index = htmlByPath.get("/docs");
+check(index.indexOf("<h2>Reference</h2>") < index.indexOf("<h2>Specification</h2>")
+  && index.indexOf("<h2>Specification</h2>") < index.indexOf("<h2>Internals</h2>"), "Incorrect Specification order in docs index");
 
 const about = htmlByPath.get("/about");
 check(about.includes('rel="canonical" href="https://ochrelang.org/about"'), "/about: wrong canonical URL");

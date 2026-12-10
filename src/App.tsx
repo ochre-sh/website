@@ -393,21 +393,33 @@ export default function App() {
                       />
                     </div>
 
-                    <div className="output-header">
+                    <div className="output-header" role="status">
                       <span>
-                        STDOUT{result ? ` · Run #${result.runId}` : ""}
+                        OUTPUT{result ? ` · Run #${result.runId}` : ""}
                       </span>
                       {result && (
-                        <span
-                          className={result.ok ? "status-ok" : "status-err"}
-                        >
-                          {result.ok
-                            ? "✓ OK"
-                            : result.outcome === "exit" &&
-                                typeof result.exit_code === "number"
-                            ? `EXIT ${result.exit_code}`
-                            : "✗ ERROR"}{" "}
-                          · {result.ms.toFixed(2)}ms
+                        <span className="output-run-meta">
+                          <span
+                            className={
+                              result.outcome === "exit"
+                                ? "status-exit"
+                                : result.ok
+                                ? "status-ok"
+                                : "status-err"
+                            }
+                          >
+                            {result.outcome === "exit"
+                              ? "Exited"
+                              : result.ok
+                              ? "✓ OK"
+                              : "✗ ERROR"}
+                          </span>
+                          {typeof result.exit_code === "number" && (
+                            <span className="output-exit-status">
+                              Exit status {result.exit_code}
+                            </span>
+                          )}
+                          <span>{result.ms.toFixed(2)}ms</span>
                         </span>
                       )}
                     </div>
@@ -447,6 +459,8 @@ export default function App() {
                             ? "active"
                             : !result || result.phase !== "execute"
                             ? ""
+                            : result.outcome === "exit" && !result.ok
+                            ? "terminated"
                             : result.ok
                             ? "done"
                             : "fail"
@@ -473,34 +487,53 @@ export default function App() {
                       </div>
                     )}
 
-                    <pre key={result?.runId ?? 0} className="output-pre">
+                    <div key={result?.runId ?? 0} className="output-content">
                       {!wasmReady && "Loading Ochre WebAssembly VM..."}
                       {wasmReady &&
                         !result &&
                         "Click ▶ Run (or press Ctrl+Enter) to execute."}
                       {wasmReady && result && (
                         <>
-                          {result.output}
+                          {result.output && (
+                            <section
+                              aria-label="Standard output"
+                              className="output-block"
+                            >
+                              <p className="output-stream-label" aria-hidden="true">
+                                stdout
+                              </p>
+                              <pre>{result.output}</pre>
+                            </section>
+                          )}
                           {result.stderr && (
-                            <div className="output-err">{result.stderr}</div>
+                            <section
+                              aria-label="Standard error"
+                              className="output-block output-stderr"
+                            >
+                              <p className="output-stream-label" aria-hidden="true">
+                                stderr
+                              </p>
+                              <pre>{result.stderr}</pre>
+                            </section>
                           )}
                           {result.error && (
-                            <div className="output-err">{result.error}</div>
+                            <section
+                              aria-label="Run diagnostic"
+                              className="output-block output-err"
+                            >
+                              <p className="output-stream-label" aria-hidden="true">
+                                diagnostic
+                              </p>
+                              <pre>{result.error}</pre>
+                            </section>
                           )}
-                          {!result.ok &&
-                            !result.error &&
-                            typeof result.exit_code === "number" && (
-                              <div className="output-err">
-                                {`Exited with status ${result.exit_code}`}
-                              </div>
-                            )}
-                          {result.ok &&
-                            !result.output &&
+                          {!result.output &&
                             !result.stderr &&
+                            !result.error &&
                             "(no output)"}
                         </>
                       )}
-                    </pre>
+                    </div>
                   </div>
                 </div>
               </div>
