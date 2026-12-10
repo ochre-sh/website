@@ -8,7 +8,7 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
         <div className="docs-article-head">
           <div className="eyebrow">Documentation · v{release.version}</div>
           <h1 className="docs-article-title">Ochre Documentation</h1>
-          <p className="docs-article-lead">Learn the language, work through a project, look up a feature, or explore how Ochre works.</p>
+          <p className="docs-article-lead">Learn the language, work through a project, look up a language rule, or explore how Ochre works.</p>
         </div>
         <div className="docs-prose">
           {DOC_SECTIONS_META.map((section) => (

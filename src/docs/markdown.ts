@@ -1,4 +1,12 @@
-export type DocSectionId = "learn" | "guides" | "reference" | "internals";
+export const DOC_SECTIONS_META = [
+  { id: "learn", label: "Learn", tagline: "Step-by-step book from first program to concurrency and testing." },
+  { id: "guides", label: "Guides", tagline: "End-to-end projects: CLIs, REST APIs, task processors, and native builds." },
+  { id: "reference", label: "Reference", tagline: "Syntax, types, operators, stdlib, CLI, diagnostics, and compatibility." },
+  { id: "specification", label: "Specification", tagline: "Versioned working draft of the language's observable behavior." },
+  { id: "internals", label: "Internals", tagline: "How Ochre's compiler, bytecode VM, CoW memory, and Cranelift AOT work." },
+] as const;
+
+export type DocSectionId = (typeof DOC_SECTIONS_META)[number]["id"];
 
 export type CalloutKind = "note" | "tip" | "important" | "warning" | "caution";
 
@@ -9,7 +17,7 @@ export interface DocFrontmatter {
   order: number;
   eyebrow: string;
   description: string;
-  status?: "stable-alpha" | "experimental" | "vm-only" | "planned";
+  status?: "stable-alpha" | "experimental" | "vm-only" | "planned" | "working-draft";
 }
 
 export interface TocHeading {
@@ -209,7 +217,9 @@ export function parseMarkdownBlocks(
     if (hMatch) {
       const level = hMatch[1].length as 2 | 3;
       const text = hMatch[2].trim();
-      const id = uniqueId(slugifyHeading(text));
+      // Rule anchors depend on the rule ID, not copy that may change later.
+      const ruleId = text.match(/^(SPEC-[A-Z]+-[0-9]{3})(?=\s|$)/)?.[1];
+      const id = uniqueId(ruleId ? ruleId.toLowerCase() : slugifyHeading(text));
       blocks.push({ type: "heading", level, text, id });
       if (headings) {
         headings.push({ level, text, id });
@@ -341,10 +351,18 @@ export function parseDoc(raw: string): ParsedDoc {
   const blocks = parseMarkdownBlocks(body, headings);
   return {
     meta,
-    path: `/docs/${meta.section}/${meta.slug}`,
+    path: meta.section === "specification" && meta.slug === "introduction"
+      ? "/docs/specification"
+      : `/docs/${meta.section}/${meta.slug}`,
     blocks,
     headings,
     plainText: stripMarkdownForSearch(body),
     rawBody: body,
   };
+}
+
+export function compareDocs(a: ParsedDoc, b: ParsedDoc): number {
+  return DOC_SECTIONS_META.findIndex((section) => section.id === a.meta.section)
+    - DOC_SECTIONS_META.findIndex((section) => section.id === b.meta.section)
+    || a.meta.order - b.meta.order;
 }

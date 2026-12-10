@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
-import { parseDoc } from "../src/docs/markdown.ts";
+import { compareDocs, DOC_SECTIONS_META, parseDoc } from "../src/docs/markdown.ts";
+import { SPECIFICATION_PATH, SPECIFICATION_VERSION } from "../src/docs/specification.ts";
 import { docRedirects } from "../src/docs/routes.ts";
 import { currentSiteLink, mobileSiteLinks } from "../src/site-links.ts";
 
@@ -162,20 +163,9 @@ function writeRouteHtml(routePath, html) {
 const template = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
 writeRouteHtml("/", injectBody(template, renderSiteNavigation("/")));
 
-const SECTION_ORDER = { learn: 0, guides: 1, reference: 2, internals: 3 };
-const docs = walk(DOCS_DIR)
-  .map((file) => parseDoc(fs.readFileSync(file, "utf8")))
-  .sort((a, b) => {
-    const d = SECTION_ORDER[a.meta.section] - SECTION_ORDER[b.meta.section];
-    return d !== 0 ? d : a.meta.order - b.meta.order;
-  });
-
-const sectionNames = {
-  learn: "Learn",
-  guides: "Guides",
-  reference: "Reference",
-  internals: "Internals",
-};
+const docs = walk(DOCS_DIR).map((file) => parseDoc(fs.readFileSync(file, "utf8"))).sort(compareDocs);
+const versionFor = (doc) => doc.meta.section === "specification" ? SPECIFICATION_VERSION : version;
+const sectionNames = Object.fromEntries(DOC_SECTIONS_META.map(({ id, label }) => [id, label]));
 const docIndexHtml = Object.entries(sectionNames).map(([id, label]) =>
   `<section><h2>${label}</h2><ul>${docs.filter((d) => d.meta.section === id).map((d) =>
     `<li><a href="${escapeHtml(d.path)}">${escapeHtml(d.meta.title)}</a></li>`
@@ -191,8 +181,12 @@ function renderDoc(doc, index) {
     ? `<nav aria-label="On this page"><ul>${doc.headings.map((h) =>
       `<li><a href="#${escapeHtml(h.id)}">${renderInlineHtml(h.text)}</a></li>`
     ).join("")}</ul></nav>` : "";
-  return `<main class="docs-shell"><article class="docs-article-pane">
-    <header class="docs-article-header"><p>${escapeHtml(doc.meta.eyebrow)}</p><h1 class="docs-article-title">${escapeHtml(doc.meta.title)}</h1><p class="docs-article-lead">${escapeHtml(doc.meta.description)}</p><p>Release v${escapeHtml(version)}</p></header>
+  const draft = doc.meta.section === "specification";
+  const breadcrumbs = draft ? `<nav aria-label="Breadcrumb"><a href="/docs">Docs</a> / ${doc.path === SPECIFICATION_PATH
+    ? '<span aria-current="page">Specification</span>'
+    : `<a href="${SPECIFICATION_PATH}">Specification</a> / <span aria-current="page">${escapeHtml(doc.meta.title)}</span>`}</nav>` : "";
+  return `<main class="docs-shell"><article class="docs-article-pane">${breadcrumbs}
+    <header class="docs-article-header"><p>${escapeHtml(doc.meta.eyebrow)}</p><h1 class="docs-article-title">${escapeHtml(doc.meta.title)}</h1><p class="docs-article-lead">${escapeHtml(doc.meta.description)}</p><p>${draft ? "Working Draft · " : ""}Release v${escapeHtml(versionFor(doc))}</p></header>
     <details><summary>Browse chapters</summary>${docIndexHtml}</details>
     <div class="docs-prose">${tocHtml}${renderBlocksHtml(doc.blocks)}</div>
     <nav class="docs-prev-next" aria-label="Chapter pagination">${pageLink(prev, "prev", "Previous:")}${pageLink(next, "next", "Next:")}</nav>
@@ -216,7 +210,7 @@ for (const [index, doc] of docs.entries()) {
       description: doc.meta.description,
       url: fullUrl,
       dateModified: TODAY,
-      version,
+      version: versionFor(doc),
       proficiencyLevel: doc.meta.section === "learn" ? "Beginner"
         : doc.meta.section === "internals" ? "Expert" : "Intermediate",
       author: { "@type": "Organization", name: "Ochre Contributors" },
@@ -228,7 +222,7 @@ for (const [index, doc] of docs.entries()) {
 // 2. Build a crawlable index and canonical redirects for old public URLs.
 writeRouteHtml("/docs", injectMeta(template, {
   title: "Documentation — Ochre Programming Language",
-  description: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
+  description: "Learn Ochre from first program to concurrency, guides, language reference, specification, and compiler internals.",
   url: `${SITE_URL}/docs`,
   bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>Ochre Documentation</h1><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
 }));
@@ -356,7 +350,7 @@ const llmsLines = [
   "",
 ];
 
-for (const sec of ["learn", "guides", "reference", "internals"]) {
+for (const { id: sec } of DOC_SECTIONS_META) {
   llmsLines.push(`## ${sectionNames[sec]}`);
   llmsLines.push("");
   for (const d of docs.filter((x) => x.meta.section === sec)) {
@@ -371,7 +365,7 @@ fs.writeFileSync(path.join(DIST_DIR, "llms.txt"), llmsLines.join("\n"), "utf8");
 const llmsFull = docs
   .map(
     (d) =>
-      `# ${d.meta.title}\n\nURL: ${SITE_URL}${d.path}\nSection: ${d.meta.eyebrow}\nRelease: v${version}\nSummary: ${d.meta.description}\n\n${d.rawBody}\n`
+      `# ${d.meta.title}\n\nURL: ${SITE_URL}${d.path}\nSection: ${d.meta.eyebrow}\nRelease: v${versionFor(d)}\nSummary: ${d.meta.description}\n\n${d.rawBody}\n`
   )
   .join("\n---\n\n");
 fs.writeFileSync(path.join(DIST_DIR, "llms-full.txt"), llmsFull, "utf8");
