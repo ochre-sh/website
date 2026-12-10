@@ -41,9 +41,9 @@ fn main() {
 | `ochre run <file.och> [-- args...]` | — | Explicit run subcommand with argument forwarding |
 | `ochre build <file.och>` | `-o <path>`, `--emit-obj` | Compile supported programs to native machine code via Cranelift AOT |
 | `ochre check <file.och>` | — | Parse and type-check without executing |
-| `ochre fmt <file.och>` | `-w` / `--write`, `--check` | Formatter; see the known comment-placement caveat |
-| `ochre test [path]` | — | Discover and run all zero-arg `fn test_*()` tests (default: `.`) |
-| `ochre init [name]` | — | Scaffold `ochre.toml` and `src/main.och` |
+| `ochre fmt <file.och>` | `-w` / `--write`, `--check` | Formatter; preserves token boundaries, comments, and raw strings |
+| `ochre test [path]` | — | Discover and run parameterless `fn test_*()` (`Void` or `T!E`) tests in isolated VMs (default: `.`) |
+| `ochre init [name]` | — | Scaffold `ochre.toml` and `src/main.och` (refuses to overwrite existing files) |
 | `ochre disasm <file.och>` | — | Print compiled bytecode instructions for every chunk |
 | `ochre lsp` | — | Start the Language Server Protocol server over stdio |
 | `ochre repl` | — | Launch the interactive REPL (default when invoked with no arguments) |
@@ -55,7 +55,7 @@ Both `install.sh` and `install.ps1` honor these environment variables:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.6`) |
+| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.7`) |
 | `OCHRE_INSTALL_DIR` | `~/.local/bin` (Unix) / `%USERPROFILE%\.ochre\bin` (Win) | Override installation directory |
 | `OCHRE_REPO` | `ochre-sh/ochre` | Override GitHub repository |
 | `OCHRE_RELEASE_BASE_URL` | GitHub Releases URL | Override download mirror (still verifies `SHA256SUMS.txt`) |

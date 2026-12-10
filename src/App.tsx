@@ -26,6 +26,8 @@ interface RunResult {
   output: string;
   stderr?: string;
   exit_code?: number;
+  phase?: "parse" | "typecheck" | "execute";
+  outcome?: "ok" | "parse_error" | "type_error" | "runtime_error" | "exit";
   error: string | null;
   ms: number;
 }
@@ -58,6 +60,7 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [strikeCount, setStrikeCount] = useState(0);
   const [isStriking, setIsStriking] = useState(false);
+  const [formatError, setFormatError] = useState<string | null>(null);
 
   const focusNextDestination = useRef(false);
   const navigate = useCallback((path: string, focusDestination = false) => {
@@ -165,6 +168,7 @@ export default function App() {
   }, [route]);
 
   const execute = useCallback((src: string, triggerStrike: boolean) => {
+    setFormatError(null);
     if (triggerStrike) {
       setStrikeCount((c) => c + 1);
       setIsStriking(true);
@@ -180,6 +184,8 @@ export default function App() {
         output: string;
         stderr?: string;
         exit_code?: number;
+        phase?: "parse" | "typecheck" | "execute";
+        outcome?: "ok" | "parse_error" | "type_error" | "runtime_error" | "exit";
         error: string | null;
       };
       setResult((prev) => ({
@@ -219,14 +225,10 @@ export default function App() {
     };
     if (parsed.ok) {
       setCode(parsed.code);
+      setFormatError(null);
     } else if (parsed.error) {
-      setResult((prev) => ({
-        runId: (prev?.runId ?? 0) + 1,
-        ok: false,
-        output: "",
-        error: parsed.error,
-        ms: 0,
-      }));
+      // Keep formatter diagnostics separate from execution history and Run counter.
+      setFormatError(parsed.error);
     }
   };
 
@@ -399,8 +401,13 @@ export default function App() {
                         <span
                           className={result.ok ? "status-ok" : "status-err"}
                         >
-                          {result.ok ? "✓ OK" : "✗ ERROR"} ·{" "}
-                          {result.ms.toFixed(2)}ms
+                          {result.ok
+                            ? "✓ OK"
+                            : result.outcome === "exit" &&
+                                typeof result.exit_code === "number"
+                            ? `EXIT ${result.exit_code}`
+                            : "✗ ERROR"}{" "}
+                          · {result.ms.toFixed(2)}ms
                         </span>
                       )}
                     </div>
@@ -408,7 +415,13 @@ export default function App() {
                     <div className="pipeline-steps">
                       <span
                         className={`step-pill ${
-                          isStriking ? "active" : result ? "done" : ""
+                          isStriking
+                            ? "active"
+                            : !result
+                            ? ""
+                            : result.phase === "parse"
+                            ? "fail"
+                            : "done"
                         }`}
                       >
                         1. Parse
@@ -418,11 +431,11 @@ export default function App() {
                         className={`step-pill ${
                           isStriking
                             ? "active"
-                            : result
-                            ? result.ok
-                              ? "done"
-                              : "fail"
-                            : ""
+                            : !result || result.phase === "parse"
+                            ? ""
+                            : result.phase === "typecheck"
+                            ? "fail"
+                            : "done"
                         }`}
                       >
                         2. Typecheck
@@ -432,16 +445,33 @@ export default function App() {
                         className={`step-pill ${
                           isStriking
                             ? "active"
-                            : result
-                            ? result.ok
-                              ? "done"
-                              : "fail"
-                            : ""
+                            : !result || result.phase !== "execute"
+                            ? ""
+                            : result.ok
+                            ? "done"
+                            : "fail"
                         }`}
                       >
                         3. Execute
                       </span>
                     </div>
+
+                    {formatError && (
+                      <div
+                        className="output-err format-diagnostic"
+                        role="alert"
+                        aria-live="polite"
+                        style={{
+                          padding: "8px 14px",
+                          borderBottom: "1px solid var(--border)",
+                          fontFamily: "var(--mono)",
+                          fontSize: "0.82rem",
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        <strong>Format error:</strong> {formatError}
+                      </div>
+                    )}
 
                     <pre key={result?.runId ?? 0} className="output-pre">
                       {!wasmReady && "Loading Ochre WebAssembly VM..."}

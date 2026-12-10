@@ -1,22 +1,26 @@
 ---
-title: Known Issues in alpha.6
+title: Known Issues in alpha.7
 section: reference
 slug: known-issues
 order: 9
 eyebrow: Reference · 09
-description: Reproductions and workarounds for unresolved behavior in Ochre v0.1.0-alpha.6.
+description: Documented boundaries and unresolved behavior in Ochre v0.1.0-alpha.7.
 status: experimental
 ---
 
-These observations apply specifically to [v0.1.0-alpha.6](https://github.com/ochre-sh/ochre/releases/tag/v0.1.0-alpha.6). They are not features or guarantees. Check the [Ochre issue tracker](https://github.com/ochre-sh/ochre/issues) before filing a report.
+These observations apply specifically to [v0.1.0-alpha.7](https://github.com/ochre-sh/ochre/releases/tag/v0.1.0-alpha.7). They are not features or guarantees. Check the [Ochre issue tracker](https://github.com/ochre-sh/ochre/issues) before filing a report.
 
 Use `ochre --version` to identify your executable. Save each example as a separate `.och` file. Unless specified otherwise, run `ochre check repro.och` followed by `ochre run repro.och`.
 
-## Type annotations on `Any` do not validate at runtime
+## Dynamic JSON values require explicit checked extraction
 
-`json_parse` returns `Any!Str`. Assigning an `Any` value to a statically typed binding (such as `let n: Int = raw`) satisfies the static type checker, but does **not** perform a runtime type check.
+`json_parse` returns a dynamically typed JSON value wrapped in `Result`. Starting in `v0.1.0-alpha.7`, implicit conversions from dynamic values into concrete static types (such as `let n: Int = raw`, `send(ch_int, raw)`, or `List<Int>`) are rejected at compile time.
 
-**Workaround:** Use the checked dynamic-value extractors (`as_int`, `as_float`, `as_str`, `as_bool`, `as_list`, `as_map`) from the [standard library](/docs/reference/stdlib#checked-dynamic-value-extraction) before trusting values parsed from external JSON.
+Use the checked dynamic-value extractors (`as_int`, `as_float`, `as_str`, `as_bool`, `as_list`, `as_map`) from the [standard library](/docs/reference/stdlib#checked-dynamic-value-extraction). Note that `as_list` and `as_map` validate only the outer container shape; nested elements remain dynamic until extracted.
+
+## JSON numeric boundaries
+
+Finite IEEE 754 binary64 `Float` values (including signed zero `-0.0`) round-trip bit-exactly through `json_stringify` and `json_parse`. Non-finite floats (`NaN`, `Infinity`, `-Infinity`) intentionally serialize to JSON `null` (lossy). JSON integers within signed 64-bit `Int` range (`i64::MIN..=i64::MAX`) stay `Int`; wider JSON integers fall back to `Float` (53-bit significand, lossy) — encode >64-bit identifiers as strings.
 
 ## Native float display notation for extreme magnitudes
 

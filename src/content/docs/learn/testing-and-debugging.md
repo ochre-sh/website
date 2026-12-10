@@ -12,7 +12,7 @@ When a function has more than one path through it, write one check for each case
 
 ## Writing Unit Tests (`fn test_*()`)
 
-Any zero-argument function whose name starts with `test_` is automatically discovered and executed by `ochre test`. Use `assert(cond)` to verify invariants:
+Any parameterless function whose name starts with `test_` (returning `Void` or a `Result` `T!E`) is automatically discovered and executed by `ochre test` in a fresh VM instance after module-level initialization. Use `assert(cond)` or return `Err(...)` to fail a test; explicit `exit(...)` calls, unjoined spawned tasks, unsupported test signatures, and zero-test suites all fail with a nonzero process exit code. (VM isolation isolates runtime state, globals, and exit status per test, not filesystem or process-wide OS state.)
 
 ```ochre runnable {"stdout":"all assertions passed\n"}
 fn normalize(s: Str) -> Str {
