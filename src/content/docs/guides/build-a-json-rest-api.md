@@ -94,4 +94,4 @@ Expect `200 OK` with `{"status":"ok"}`, `200 OK` with the wrapped object, `400 B
 
 If you get “address already in use,” change the port in the code and in the commands together. If you get “connection refused,” check that Ochre is still running on the same machine. Stop the demo with Ctrl+C.
 
-This is a local VM demo, not a production HTTP server. It does not demonstrate TLS, graceful draining, or arbitrary response headers. Alpha.4 verification found that HEAD and 205 can still transmit supplied body bytes; don't infer support for those semantics from the 204/304 behavior. For a project with business rules, continue to [Build the Juice Point Quote API](/docs/guides/build-a-juice-point-quote-api).
+This is a local VM demo, not a production HTTP server. It does not demonstrate TLS, graceful draining, or arbitrary response headers. `204`/`304` responses omit body and `Content-Length`, `205` emits `Content-Length: 0` with no body, and `HEAD` preserves representation headers with no body. For a project with business rules, continue to [Build the Juice Point Quote API](/docs/guides/build-a-juice-point-quote-api).

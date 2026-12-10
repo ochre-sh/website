@@ -12,16 +12,16 @@ Build a terminal checklist with commands to add and complete tasks, then export 
 
 ## Step 1: Model a task and update it
 
-A task needs an ID, a title, and a completion flag. Put formatting in an `impl` method so listing and exporting use the same labels. The list is bound to `var` because changing a nested field mutates the list through that binding.
+A task needs an ID, a title, and a completion flag. Name the struct `Todo` (since `Task` is reserved for `Task<T>` concurrency handles). Put formatting in an `impl` method so listing and exporting use the same labels. The list is bound to `var` because changing a nested field mutates the list through that binding.
 
 ```ochre runnable {"stdout":"1. [x] Design schema\n2. [x] Write tests\n"}
-struct Task {
+struct Todo {
     id: Int,
     title: Str,
     done: Bool,
 }
 
-impl Task {
+impl Todo {
     fn format(self) -> Str {
         let box = if self.done { "[x]" } else { "[ ]" }
         return "{self.id}. {box} {self.title}"
@@ -30,8 +30,8 @@ impl Task {
 
 fn main() {
     var tasks = [
-        Task { id: 1, title: "Design schema", done: true },
-        Task { id: 2, title: "Write tests", done: false },
+        Todo { id: 1, title: "Design schema", done: true },
+        Todo { id: 2, title: "Write tests", done: false },
     ]
 
     // Mutate nested struct field inside a var List (Copy-on-Write)
@@ -48,27 +48,27 @@ fn main() {
 Save this complete program as `tasks.och`. `add` assigns a new ID; `done` converts an ID to a zero-based list index. That lookup works because this sample never deletes tasks or reorders them. `save` formats the current labels, encodes the list as JSON, and checks the result of `write_file`.
 
 ```ochre cli {"stdout":"Ochre Task Manager — commands: add, list, done, save, quit\n> Title: Added task.\n> 1. [ ] Design schema\n> Task ID: Marked complete.\n> 1. [x] Design schema\n> Saved to tasks.json\n> ","stdin":"add\nDesign schema\nlist\ndone\n1\nlist\nsave\nquit\n","args":[]}
-struct Task {
+struct Todo {
     id: Int,
     title: Str,
     done: Bool,
 }
 
-impl Task {
+impl Todo {
     fn format(self) -> Str {
         let box = if self.done { "[x]" } else { "[ ]" }
         return "{self.id}. {box} {self.title}"
     }
 }
 
-fn save_summary(path: Str, tasks: List<Task>) -> Void!Str {
+fn save_summary(path: Str, tasks: List<Todo>) -> Void!Str {
     let labels = map(tasks, (t) => t.format())
     let payload = json_stringify(labels)
     return write_file(path, payload)
 }
 
 fn main() {
-    var tasks: List<Task> = []
+    var tasks: List<Todo> = []
     var next_id = 1
     var running = true
 
@@ -78,7 +78,7 @@ fn main() {
         if cmd == "add" {
             let title = trim(input("Title: "))
             if len(title) > 0 {
-                tasks = push(tasks, Task { id: next_id, title: title, done: false })
+                tasks = push(tasks, Todo { id: next_id, title: title, done: false })
                 next_id += 1
                 println("Added task.")
             }

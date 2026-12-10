@@ -67,7 +67,7 @@ fn main() {
 
 ## Checked dynamic-value extraction
 
-`json_parse` returns `Any!Str`. Static type annotations on `Any` values do not validate at runtime; use the strict `as_*` extractors to validate dynamic values without implicit coercion:
+`json_parse` returns a dynamically typed value wrapped in `Result` (`<dynamic>!Str`). Dynamic values cannot be implicitly assigned to concrete static types — use the strict `as_*` extractors to validate and extract values without implicit coercion. Finite `Float` values (including `-0.0`) round-trip bit-exactly through `json_stringify` and `json_parse`; non-finite floats serialize to JSON `null`, and integers outside signed 64-bit `Int` range fall back to `Float`.
 
 | Function | Return Type | Runtime | Description |
 | :--- | :--- | :--- | :--- |
