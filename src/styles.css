@@ -2410,3 +2410,12 @@ a {
 
 .large-text :is(.doc-p, .doc-list, .doc-callout-body) { font-size: 1.14rem; }
 .large-text :is(.doc-code-pre, .doc-code-editor, .doc-output-pre) { font-size: 1rem; }
+
+.preview-notice {
+  background: #21190e;
+  color: #f2dfc5;
+  padding: 8px 18px;
+  font: .82rem/1.6 var(--sans);
+  text-align: center;
+}
+.preview-notice strong { color: var(--ochre-bright); margin-right: 8px; }

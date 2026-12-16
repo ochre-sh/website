@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:alpha8": "node scripts/build-alpha8.mjs && vite --mode alpha8 --host 127.0.0.1",
     "build": "vite build && node scripts/prerender.mjs",
+    "verify:alpha8": "node scripts/build-alpha8.mjs && node scripts/verify-alpha8.mjs",
     "verify:docs": "node scripts/verify-docs-examples.mjs",
     "preview": "vite preview",
     "verify:routes": "node scripts/verify-docs-routes.mjs",

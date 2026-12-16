@@ -4,12 +4,14 @@ export interface PlaygroundExample {
   code: string;
 }
 
+export const previewAlpha8 = import.meta.env.DEV && import.meta.env.MODE === "alpha8";
+
 export const EXAMPLES: PlaygroundExample[] = [
   {
     id: "hello",
     label: "First script",
     code: `let bottle_price = 12
-println("One bottle: GHS {bottle_price}")
+${previewAlpha8 ? "say" : "println"}("One bottle: GHS {bottle_price}")
 `,
   },
   {
@@ -132,3 +134,25 @@ fn main() {
 `,
   },
 ];
+
+if (previewAlpha8) {
+  EXAMPLES.splice(1, 0, {
+    id: "team",
+    label: "Team roster",
+    code: `struct Member {
+    name: String,
+    role: String = "Member",
+}
+
+let team = [
+    Member { name: "Ama", role: "Lead" },
+    Member { name: "Kofi" },
+    Member { name: "Elorm" }
+]
+
+for index, person in team {
+    say("{index + 1}. {person.name} · {person.role}")
+}
+`,
+  });
+}

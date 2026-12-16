@@ -39,3 +39,9 @@ fn main() {
 - Use `illustrative` with a reason only for intentionally incomplete fragments, not to hide a failing example.
 
 Declare release-specific limitations in Reference. On a release update, change `src/docs/release.json`, rebuild the matching WASM, update the affected examples and limitations, and run the same checks.
+
+## Try alpha.8 locally
+
+With the language repository checked out at `../ochre`, Rust and `wasm-pack` installed, run `npm run dev:alpha8`. Open `/playground#playground` for the team roster example. Restart the command after compiler changes. This mode uses the ignored `.alpha8/wasm` directory for both the editor and execution worker. The normal dev server and production build use the pinned release in `src/wasm`.
+
+Run `npm run verify:alpha8` to rebuild the preview and test editing, formatting and running the roster on desktop and mobile.

@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useOchreRun } from "./useOchreRun";
 import initWasm, { format_ochre } from "./wasm/ochre_wasm";
 import { highlightOchre } from "./ochreHighlight";
-import { EXAMPLES } from "./examples";
+import { EXAMPLES, previewAlpha8 } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
 import SiteNavigation from "./components/SiteNavigation";
@@ -44,8 +44,11 @@ export default function App() {
     parseRoute(window.location.pathname)
   );
   const [wasmReady, setWasmReady] = useState(false);
-  const [activeId, setActiveId] = useState(EXAMPLES[0].id);
-  const [code, setCode] = useState(EXAMPLES[0].code);
+  const initialExample = previewAlpha8 && window.location.pathname === "/playground"
+    ? EXAMPLES.find((ex) => ex.id === "team")!
+    : EXAMPLES[0];
+  const [activeId, setActiveId] = useState(initialExample.id);
+  const [code, setCode] = useState(initialExample.code);
   const drafts = useRef(new Map<string, string>());
   const [custom, setCustom] = useState<string | null>(null);
   const examples = custom === null ? EXAMPLES : [...EXAMPLES, { id: "custom", label: "From docs", code: custom }];
@@ -184,9 +187,9 @@ export default function App() {
       clear();
     } else if (wasmReady && !initialized.current) {
       initialized.current = true;
-      if (code === EXAMPLES[0].code) execute(code, false);
+      if (code === initialExample.code) execute(code, false);
     }
-  }, [wasmReady, route.page, clear, execute, code]);
+  }, [wasmReady, route.page, clear, execute, code, initialExample]);
 
   const handleSelectExample = (id: string) => {
     const ex = examples.find((e) => e.id === id);
@@ -238,6 +241,11 @@ export default function App() {
 
   return (
     <div>
+      {previewAlpha8 && (
+        <div className="preview-notice">
+          <strong>alpha.8 · Local preview</strong> Documentation and downloads cover v{release.version}.
+        </div>
+      )}
       <SiteNavigation
         pathname={window.location.pathname}
         copied={copied}
@@ -258,7 +266,7 @@ export default function App() {
                     rel="noreferrer"
                     className="announce-pill"
                   >
-                    Developer preview · v{release.version} ↗
+                    {previewAlpha8 ? "Latest release" : "Developer preview"} · v{release.version} ↗
                   </a>
                   <h1 className="hero-title">
                     Write a script.
@@ -361,6 +369,11 @@ export default function App() {
                   </div>
                 </div>
 
+                {activeId === "team" && (
+                  <div className="pg-lesson">
+                    <span>Change the default role to <code>"Designer"</code>. Which two people get the new role?</span>
+                  </div>
+                )}
                 {activeId === "hello" && (
                   <div className="pg-lesson">
                     <span>Change <code>12</code> to <code>15</code> and run the script again.</span>
