@@ -98,6 +98,13 @@ try {
       await formatAlert.waitFor({ state: "hidden", ...wait });
       assert.equal(await stream("Standard output").textContent(), "recovered\n");
 
+      await editor.fill("while true {}");
+      await run.click(wait);
+      await page.getByRole("button", { name: "Stop", exact: true }).click(wait);
+      await pane.getByText(/Stopped/).waitFor(wait);
+      await execute('println("after stop")', "✓ OK", 0, ["done", "done", "done"]);
+      assert.equal(await stream("Standard output").textContent(), "after stop\n");
+
       console.log(`PASS: ${layout} (${width}px) preserves stdout, stderr, diagnostics, exit status, phases and Format history`);
     } finally {
       await page.close();

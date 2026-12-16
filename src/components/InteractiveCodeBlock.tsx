@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { highlightOchre } from "../ochreHighlight";
-import { run_ochre } from "../wasm/ochre_wasm";
+import { useOchreRun } from "../useOchreRun";
 
 interface InteractiveCodeBlockProps {
   lang: string;
@@ -8,15 +8,6 @@ interface InteractiveCodeBlockProps {
   code: string;
   wasmReady: boolean;
   onTryCode: (code: string) => void;
-}
-
-interface InlineRun {
-  ok: boolean;
-  output: string;
-  stderr?: string;
-  exit_code?: number;
-  error: string | null;
-  ms: number;
 }
 
 export default function InteractiveCodeBlock({
@@ -34,7 +25,7 @@ export default function InteractiveCodeBlock({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(code);
   const [copied, setCopied] = useState(false);
-  const [runResult, setRunResult] = useState<InlineRun | null>(null);
+  const { run, running, result: runResult, clear, stop, notice } = useOchreRun();
 
   const badgeLabel = (() => {
     if (isRunnable) return "Ochre · Runnable (WASM)";
@@ -57,30 +48,6 @@ export default function InteractiveCodeBlock({
     navigator.clipboard?.writeText(draft);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
-  };
-
-  const handleRun = () => {
-    if (!wasmReady) return;
-    const t0 = performance.now();
-    try {
-      const parsed = JSON.parse(run_ochre(draft));
-      const ms = performance.now() - t0;
-      setRunResult({
-        ok: Boolean(parsed.ok),
-        output: parsed.output || "",
-        stderr: parsed.stderr || "",
-        exit_code: typeof parsed.exit_code === "number" ? parsed.exit_code : undefined,
-        error: parsed.error || null,
-        ms,
-      });
-    } catch {
-      setRunResult({
-        ok: false,
-        output: "",
-        error: "The browser runtime could not complete this example.",
-        ms: performance.now() - t0,
-      });
-    }
   };
 
   return (
@@ -109,9 +76,9 @@ export default function InteractiveCodeBlock({
                 type="button"
                 className="doc-code-btn doc-code-btn-run"
                 disabled={!wasmReady}
-                onClick={handleRun}
+                onClick={() => running ? stop() : run(draft)}
               >
-                ▶ {wasmReady ? "Run" : "Loading…"}
+                {running ? "Stop" : wasmReady ? "▶ Run" : "Loading…"}
               </button>
               <button
                 type="button"
@@ -127,7 +94,7 @@ export default function InteractiveCodeBlock({
                   className="doc-code-btn"
                   onClick={() => {
                     setDraft(code);
-                    setRunResult(null);
+                    clear();
                   }}
                 >
                   Reset
@@ -167,6 +134,7 @@ export default function InteractiveCodeBlock({
         </pre>
       )}
 
+      {notice && <p className="doc-output-pre" role="status">{notice}</p>}
       {runResult && (
         <div
           role="status"

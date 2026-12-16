@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import initWasm, { run_ochre, format_ochre } from "./wasm/ochre_wasm";
+import { useOchreRun } from "./useOchreRun";
+import initWasm, { format_ochre } from "./wasm/ochre_wasm";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
@@ -19,18 +20,6 @@ type PageRoute =
   | { page: "docs"; slug?: string }
   | { page: "about" }
   | { page: "not-found" };
-
-interface RunResult {
-  runId: number;
-  ok: boolean;
-  output: string;
-  stderr?: string;
-  exit_code?: number;
-  phase?: "parse" | "typecheck" | "execute";
-  outcome?: "ok" | "parse_error" | "type_error" | "runtime_error" | "exit";
-  error: string | null;
-  ms: number;
-}
 
 const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
@@ -56,10 +45,10 @@ export default function App() {
   const [wasmReady, setWasmReady] = useState(false);
   const [activeId, setActiveId] = useState(EXAMPLES[0].id);
   const [code, setCode] = useState(EXAMPLES[0].code);
-  const [result, setResult] = useState<RunResult | null>(null);
+  const { run, result, running: isStriking, stop, clear, notice } = useOchreRun();
   const [copied, setCopied] = useState(false);
   const [strikeCount, setStrikeCount] = useState(0);
-  const [isStriking, setIsStriking] = useState(false);
+
   const [formatError, setFormatError] = useState<string | null>(null);
 
   const focusNextDestination = useRef(false);
@@ -169,42 +158,30 @@ export default function App() {
 
   const execute = useCallback((src: string, triggerStrike: boolean) => {
     setFormatError(null);
-    if (triggerStrike) {
-      setStrikeCount((c) => c + 1);
-      setIsStriking(true);
-    }
-
-    const delay = triggerStrike ? 130 : 0;
-    window.setTimeout(() => {
-      const t0 = performance.now();
-      const raw = run_ochre(src);
-      const ms = performance.now() - t0;
-      const parsed = JSON.parse(raw) as {
-        ok: boolean;
-        output: string;
-        stderr?: string;
-        exit_code?: number;
-        phase?: "parse" | "typecheck" | "execute";
-        outcome?: "ok" | "parse_error" | "type_error" | "runtime_error" | "exit";
-        error: string | null;
-      };
-      setResult((prev) => ({
-        runId: (prev?.runId ?? 0) + 1,
-        ...parsed,
-        ms,
-      }));
-      if (triggerStrike) {
-        window.setTimeout(() => setIsStriking(false), 220);
-      }
-    }, delay);
-  }, []);
+    if (triggerStrike) setStrikeCount((c) => c + 1);
+    run(src);
+  }, [run]);
 
   useEffect(() => {
+    let cancelled = false;
     initWasm().then(() => {
+      if (cancelled) return;
       setWasmReady(true);
-      execute(EXAMPLES[0].code, false);
+    }).catch(() => {
+      if (!cancelled) clear("Could not load Ochre. Reload the page to retry.");
     });
-  }, [execute]);
+    return () => { cancelled = true; };
+  }, [clear]);
+
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (route.page !== "home") {
+      clear();
+    } else if (wasmReady && !initialized.current) {
+      initialized.current = true;
+      if (code === EXAMPLES[0].code) execute(code, false);
+    }
+  }, [wasmReady, route.page, clear, execute, code]);
 
   const handleSelectExample = (id: string) => {
     const ex = EXAMPLES.find((e) => e.id === id);
@@ -357,20 +334,20 @@ export default function App() {
                     </button>
                     <button
                       className="btn-ghost"
-                      onClick={() => setResult(null)}
+                      onClick={() => clear()}
                       disabled={!result}
                     >
                       Clear
                     </button>
                     <button
                       className="btn-run"
-                      onClick={() => execute(code, true)}
+                      onClick={() => isStriking ? stop() : execute(code, true)}
                       disabled={!wasmReady}
                     >
                       {!wasmReady
                         ? "Loading..."
                         : isStriking
-                        ? "Running..."
+                        ? "Stop"
                         : "▶ Run"}
                     </button>
                   </div>
@@ -488,8 +465,9 @@ export default function App() {
                     )}
 
                     <div key={result?.runId ?? 0} className="output-content">
-                      {!wasmReady && "Loading Ochre WebAssembly VM..."}
-                      {wasmReady &&
+                      {notice && <p role="alert">{notice}</p>}
+                      {!notice && !wasmReady && "Loading Ochre WebAssembly VM..."}
+                      {wasmReady && !notice && !isStriking &&
                         !result &&
                         "Click ▶ Run (or press Ctrl+Enter) to execute."}
                       {wasmReady && result && (
