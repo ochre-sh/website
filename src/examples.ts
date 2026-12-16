@@ -7,7 +7,14 @@ export interface PlaygroundExample {
 export const EXAMPLES: PlaygroundExample[] = [
   {
     id: "hello",
-    label: "Hello & CoW",
+    label: "First script",
+    code: `let bottle_price = 12
+println("One bottle: GHS {bottle_price}")
+`,
+  },
+  {
+    id: "lists",
+    label: "List copies",
     code: `// Welcome to Ochre! Press Ctrl+Enter (or Run) to execute in WebAssembly.
 
 fn main() {
@@ -59,7 +66,7 @@ fn main() {
   },
   {
     id: "errors",
-    label: "Errors (? / ??)",
+    label: "Errors",
     code: `// Model failure and absence explicitly: Result (T!E), Option (T?), \`?\`, and \`??\`
 
 fn divide(a: Float, b: Float) -> Float!Str {
@@ -90,7 +97,7 @@ fn main() {
   },
   {
     id: "closures",
-    label: "Closures & HOFs",
+    label: "List functions",
     code: `// TypeScript-style closures with variable capture + map / filter / reduce
 
 fn main() {

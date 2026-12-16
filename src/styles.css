@@ -566,6 +566,7 @@ a {
 }
 
 .pg-actions {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2388,3 +2389,19 @@ a {
 .docs-search-close {
   cursor: pointer;
 }
+
+.pg-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: #21190e;
+  color: #f2dfc5;
+  font-size: .88rem;
+}
+
+.pg-lesson code, .pg-lesson a { color: var(--ochre-bright); }
+.pg-lesson a:hover { text-decoration: underline; }
+.pg-actions button:disabled { opacity: .55; cursor: default; }
+.pg-toolbar button:focus-visible { outline: 2px solid var(--ochre-bright); }

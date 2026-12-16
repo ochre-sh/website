@@ -45,6 +45,10 @@ export default function App() {
   const [wasmReady, setWasmReady] = useState(false);
   const [activeId, setActiveId] = useState(EXAMPLES[0].id);
   const [code, setCode] = useState(EXAMPLES[0].code);
+  const drafts = useRef(new Map<string, string>());
+  const [custom, setCustom] = useState<string | null>(null);
+  const examples = custom === null ? EXAMPLES : [...EXAMPLES, { id: "custom", label: "From docs", code: custom }];
+  const original = examples.find((example) => example.id === activeId)!.code;
   const { run, result, running: isStriking, stop, clear, notice } = useOchreRun();
   const [copied, setCopied] = useState(false);
   const [strikeCount, setStrikeCount] = useState(0);
@@ -184,13 +188,15 @@ export default function App() {
   }, [wasmReady, route.page, clear, execute, code]);
 
   const handleSelectExample = (id: string) => {
-    const ex = EXAMPLES.find((e) => e.id === id);
-    if (!ex) return;
+    const ex = examples.find((e) => e.id === id);
+    if (!ex || activeId === id) return;
+    drafts.current.set(activeId, code);
+    const next = drafts.current.get(id) ?? ex.code;
     setActiveId(id);
-    setCode(ex.code);
-    if (wasmReady) {
-      execute(ex.code, true);
-    }
+    setCode(next);
+    setFormatError(null);
+    clear();
+    if (wasmReady && next === ex.code) execute(next, true);
   };
 
   const handleFormat = () => {
@@ -217,6 +223,8 @@ export default function App() {
 
   const handleTryInPlayground = useCallback(
     (snippet: string) => {
+      drafts.current.set(activeId, code);
+      setCustom(snippet);
       setActiveId("custom");
       setCode(snippet);
       navigate("/playground#playground");
@@ -224,7 +232,7 @@ export default function App() {
         execute(snippet, true);
       }
     },
-    [navigate, wasmReady, execute]
+    [navigate, wasmReady, execute, activeId, code]
   );
 
   return (
@@ -297,7 +305,7 @@ export default function App() {
                   <h2 className="section-title">Run Ochre in your browser</h2>
                 </div>
                 <span className="shortcut-hint">
-                  Compiled to 164 KB WebAssembly · Zero server round-trip
+                  Runs locally in WebAssembly
                 </span>
               </div>
 
@@ -314,9 +322,10 @@ export default function App() {
 
                 <div className="pg-toolbar">
                   <div className="pg-tabs">
-                    {EXAMPLES.map((ex) => (
+                    {examples.map((ex) => (
                       <button
                         key={ex.id}
+                        aria-pressed={activeId === ex.id}
                         className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
                         onClick={() => handleSelectExample(ex.id)}
                       >
@@ -325,6 +334,17 @@ export default function App() {
                     ))}
                   </div>
                   <div className="pg-actions">
+                    <button
+                      className="btn-ghost"
+                      disabled={code === original}
+                      onClick={() => {
+                        setCode(original);
+                        setFormatError(null);
+                        clear();
+                      }}
+                    >
+                      Reset
+                    </button>
                     <button
                       className="btn-ghost"
                       onClick={handleFormat}
@@ -353,6 +373,12 @@ export default function App() {
                   </div>
                 </div>
 
+                {activeId === "hello" && (
+                  <div className="pg-lesson">
+                    <span>Change <code>12</code> to <code>15</code> and run the script again.</span>
+                    <a href="/docs/learn/five-minute-tour">Add a quantity discount →</a>
+                  </div>
+                )}
                 <div className="pg-grid">
                   <CodeEditor
                     value={code}
