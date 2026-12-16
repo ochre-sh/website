@@ -55,7 +55,7 @@ say(size())
 
 ## Install from Ochre Packages
 
-Public registry access is coming soon. The following commands preview how to use a published library. Downloads will be open to everyone.
+Browse [Ochre Packages](https://packages.ochrelang.org) to find published libraries. Anyone can download a published release without signing in.
 
 On a package page, copy the install command and run it from your project directory. For example, if the team library were published as `elorm/team`, you could use this command in a fresh project.
 
