@@ -124,6 +124,8 @@ match read_lines("roster-demo.txt") {
 
 ## Import a module
 
+For new projects, follow [edition 2026 imports](/docs/learn/modules-and-imports). The examples below demonstrate alpha.7 compatibility without an edition.
+
 Run the remaining examples with the preview CLI. The playground runs a single source file. In a new directory, save this helper as `team.och`.
 
 ```ochre check {}
@@ -139,7 +141,7 @@ say(member_count())
 
 ## Use a local package
 
-Create `ochre.toml` next to those two files. In a project made with `ochre init`, keep the existing entry and put the dependency under the existing dependencies heading.
+Create `ochre.toml` next to those two files. Use a fresh directory without an existing manifest.
 
 ```toml
 [package]

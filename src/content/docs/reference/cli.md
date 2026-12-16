@@ -12,7 +12,7 @@ All Ochre tools live inside a single executable (`ochre`). Check your installed 
 
 ## Project commands
 
-Run `ochre check` and `ochre run` inside a project to use its entry. Use `ochre deps` to install direct dependencies and `ochre deps --update` to refresh compatible versions. See [remote packages](/docs/guides/packages).
+Run `ochre check` and `ochre run` inside a project to use its entry. Use `ochre deps` to install dependencies including registry dependencies of other packages and `ochre deps --update` to refresh compatible versions. Use `ochre add elorm/team --as staff`, `ochre update` and `ochre remove staff` to manage them. Publishers can use `ochre login`, `ochre publish --dry-run`, `ochre publish` and `ochre yank elorm/team@1.0.0`. See [remote packages](/docs/guides/packages).
 
 ## Running Programs
 

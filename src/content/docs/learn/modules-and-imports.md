@@ -10,6 +10,24 @@ status: stable-alpha
 
 As programs grow beyond a single script, splitting code into focused `.och` modules keeps functions, structs, and tests easy to navigate.
 
+## Edition 2026 packages in alpha.8
+
+Run `ochre init roster` and enter `roster`. New projects set `edition = "2026"` under `[package]`. In `src/team.och`, write `export fn size() => 3`. In `src/main.och`, choose a namespace or import just the names you use.
+
+```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
+import "team"
+say(team.size())
+```
+
+```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
+from "team" import size
+say(size())
+```
+
+Use `import "team" as staff` to call `staff.size()`. Functions, structs and enums are private until exported. To migrate an alpha.7 project, mark its public declarations with `export`, switch callers to qualified or selective imports, set the edition and run `ochre check`. Projects without an edition keep merged imports.
+
+See [packages](/docs/guides/packages) for registry dependencies. The remaining examples use scripts without an edition.
+
 ## Importing Local Files
 
 Save the two files below next to each other. The `./math_lib.och` path is relative to the file with the import. After importing it, call its functions by name. If a file cannot be found, check where the importing file lives, not just your shell’s working directory.

@@ -44,6 +44,9 @@ This page summarizes the lexical and syntactic forms in the documented release.
 ```text
 import "<relative-path.och>"
 import "@dependency"
+import "team" as staff
+from "team" import Member, create
+export fn size() => 3
 
 struct Name {
     field: Type,
