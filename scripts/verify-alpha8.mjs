@@ -51,6 +51,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     await page.goto(server.resolvedUrls.local[0] + "docs/learn/alpha-8", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Writing Ochre in alpha.8", level: 1 }).waitFor();
+    await page.getByText("Experimental · alpha.8 preview", { exact: true }).first().waitFor({ state: "attached" });
     for (const [index, block] of blocks.entries()) {
       const { mode, meta } = parseMetadata(block.info);
       if (mode !== "runnable") continue;

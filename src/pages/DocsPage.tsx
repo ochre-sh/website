@@ -301,7 +301,8 @@ function DocArticle({
 
   const isSpecification = doc.meta.section === "specification";
   const docVersion = isSpecification ? SPECIFICATION_VERSION : release.version;
-  const statusLabel = `${({
+  const isPreviewGuide = doc.path === "/docs/learn/alpha-8";
+  const statusLabel = isPreviewGuide ? "Experimental · alpha.8 preview" : `${({
     "experimental": "Experimental",
     "vm-only": "VM Only",
     "planned": "Planned",
@@ -525,18 +526,24 @@ function DocArticle({
             </div>
           )}
 
-          <div className="docs-toc-meta">
-            <a
-              href={`https://github.com/ochre-sh/website/edit/main/src/content/docs/${doc.meta.section}/${doc.meta.slug}.md`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Edit this page on GitHub ↗
-            </a>
-            <a href="/llms.txt" target="_blank" rel="noreferrer">
-              AI / LLM index (llms.txt) ↗
-            </a>
-          </div>
+          {isPreviewGuide ? (
+            <div className="docs-toc-meta">
+              <a href="/playground#playground">Try the team roster →</a>
+            </div>
+          ) : (
+            <div className="docs-toc-meta">
+              <a
+                href={`https://github.com/ochre-sh/website/edit/main/src/content/docs/${doc.meta.section}/${doc.meta.slug}.md`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Edit this page on GitHub ↗
+              </a>
+              <a href="/llms.txt" target="_blank" rel="noreferrer">
+                AI / LLM index (llms.txt) ↗
+              </a>
+            </div>
+          )}
         </aside>
       </div>
 
