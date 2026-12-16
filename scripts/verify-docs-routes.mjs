@@ -44,6 +44,16 @@ const unescape = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) =>
   ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[name]);
 const attr = (html, name) => [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, "g"))].map((m) => unescape(m[1]));
 
+// The install commands and sample --version output must describe the pinned compiler.
+for (const chapter of ["learn/installation-and-first-program", "guides/compile-to-native"]) {
+  const source = read(path.join(root, "src/content/docs", chapter + ".md"));
+  const versions = source.match(/\b(?:v?\d+\.\d+\.\d+-)?alpha\.\d+\b/g) ?? [];
+  for (const version of versions) {
+    check([release.version, "v" + release.version, release.version.split("-")[1]].includes(version),
+      chapter + " refers to " + version + " but the website targets " + release.version);
+  }
+}
+
 const aliases = new Map();
 for (const line of read(path.join(dist, "_redirects")).trim().split("\n").filter(Boolean)) {
   const [from, to, status] = line.split(/\s+/);
