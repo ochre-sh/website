@@ -10,8 +10,8 @@ export const EXAMPLES: PlaygroundExample[] = [
   {
     id: "hello",
     label: "First script",
-    code: `let bottle_price = 12
-${previewAlpha8 ? "say" : "println"}("One bottle: GHS {bottle_price}")
+    code: `let team_size = 12
+${previewAlpha8 ? "say" : "println"}("Team size: {team_size}")
 `,
   },
   {

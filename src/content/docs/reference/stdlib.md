@@ -44,7 +44,7 @@ These functions need no imports. The Runtime column indicates where they execute
 ```ochre runnable {"stdout":"Ok(42)\nErr\nOk(3.5)\nfalse\n"}
 fn main() {
     println(parse_int("42"))
-    match parse_int("mango") {
+    match parse_int("ama") {
         Ok(n) => println(n),
         Err(_) => println("Err"),
     }
@@ -53,15 +53,15 @@ fn main() {
 }
 ```
 
-```ochre runtime-error {"diagnostic":"cannot parse `mango` as Int"}
+```ochre runtime-error {"diagnostic":"cannot parse `ama` as Int"}
 fn main() {
-    println(int("mango"))
+    println(int("ama"))
 }
 ```
 
-```ochre runtime-error {"diagnostic":"cannot parse `mango` as Float"}
+```ochre runtime-error {"diagnostic":"cannot parse `ama` as Float"}
 fn main() {
-    println(float("mango"))
+    println(float("ama"))
 }
 ```
 
@@ -123,10 +123,10 @@ fn main() {
 
 Maps stringify keys internally, so `keys(map)` always returns `List<Str>` in sorted key order:
 
-```ochre runnable {"stdout":"[mango, orange]\n"}
+```ochre runnable {"stdout":"[ama, kofi]\n"}
 fn main() {
-    let fruit: Map<Str, Int> = #{"orange": 2, "mango": 1}
-    println(keys(fruit))
+    let hours: Map<Str, Int> = #{"kofi": 2, "ama": 1}
+    println(keys(hours))
 }
 ```
 

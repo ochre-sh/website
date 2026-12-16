@@ -286,7 +286,7 @@ export default function App() {
                   <a className="script-preview" href="#playground" onClick={() => handleSelectExample("hello")}>
                     <span>First script <span aria-hidden="true">↘</span></span>
                     <code>{highlightOchre(EXAMPLES[0].code)}</code>
-                    <samp>One bottle: GHS 12</samp>
+                    <samp>Team size: 12</samp>
                   </a>
                 </div>
               </div>
@@ -377,7 +377,7 @@ export default function App() {
                 {activeId === "hello" && (
                   <div className="pg-lesson">
                     <span>Change <code>12</code> to <code>15</code> and run the script again.</span>
-                    <a href="/docs/learn/five-minute-tour">Add a quantity discount →</a>
+                    <a href="/docs/learn/five-minute-tour">Count new members →</a>
                   </div>
                 )}
                 <div className="pg-grid">

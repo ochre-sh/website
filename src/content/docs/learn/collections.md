@@ -8,7 +8,7 @@ description: Work with typed List<T> and Map<K, V>, higher-order functions (map,
 status: stable-alpha
 ---
 
-Choose a list when position matters, such as each item on a receipt. Choose a map when you know the key, such as a flavor name. `List<T>` names the element type, and `Map<K, V>` names the key and value types.
+Choose a list when position matters, such as each person on a roster. Choose a map when you know the key, such as a team member’s name. `List<T>` names the element type, and `Map<K, V>` names the key and value types.
 
 ## Lists (`List<T>`)
 

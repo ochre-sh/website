@@ -109,7 +109,7 @@ try {
       await page.getByRole("button", { name: "First script" }).click(wait);
       assert.equal(await editor.inputValue(), 'println("after stop")');
       await page.getByRole("button", { name: "Reset", exact: true }).click(wait);
-      assert.match(await editor.inputValue(), /let bottle_price = 12/);
+      assert.match(await editor.inputValue(), /let team_size = 12/);
 
       console.log(`PASS: ${layout} (${width}px) preserves stdout, stderr, diagnostics, exit status, phases and Format history`);
     } finally {

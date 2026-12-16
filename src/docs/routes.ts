@@ -1,5 +1,7 @@
 /** Backwards-compatible aliases for previously shared /docs/<slug> links */
 export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
+  "guides/build-a-juice-point-quote-api": "/docs/guides/build-a-team-plan-quote-api",
+  "build-a-juice-point-quote-api": "/docs/guides/build-a-team-plan-quote-api",
   "getting-started": "/docs/learn/installation-and-first-program",
   variables: "/docs/learn/variables-mutability-and-types",
   collections: "/docs/learn/collections",

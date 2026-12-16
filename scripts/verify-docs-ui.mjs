@@ -64,17 +64,17 @@ try {
   const first = desktop.locator(".doc-code-card").first();
   const run = first.getByRole("button", { name: "▶ Run", exact: true });
   await run.click(wait);
-  await first.getByText("One bottle: GHS 12", { exact: true }).waitFor(wait);
+  await first.getByText("Team size: 12", { exact: true }).waitFor(wait);
   await first.getByRole("button", { name: "Edit", exact: true }).click(wait);
   const editor = first.getByRole("textbox");
   const code = await editor.inputValue();
   await editor.fill(code.replace("12", "14"));
   await first.getByRole("button", { name: "Done", exact: true }).click(wait);
   await run.click(wait);
-  await first.getByText("One bottle: GHS 14", { exact: true }).waitFor(wait);
+  await first.getByText("Team size: 14", { exact: true }).waitFor(wait);
   await first.getByRole("button", { name: "Reset", exact: true }).click(wait);
   await run.click(wait);
-  await first.getByText("One bottle: GHS 12", { exact: true }).waitFor(wait);
+  await first.getByText("Team size: 12", { exact: true }).waitFor(wait);
   console.log("PASS: browser tour runs WASM; Edit / Done / Run / Reset use the visible code");
 
   const trigger = desktop.getByRole("button", { name: /Search docs/ }).filter({ visible: true });
@@ -98,7 +98,7 @@ try {
   console.log("PASS: keyboard search opens, retains focus, restores focus, and navigates");
 
   await desktop.goto(base + tour, { waitUntil: "domcontentloaded" });
-  const section = desktop.getByRole("complementary", { name: "On this page" }).getByRole("link", { name: /Print a price/ });
+  const section = desktop.getByRole("complementary", { name: "On this page" }).getByRole("link", { name: /Show the team size/ });
   await section.click(wait);
   const anchor = new URL(desktop.url()).hash;
   assert.ok(anchor, "heading navigation must update the fragment");

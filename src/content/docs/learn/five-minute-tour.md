@@ -4,71 +4,65 @@ section: learn
 slug: five-minute-tour
 order: 2
 eyebrow: Learn · 02
-description: Run and edit four short programs that build toward a juice order quote. No installation required.
+description: Edit a team roster, count new members, look up roles and save a snapshot.
 status: stable-alpha
 ---
 
-You run a juice stand and want to quote a bottle order. Start with one number, then add a discount, a menu lookup and a stock snapshot. Each example runs on its own: **Run** it first, then try the small edit and run it again. **Reset** restores the original example.
+You’re organizing a project team. Run each program, try the small edit below it, then use **Reset** to start again. Each example works on its own.
 
-## 1. Print a price
+## 1. Show the team size
 
-A script can start with a single line. `println` writes a line of output. Use `let` to give a value a name. Put `{name}` inside a double-quoted string to insert that value. This keeps the calculation separate from its display.
+Use `let` to name a value. Inside double quotes, `{team_size}` inserts that value. The call to `println` writes the result on one line.
 
-```ochre runnable {"stdout":"One bottle: GHS 12\n"}
-let bottle_price = 12
-println("One bottle: GHS {bottle_price}")
+```ochre runnable {"stdout":"Team size: 12\n"}
+let team_size = 12
+println("Team size: {team_size}")
 ```
 
-**Try it:** Change `12` to `15`. The output should change from `One bottle: GHS 12` to `One bottle: GHS 15`.
+Change `12` to `15` and run again. You should see `Team size: 15`.
 
-## 2. Calculate a quantity discount
+## 2. Count new members
 
-The remaining examples group the steps inside `fn main()`. Ochre calls this function automatically.
+Use `var` when a value will change. Here `if` checks whether the new members fit before adding them. Ochre calls `main` automatically.
 
-`var` is for a value you need to change. `if` runs a block only when its condition is true. Here the discount is subtracted from the total, not from the price of each bottle.
-
-```ochre runnable {"stdout":"Pay GHS 33\n"}
+```ochre runnable {"stdout":"Team size: 15\n"}
 fn main() {
-    let quantity = 3
-    var total = quantity * 12
-    if quantity >= 3 {
-        total -= 3
+    var size = 12
+    let joining = 3
+    if size + joining <= 15 {
+        size += joining
     }
-    println("Pay GHS {total}")
+    println("Team size: {size}")
 }
 ```
 
-**Try it:** Change the quantity to `2`. The initial output is `Pay GHS 33`; it should become `Pay GHS 24`. Try changing `var total` to `let total` and reading the diagnostic. Change it back before moving on.
+Change `joining` to `4`. The group would exceed the limit, so the size stays at 12. Try replacing `var` with `let` and read the diagnostic.
 
-## 3. Look up an item that may be missing
+## 3. Look up a role
 
-A map stores values by key. Looking up a key returns something that can hold a value or be empty; the [Option chapter](/docs/learn/option-and-result) calls that `T?`. Read `a ?? b` as “use what is inside `a`, or use `b` if nothing is there.”
+A map stores values by key. A missing name gives you an empty [Option](/docs/learn/option-and-result). The operator `??` supplies a fallback.
 
-```ochre runnable {"stdout":"Not on today's menu\n"}
+```ochre runnable {"stdout":"Elorm: Unassigned\n"}
 fn main() {
-    let prices = #{"mango": 12, "lime": 10}
-    let flavor = "pineapple"
-    let price = prices[flavor] ?? -1
-    if price == -1 {
-        println("Not on today's menu")
-    } else {
-        println("{flavor}: GHS {price}")
-    }
+    let roles = #{"Ama": "Lead", "Kofi": "Designer"}
+    let name = "Elorm"
+    let role = roles[name] ?? "Unassigned"
+    println("{name}: {role}")
 }
 ```
 
-**Try it:** Change `"pineapple"` to `"lime"`. The output should change from `Not on today's menu` to `lime: GHS 10`. This example uses `-1` as a marker because the menu never has negative prices. Later, use [`match`](/docs/learn/pattern-matching) to handle missing values without a marker.
+Change `"Elorm"` to `"Kofi"`. You should see `Kofi: Designer`.
 
-## 4. Keep yesterday's stock intact
+## 4. Save a snapshot of team hours
 
-A list holds values in order. Index `0` selects the first item. When you update the current list, the saved value keeps its old contents. You don't need to make a manual copy.
+Each position holds one person’s scheduled hours. Index zero selects the first person. Reduce their hours and compare the two schedules.
 
 ```ochre runnable {"stdout":"Before: [8, 6]\nAfter:  [5, 6]\n"}
 fn main() {
     var current = [8, 6]
-    let before_order = current
+    let original = current
     current[0] -= 3
-    println("Before: {before_order}")
+    println("Before: {original}")
     println("After:  {current}")
 }
 ```
