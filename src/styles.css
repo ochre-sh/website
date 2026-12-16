@@ -151,24 +151,23 @@ a {
 /* Editorial 2-Column Hero (Zend-inspired restraint & hierarchy) */
 .hero-section {
   position: relative;
-  padding-top: 76px;
+  padding-top: 28px;
   padding-bottom: 12px;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 0.9fr 1.1fr;
   gap: 56px;
   align-items: center;
-  max-width: 980px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
 .hero-left {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  align-items: flex-start;
 }
 
 .announce-pill {
@@ -215,17 +214,10 @@ a {
   padding-right: 4px;
 }
 
-.hero-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
-  padding-left: 44px;
-}
-
 .hero-desc {
-  font-size: 0.98rem;
-  color: var(--muted);
+  margin-top: 22px;
+  font-size: 1.04rem;
+  color: #bcbcc6;
   line-height: 1.65;
   max-width: 400px;
   margin-bottom: 24px;
@@ -242,49 +234,39 @@ a {
   gap: 12px;
 }
 
-/* Full-Bleed Forged Iron Hero Artwork */
-.hero-art-wrap {
+.hero-demo {
   position: relative;
-  width: 100%;
-  max-width: 1360px;
-  margin: 16px auto 40px;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 450px;
 }
 
 .hero-art-img {
-  display: block;
+  position: absolute;
   width: 100%;
-  height: auto;
-  max-height: 440px;
+  height: 100%;
   object-fit: cover;
-  object-position: center 62%;
-  mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(
-    ellipse 86% 80% at 50% 54%,
-    #000 58%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 86% 80% at 50% 54%,
-    #000 58%,
-    transparent 100%
-  );
-  animation: gentleForgeBreath 9s ease-in-out infinite;
+  mask-image: radial-gradient(ellipse, black 44%, transparent 73%);
 }
 
-@keyframes gentleForgeBreath {
-  0%,
-  100% {
-    filter: brightness(1) contrast(1.02);
-    transform: scale(1);
-  }
-  50% {
-    filter: brightness(1.08) contrast(1.05);
-    transform: scale(1.012);
-  }
+.script-preview {
+  position: relative;
+  width: min(92%, 460px);
+  min-width: 0;
+  padding: 20px 24px;
+  border: 1px solid #ffffff38;
+  border-radius: 16px;
+  background: #0a0a0cea;
+  box-shadow: 0 20px 50px #0009;
+  font: .88rem/1.85 var(--mono);
 }
+
+.script-preview:hover, .script-preview:focus-visible { border-color: var(--ochre); }
+.script-preview > span { display: flex; justify-content: space-between; color: #bcbcc6; }
+.script-preview code, .script-preview samp { display: block; font: inherit; }
+.script-preview code { white-space: pre-wrap; overflow-wrap: anywhere; padding-block: 24px; }
+.script-preview samp { border-top: 1px solid #ffffff26; padding-top: 14px; color: var(--ochre-bright); }
 
 /* A non-modal disclosure: keep the page and chapter controls in normal flow. */
 .mobile-nav-toggle,
@@ -403,17 +385,8 @@ a {
     grid-template-columns: 1fr;
     gap: 28px;
   }
-  .hero-left {
-    align-items: flex-start;
-    text-align: left;
-  }
-  .hero-right {
-    border-left: none;
-    padding-left: 0;
-  }
-  .hero-art-wrap {
-    margin-top: 12px;
-  }
+  .hero-demo { min-height: 280px; }
+  .script-preview { width: 100%; font-size: .78rem; padding: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

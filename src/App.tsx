@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useOchreRun } from "./useOchreRun";
 import initWasm, { format_ochre } from "./wasm/ochre_wasm";
+import { highlightOchre } from "./ochreHighlight";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
@@ -257,43 +258,30 @@ export default function App() {
                     rel="noreferrer"
                     className="announce-pill"
                   >
-                    Ochre v{release.version} is here ›
+                    Developer preview · v{release.version} ↗
                   </a>
                   <h1 className="hero-title">
-                    A language that
-                    <span className="hero-title-accent">forges fast.</span>
+                    Write a script.
+                    <span className="hero-title-accent">See it run.</span>
                   </h1>
-                </div>
-
-                <div className="hero-right">
                   <p className="hero-desc">
-                    <strong>Ochre</strong> is a statically typed, general-purpose
-                    programming language written in <strong>Rust</strong>. It
-                    uses explicit optional values and fallible results. Run
-                    scripts in the VM, or compile a supported subset to{" "}
-                    <strong>native machine code</strong> with Cranelift.
+                    Ochre is an experimental, statically typed language built in Rust.
+                    Start in your browser, then run scripts locally with the Ochre CLI.
                   </p>
                   <div className="hero-ctas">
-                    <a href="#playground" className="pill-white">
-                      Try in Playground
-                    </a>
-                    <button
-                      className="pill-dark"
-                      onClick={() => navigate("/about")}
-                    >
-                      What is Ochre?
-                    </button>
+                    <a href="#playground" className="pill-white">Open playground ↓</a>
+                    <a className="pill-dark" href="/docs/learn/five-minute-tour">Five-minute tour</a>
                   </div>
                 </div>
+                <div className="hero-demo">
+                  <img src={forgeHeroImg} alt="" className="hero-art-img" />
+                  <a className="script-preview" href="#playground" onClick={() => handleSelectExample("hello")}>
+                    <span>First script <span aria-hidden="true">↘</span></span>
+                    <code>{highlightOchre(EXAMPLES[0].code)}</code>
+                    <samp>One bottle: GHS 12</samp>
+                  </a>
+                </div>
               </div>
-            </div>
-
-            <div className="hero-art-wrap">
-              <img
-                src={forgeHeroImg}
-                alt="Sculptural forged iron and molten ochre ribbons"
-                className="hero-art-img"
-              />
             </div>
           </header>
 
