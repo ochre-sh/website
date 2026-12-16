@@ -92,22 +92,22 @@ export default function AboutPage() {
         <div className="about-grid">
           <div className="about-card">
             <h3>Implemented</h3>
-            <p>The CLI VM runs the core language, including collections, Option and Result, modules, tasks, and channels. The CLI also includes checking, formatting, and testing commands.</p>
+            <p>The CLI VM runs the full alpha.8 language: <code>say</code>, <code>String</code>, method chains, struct defaults, indexed loops, Option and Result, Edition 2026 modules, tasks, channels, and verified packages via <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>. The CLI includes checking, formatting, named tests, package management, and LSP.</p>
           </div>
           <div className="about-card">
             <h3>Experimental</h3>
-            <p>Native compilation covers a subset, including primitive values and basic control flow. The playground runs single-file examples, but has no CLI file access, tasks, or HTTP server.</p>
+            <p>Native compilation covers a tested subset including primitive values, expression functions, and basic control flow. The browser playground runs single-file alpha.8 programs with temporary in-memory files, without OS threads or HTTP serving.</p>
           </div>
           <div className="about-card">
             <h3>Known limitations</h3>
             <p>
-              This is an alpha release. Some map and channel cases are not checked consistently, and floating-point behavior can differ between the VM and native builds. The CLI HTTP server has documented limits.
+              This is an alpha release. Native AOT does not yet cover structs, lists, closures, or channels, and the CLI HTTP server has documented limits.
               See <a href="/docs/reference/known-issues">Known Issues</a> and the <a href="/docs/reference/compatibility-matrix">backend compatibility matrix</a>.
             </p>
           </div>
           <div className="about-card">
             <h3>Still a goal</h3>
-            <p>More consistent behavior, broader native support, and an ecosystem people can build on are directions for the project, not features you should count on today.</p>
+            <p>Broader native AOT coverage, generics, an expanded standard library (including OS-backed randomness), and growing the verified package catalog at <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>.</p>
           </div>
         </div>
       </section>
@@ -148,6 +148,7 @@ export default function AboutPage() {
           <a href="/docs/learn/five-minute-tour" className="pill-white">Five-minute tour</a>
           <a href="/docs" className="pill-dark">Documentation</a>
           <a href="/playground" className="pill-dark">Playground</a>
+          <a href="https://packages.ochrelang.org" className="pill-dark">Packages</a>
           <a href={repository} className="pill-dark">GitHub repository</a>
           <a href={`${repository}/issues`} className="pill-dark">Issue tracker</a>
         </div>

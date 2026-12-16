@@ -78,7 +78,7 @@ try {
       await pane.getByText("(no output)", { exact: true }).waitFor(wait);
 
       await execute("println(", "✗ ERROR", 1, ["fail", "", ""]);
-      assert.match(await stream("Run diagnostic").textContent(), /expected `RParen`/);
+      assert.match(await stream("Run diagnostic").textContent(), /expected `\x29`/);
       await execute('let total: Int = "wrong"\nprintln(total)', "✗ ERROR", 1, ["done", "fail", ""]);
       assert.match(await stream("Run diagnostic").textContent(), /type mismatch/);
 

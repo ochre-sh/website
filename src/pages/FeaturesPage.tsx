@@ -12,37 +12,38 @@ const FEATURES: FeatureBlock[] = [
     num: "01",
     title: "Model absence and errors explicitly.",
     summary:
-      "Optional values use T?, and APIs that model failure can return T!E. Use ? to propagate those values, ?? for a fallback, and match to handle alternatives. Some operations still report runtime errors.",
-    code: `fn divide(a: Float, b: Float) -> Float!Str {
+      "Optional values use T?, and APIs that model failure return T!E. Use ? to propagate errors, ?? for a fallback, and match to handle every branch exhaustively.",
+    code: `fn divide(a: Float, b: Float) -> Float!String {
     if b == 0.0 { return Err("division by zero") }
     return Ok(a / b)
 }
 
-fn compute(a: Float, b: Float) -> Float!Str {
+fn compute(a: Float, b: Float) -> Float!String {
     let q = divide(a, b)?
     return Ok(q + 1.0)
 }
 
-let val = compute(10.0, 0.0) ?? -1.0`,
+let val = compute(10.0, 0.0) ?? -1.0
+say(val)`,
   },
   {
     num: "02",
     title: "Copy-on-write value semantics",
     summary:
-      "Use let for immutable bindings and var for writable values. In this example, editing a list leaves its earlier snapshot unchanged. See the compatibility matrix for where this works.",
+      "Use let for deeply immutable bindings and var for writable values. Editing a list or struct leaves earlier snapshots unchanged without lifetime annotations.",
     code: `var nums = [10, 20, 30]
 let snapshot = nums
 
-// This index assignment changes nums, not snapshot
+// Editing nums leaves snapshot intact
 nums[1] = 99
-println(nums)     // [10, 99, 30]
-println(snapshot) // [10, 20, 30]`,
+say(nums)     // [10, 99, 30]
+say(snapshot) // [10, 20, 30]`,
   },
   {
     num: "03",
     title: "Colorless parallel concurrency",
     summary:
-      "In the native CLI’s VM, spawn runs a task on an OS thread. Use a typed channel to exchange messages and join to collect a result; unannotated channels specialize invariantly on first use.",
+      "In the CLI VM, spawn runs a task on an OS thread with no async/await coloring. Use a typed channel to exchange messages and join to collect a result.",
     code: `let ch: Channel<Int> = channel()
 
 let worker = spawn {
@@ -52,33 +53,40 @@ let worker = spawn {
 }
 
 let msg = recv(ch) ?? 0
-let status = join(worker)`,
+let status = join(worker)
+say("{status}: {msg}")`,
   },
   {
     num: "04",
-    title: "Modern ergonomics: impl, closures & raw strings",
+    title: "Approachable alpha.8 ergonomics & Edition 2026 packages",
     summary:
-      "Organize code across files with import, attach behavior to structs with impl, transform collections with TypeScript-style closures (x: Int) => x * 2, and write JSON or regexes cleanly in single-quoted raw strings.",
-    code: `import "./math_lib.och"
+      "Write expression functions, struct defaults, leading-dot method chains with single-parameter callbacks, single-quoted raw strings, and explicit Edition 2026 imports from local modules or packages.ochrelang.org.",
+    code: `import "@slug"
+
+struct Member {
+    name: String,
+    role: String = "Member",
+}
 
 let factor = 3
-let nums = [1, 2, 3, 4, 5, 6]
-let evens = filter(
-    map(nums, (n: Int) => n * factor),
-    (n: Int) => n % 2 == 0,
-)
-let raw_json = '{"lang": "Ochre", "fast": true}'`,
+let evens = [1, 2, 3, 4, 5, 6]
+    .map(n => n * factor)
+    .filter(n => n % 2 == 0)
+
+let raw_json = '{"lang": "Ochre", "slug": "hello-ochre-8"}'
+say(slug.make("Hello, Ochre 8!"))`,
   },
   {
     num: "05",
     title: "One single Rust binary for everything",
     summary:
-      "Skip configuring bundlers, linters, formatters, and test runners. Installing Ochre gives you the interpreter, Cranelift native AOT compiler, formatter, test runner, project scaffolder, REPL, and Language Server.",
-    code: `ochre app.och                 # Run on fast Rust VM
+      "Skip configuring bundlers, linters, formatters, and test runners. Installing Ochre gives you the bytecode VM, Cranelift native AOT compiler, package manager, formatter, named test runner, REPL, and Language Server.",
+    code: `ochre init my-app             # Scaffold Edition 2026 project
+ochre add slug                # Install verified package from registry
+ochre run                     # Type-check and run on the Rust VM
 ochre build app.och -o app    # Compile native binary
-ochre test                    # Run fn test_*() suites
-ochre fmt -w app.och          # Format in place
-ochre check app.och           # Type-check only
+ochre test                    # Run named test "..." blocks
+ochre fmt -w src/main.och     # Format in place
 ochre lsp                     # Language Server (IDE)`,
   },
 ];

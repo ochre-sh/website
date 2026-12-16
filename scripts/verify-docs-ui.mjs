@@ -161,7 +161,7 @@ try {
   assert.equal(new Set(desktopTargets).size, 1, "desktop diagram should show three paths side by side");
   const cta = desktopAbout.getByRole("region", { name: "Try Ochre" });
   const ctaLinks = cta.getByRole("link");
-  assert.deepEqual(await ctaLinks.allTextContents(), ["Five-minute tour", "Documentation", "Playground", "GitHub repository", "Issue tracker"]);
+  assert.deepEqual(await ctaLinks.allTextContents(), ["Five-minute tour", "Documentation", "Playground", "Packages", "GitHub repository", "Issue tracker"]);
   await ctaLinks.first().focus();
   for (const name of await ctaLinks.allTextContents()) {
     assert.equal(await desktop.locator(":focus").textContent(), name);
@@ -248,7 +248,7 @@ try {
   await primary(navPage).getByRole("button", { name: "Install" }).click(wait);
   await primary(navPage).getByRole("button", { name: "✓ Copied" }).waitFor(wait);
   assert.equal(await navPage.evaluate(() => navigator.clipboard.readText()),
-    "cargo install --path crates/ochre-cli --force");
+    "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh");
   const chapterToggle = navPage.locator("button[aria-controls='docs-chapters']");
   await toggle(navPage).focus();
   await navPage.keyboard.press("Space");

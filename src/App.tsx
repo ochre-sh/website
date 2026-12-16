@@ -23,7 +23,7 @@ type PageRoute =
   | { page: "not-found" };
 
 const INSTALL_CMD =
-  "cargo install --path crates/ochre-cli --force";
+  "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
 
 function parseRoute(pathname: string): PageRoute {
   const clean = pathname.replace(/\/+$/, "") || "/";
