@@ -44,4 +44,4 @@ Declare release-specific limitations in Reference. On a release update, change `
 
 With the language repository checked out at `../ochre`, Rust and `wasm-pack` installed, run `npm run dev:alpha8`. Open `/playground#playground` for the team roster example. Restart the command after compiler changes. This mode uses the ignored `.alpha8/wasm` directory for both the editor and execution worker. The normal dev server and production build use the pinned release in `src/wasm`.
 
-Run `npm run verify:alpha8` to rebuild the preview and test editing, formatting and running the roster on desktop and mobile.
+Open `/docs/learn/alpha-8` for the preview chapter. Build the sibling CLI with `cargo build --release -p ochre-cli` in `../ochre`, or set `OCHRE_BIN` to a preview binary. Run `npm run verify:alpha8` to rebuild the preview WASM, check the chapter with the CLI and run the interactive lessons and roster on desktop and mobile.

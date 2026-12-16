@@ -2,7 +2,8 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useOchreRun } from "./useOchreRun";
 import initWasm, { format_ochre } from "./wasm/ochre_wasm";
 import { highlightOchre } from "./ochreHighlight";
-import { EXAMPLES, previewAlpha8 } from "./examples";
+import { previewAlpha8 } from "./docs/preview";
+import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
 import SiteNavigation from "./components/SiteNavigation";
@@ -243,7 +244,7 @@ export default function App() {
     <div>
       {previewAlpha8 && (
         <div className="preview-notice">
-          <strong>alpha.8 · Local preview</strong> Documentation and downloads cover v{release.version}.
+          <strong>alpha.8 · Local preview</strong> <a href="/docs/learn/alpha-8">Learn the new syntax →</a> · Downloads and reference cover v{release.version}.
         </div>
       )}
       <SiteNavigation

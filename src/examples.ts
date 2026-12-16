@@ -1,10 +1,10 @@
+import { previewAlpha8 } from "./docs/preview";
 export interface PlaygroundExample {
   id: string;
   label: string;
   code: string;
 }
 
-export const previewAlpha8 = import.meta.env.DEV && import.meta.env.MODE === "alpha8";
 
 export const EXAMPLES: PlaygroundExample[] = [
   {

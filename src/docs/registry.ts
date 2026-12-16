@@ -1,5 +1,7 @@
+import { previewAlpha8 } from "./preview";
+import previewGuide from "../content/alpha8.md?raw";
 import { DEFAULT_DOC_PATH, docRedirects } from "./routes";
-import { compareDocs, DOC_SECTIONS_META, parseDoc, type DocSectionId, type ParsedDoc } from "./markdown";
+import { compareDocs, slugifyHeading, DOC_SECTIONS_META, parseDoc, type DocSectionId, type ParsedDoc } from "./markdown";
 
 export { DOC_SECTIONS_META };
 
@@ -9,7 +11,29 @@ const RAW_MODULES = import.meta.glob("../content/docs/**/*.md", {
   eager: true,
 }) as Record<string, string>;
 
-export const ALL_DOCS: ParsedDoc[] = Object.values(RAW_MODULES).map(parseDoc).sort(compareDocs);
+const sources = Object.values(RAW_MODULES);
+if (previewAlpha8) {
+  sources.push(previewGuide);
+  const tips: Record<string, [string, string]> = {
+    "five-minute-tour": ["Print a line", "Use say instead of println for the same output."],
+    "variables-mutability-and-types": ["Give members a default role", "String is an alias for Str."],
+    "structs-and-enums": ["Give members a default role", "Supply a field default once, then override it per instance."],
+    "functions-and-control-flow": ["Number a roster", "Use for index, value in items to read the position and value together."],
+    "strings-and-operators": ["Clean up names", "Chain text methods like name.trim().lower()."],
+    collections: ["Add up hours", "Chain filter and sum with short callbacks."],
+    "testing-and-debugging": ["Test a rule", "Give tests readable names with test blocks."],
+    syntax: ["Print a line", "See the new syntax alongside the alpha.7 forms below."],
+  };
+  for (const [i, raw] of sources.entries()) {
+    const slug = raw.match(/^slug: (.+)$/m)?.[1];
+    const tip = slug && tips[slug];
+    if (!tip) continue;
+    const [heading, note] = tip;
+    const link = "/docs/learn/alpha-8#" + slugifyHeading(heading);
+    sources[i] = raw.replace(/^(---\n[\s\S]*?\n---\n)/, `$1\n**Alpha.8** ${note} [${heading}](${link}).\n`);
+  }
+}
+export const ALL_DOCS: ParsedDoc[] = sources.map(parseDoc).sort(compareDocs);
 
 export const DOCS_BY_SECTION = Object.fromEntries(
   DOC_SECTIONS_META.map(({ id }) => [id, ALL_DOCS.filter((doc) => doc.meta.section === id)]),
