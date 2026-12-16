@@ -8,7 +8,7 @@ description: Build a team roster with say, String, field defaults, indexed loops
 status: experimental
 ---
 
-The examples here run on the development compiler. If you installed alpha.7, keep using the forms in the [released syntax reference](/docs/reference/syntax). You can mix both styles in alpha.8.
+Use alpha.8 for new code. [Migrate from alpha.7](/docs/learn/migrate) at your own pace.
 
 ## Print a line
 
@@ -166,4 +166,4 @@ ochre check
 ochre run
 ```
 
-The first lists and validates direct dependency paths. The next two check and run the nearest manifest’s entry. You should see `3`. Edit the dependency table to add or remove local paths. This preview has no registry, remote downloads, lockfile or version solver. Existing commands such as `ochre run main.och` still work without a manifest.
+The first lists and validates direct dependency paths. The next two check and run the nearest manifest’s entry. You should see `3`. Edit the dependency table to add or remove local paths. See [remote packages and lockfiles](/docs/guides/packages) for versioned dependencies. Existing commands such as `ochre run main.och` still work without a manifest.

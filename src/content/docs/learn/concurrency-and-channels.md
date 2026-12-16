@@ -30,7 +30,7 @@ fn main() {
         compute(15)
     }
     let total: Int = join(t1) + join(t2)
-    println("total={total}")
+    say("total={total}")
 }
 ```
 
@@ -46,7 +46,7 @@ Create a channel with `let ch: Channel<Int> = channel()`. Producers call `send(c
 
 ```ochre cli {"stdout":"received: job-1 done\nreceived: job-2 done\nworker finished 2 jobs\n"}
 fn main() {
-    let ch: Channel<Str> = channel()
+    let ch: Channel<String> = channel()
 
     let worker = spawn {
         sleep(10)
@@ -59,7 +59,7 @@ fn main() {
     var running = true
     while running {
         match recv(ch) {
-            Some(msg) => println("received: {msg}"),
+            Some(msg) => say("received: {msg}"),
             None => {
                 running = false
             },
@@ -67,7 +67,7 @@ fn main() {
     }
 
     let processed: Int = join(worker)
-    println("worker finished {processed} jobs")
+    say("worker finished {processed} jobs")
 }
 ```
 
@@ -90,7 +90,7 @@ fn main() {
 }
 ```
 
-The compiler catches this statically: `cannot send 'Str' on 'Channel<Int>'`.
+The compiler catches this statically: `cannot send 'String' on 'Channel<Int>'`.
 
 ### 2. Conflicting or partial return paths inside `spawn`
 
@@ -106,7 +106,7 @@ fn main() {
 }
 ```
 
-The compiler reports: `conflicting return types in 'spawn' block: expected 'Int', found 'Str'`. A `spawn` block that returns a value on one branch and falls through to `Void` on another is also rejected statically.
+The compiler reports: `conflicting return types in 'spawn' block: expected 'Int', found 'String'`. A `spawn` block that returns a value on one branch and falls through to `Void` on another is also rejected statically.
 
 ## Practical Use Case: Parallel Fan-Out
 
@@ -133,7 +133,7 @@ fn main() {
     let b = spawn { return sum_range(50, 101) }
     let total = join(a) + join(b)
     assert(total == 5050)
-    println("total={total}")
+    say("total={total}")
 }
 ```
 

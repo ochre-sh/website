@@ -17,12 +17,12 @@ A task needs an ID, a title, and a completion flag. Name the struct `Todo` (sinc
 ```ochre runnable {"stdout":"1. [x] Design schema\n2. [x] Write tests\n"}
 struct Todo {
     id: Int,
-    title: Str,
+    title: String,
     done: Bool,
 }
 
 impl Todo {
-    fn format(self) -> Str {
+    fn format(self) -> String {
         let box = if self.done { "[x]" } else { "[ ]" }
         return "{self.id}. {box} {self.title}"
     }
@@ -38,7 +38,7 @@ fn main() {
     tasks[1].done = true
 
     for t in tasks {
-        println(t.format())
+        say(t.format())
     }
 }
 ```
@@ -50,18 +50,18 @@ Save this complete program as `tasks.och`. `add` assigns a new ID; `done` conver
 ```ochre cli {"stdout":"Ochre Task Manager — commands: add, list, done, save, quit\n> Title: Added task.\n> 1. [ ] Design schema\n> Task ID: Marked complete.\n> 1. [x] Design schema\n> Saved to tasks.json\n> ","stdin":"add\nDesign schema\nlist\ndone\n1\nlist\nsave\nquit\n","args":[]}
 struct Todo {
     id: Int,
-    title: Str,
+    title: String,
     done: Bool,
 }
 
 impl Todo {
-    fn format(self) -> Str {
+    fn format(self) -> String {
         let box = if self.done { "[x]" } else { "[ ]" }
         return "{self.id}. {box} {self.title}"
     }
 }
 
-fn save_summary(path: Str, tasks: List<Todo>) -> Void!Str {
+fn save_summary(path: String, tasks: List<Todo>) -> Void!String {
     let labels = map(tasks, (t) => t.format())
     let payload = json_stringify(labels)
     return write_file(path, payload)
@@ -72,7 +72,7 @@ fn main() {
     var next_id = 1
     var running = true
 
-    println("Ochre Task Manager — commands: add, list, done, save, quit")
+    say("Ochre Task Manager — commands: add, list, done, save, quit")
     while running {
         let cmd = trim(input("> "))
         if cmd == "add" {
@@ -80,33 +80,33 @@ fn main() {
             if len(title) > 0 {
                 tasks = push(tasks, Todo { id: next_id, title: title, done: false })
                 next_id += 1
-                println("Added task.")
+                say("Added task.")
             }
         } else if cmd == "list" {
             if len(tasks) == 0 {
-                println("(no tasks yet)")
+                say("(no tasks yet)")
             } else {
                 for t in tasks {
-                    println(t.format())
+                    say(t.format())
                 }
             }
         } else if cmd == "done" {
             let idx = int(trim(input("Task ID: "))) - 1
             if idx >= 0 && idx < len(tasks) {
                 tasks[idx].done = true
-                println("Marked complete.")
+                say("Marked complete.")
             } else {
-                println("Invalid task ID.")
+                say("Invalid task ID.")
             }
         } else if cmd == "save" {
             match save_summary("tasks.json", tasks) {
-                Ok(_) => println("Saved to tasks.json"),
-                Err(e) => println("Save failed: {e}"),
+                Ok(_) => say("Saved to tasks.json"),
+                Err(e) => say("Save failed: {e}"),
             }
         } else if cmd == "quit" || cmd == "" {
             running = false
         } else {
-            println("Unknown command: {cmd}")
+            say("Unknown command: {cmd}")
         }
     }
 }

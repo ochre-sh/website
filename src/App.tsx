@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useOchreRun } from "./useOchreRun";
 import initWasm, { format_ochre } from "./wasm/ochre_wasm";
 import { highlightOchre } from "./ochreHighlight";
-import { previewAlpha8 } from "./docs/preview";
 import { EXAMPLES } from "./examples";
 import forgeHeroImg from "./assets/forge-hero.jpg";
 import CodeEditor from "./CodeEditor";
@@ -24,7 +23,7 @@ type PageRoute =
   | { page: "not-found" };
 
 const INSTALL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
+  "cargo install --path crates/ochre-cli --force";
 
 function parseRoute(pathname: string): PageRoute {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -45,7 +44,7 @@ export default function App() {
     parseRoute(window.location.pathname)
   );
   const [wasmReady, setWasmReady] = useState(false);
-  const initialExample = previewAlpha8 && window.location.pathname === "/playground"
+  const initialExample = window.location.pathname === "/playground"
     ? EXAMPLES.find((ex) => ex.id === "team")!
     : EXAMPLES[0];
   const [activeId, setActiveId] = useState(initialExample.id);
@@ -242,11 +241,9 @@ export default function App() {
 
   return (
     <div>
-      {previewAlpha8 && (
         <div className="preview-notice">
-          <strong>alpha.8 · Local preview</strong> <a href="/docs/learn/alpha-8">Learn the new syntax →</a> · Downloads and reference cover v{release.version}.
+          <strong>alpha.8 · Recommended</strong> <a href="/docs/learn/alpha-8">Learn the new syntax →</a> · <a href="/docs/learn/migrate">Moving from alpha.7?</a>
         </div>
-      )}
       <SiteNavigation
         pathname={window.location.pathname}
         copied={copied}
@@ -262,12 +259,12 @@ export default function App() {
               <div className="hero-grid">
                 <div className="hero-left">
                   <a
-                    href="https://github.com/ochre-sh/ochre/releases"
+                    href="/docs/learn/installation-and-first-program"
                     target="_blank"
                     rel="noreferrer"
                     className="announce-pill"
                   >
-                    {previewAlpha8 ? "Latest release" : "Developer preview"} · v{release.version} ↗
+                    Recommended · v{release.version} ↗
                   </a>
                   <h1 className="hero-title">
                     Write a script.

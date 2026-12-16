@@ -10,12 +10,22 @@ status: stable-alpha
 
 When a function has more than one path through it, write one check for each case. Start with a pair of `assert` calls for normal and empty input. Then let the CLI discover the same assertions as tests.
 
-## Writing Unit Tests (`fn test_*()`)
+## Name the behavior
+
+Use a named test and run `ochre test`. The runner also discovers older test functions.
+
+```ochre test {"diagnostic":"test result: 1 passed, 0 failed"}
+test "trim removes outer spaces" {
+    assert(" Ama ".trim() == "Ama")
+}
+```
+
+## Existing test functions
 
 Any parameterless function whose name starts with `test_` (returning `Void` or a `Result` `T!E`) is automatically discovered and executed by `ochre test` in a fresh VM instance after module-level initialization. Use `assert(cond)` or return `Err(...)` to fail a test; explicit `exit(...)` calls, unjoined spawned tasks, unsupported test signatures, and zero-test suites all fail with a nonzero process exit code. (VM isolation isolates runtime state, globals, and exit status per test, not filesystem or process-wide OS state.)
 
 ```ochre runnable {"stdout":"all assertions passed\n"}
-fn normalize(s: Str) -> Str {
+fn normalize(s: String) -> String {
     return trim(s)
 }
 
@@ -30,7 +40,7 @@ fn test_normalize_empty() {
 fn main() {
     test_normalize_trims_spaces()
     test_normalize_empty()
-    println("all assertions passed")
+    say("all assertions passed")
 }
 ```
 
@@ -39,7 +49,7 @@ fn main() {
 Save this version as `normalize_tests.och`. It does not need a `main`: the test runner executes the zero-argument `test_...` functions.
 
 ```ochre test {"diagnostic":"test result: 2 passed, 0 failed","filename":"normalize_tests.och"}
-fn normalize(s: Str) -> Str {
+fn normalize(s: String) -> String {
     return trim(s)
 }
 
@@ -75,9 +85,9 @@ fn main() {
         Ok(parsed) => {
             let count = parsed["count"] ?? 0
             let tags = parsed["tags"] ?? []
-            println("count={count} ({type_of(count)}), tags={tags} ({type_of(tags)})")
+            say("count={count} ({type_of(count)}), tags={tags} ({type_of(tags)})")
         },
-        Err(msg) => println("parse error: {msg}"),
+        Err(msg) => say("parse error: {msg}"),
     }
 }
 ```
@@ -123,7 +133,7 @@ fn test_odd_numbers() {
 fn main() {
     test_even_numbers()
     test_odd_numbers()
-    println("tests passed")
+    say("tests passed")
 }
 ```
 

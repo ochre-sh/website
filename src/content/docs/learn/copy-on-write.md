@@ -17,8 +17,8 @@ fn main() {
     var counts = [8, 6]
     let before = counts
     counts[0] -= 3
-    println("Before: {before}")
-    println("After:  {counts}")
+    say("Before: {before}")
+    say("After:  {counts}")
 }
 ```
 
@@ -33,8 +33,8 @@ fn main() {
     var shelves = [[8, 6], [4, 10]]
     let before = shelves
     shelves[1][0] = 1
-    println("Before: {before}")
-    println("After:  {shelves}")
+    say("Before: {before}")
+    say("After:  {shelves}")
 }
 ```
 

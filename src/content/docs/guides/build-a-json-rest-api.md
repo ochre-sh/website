@@ -8,11 +8,11 @@ description: Build a loopback HTTP API that echoes and validates JSON, including
 status: stable-alpha
 ---
 
-Build a local API with three routes: a health check, a JSON echo, and a JSON validation endpoint. You need Ochre alpha.4 and two terminal tabs. The server listens only on loopback, so use `curl` on the same machine.
+Build a local API with three routes: a health check, a JSON echo, and a JSON validation endpoint. You need Ochre alpha.8 and two terminal tabs. The server listens only on loopback, so use `curl` on the same machine.
 
 ## Step 1: Agree on the request and response shape
 
-A handler receives one `Map<Str, Str>` argument and returns a response map. Read the `"method"`, `"path"`, and `"body"` keys. In alpha.4 the path contains the raw request target, including any query string; this sample splits at the first question mark and does not parse query parameters.
+A handler receives one `Map<String, String>` argument and returns a response map. Read the `"method"`, `"path"`, and `"body"` keys. In alpha.8 the path contains the raw request target, including any query string; this sample splits at the first question mark and does not parse query parameters.
 
 The response map recognizes:
 
@@ -20,9 +20,9 @@ The response map recognizes:
 | --- | --- |
 | `"status"` | An integer or numeric string in the final-status range 200 through 599. Omit it for 200. Invalid explicit values are logged and produce a 500 response. |
 | `"content_type"` | For JSON, use `"application/json"`. The default is `"text/plain; charset=utf-8"`. |
-| `"body"` | The serialized response payload. For 204 and 304, alpha.4 omits the body and the Content-Length header. |
+| `"body"` | The serialized response payload. For 204 and 304, alpha.8 omits the body and the Content-Length header. |
 
-For this example, use a numeric **string** for status to keep all values in a literal `Map<Str, Str>`. An integer works in a status-only response such as `#{ "status": 204 }`. The supported request signature uses `Str`, not a user-written `Any` annotation.
+For this example, use a numeric **string** for status to keep all values in a literal `Map<String, String>`. An integer works in a status-only response such as `#{ "status": 204 }`. The supported request signature uses `String`, not a user-written `Any` annotation.
 
 ## Step 2: Pick status codes before writing the handler
 
@@ -39,11 +39,11 @@ Unmatched method/path pairs in this demo return 404. When parsing input, match o
 Save this as `api.och`:
 
 ```ochre http {"port":18774,"requests":[{"method":"GET","path":"/health","status":200,"json":{"status":"ok"},"responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/echo","status":200,"json":{"received":{"hello":"ochre","count":2}},"requestBody":"{\"hello\":\"ochre\",\"count\":2}","responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/echo","status":400,"json":{"error":"invalid JSON body"},"requestBody":"not JSON","responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/validate","status":204,"body":"","requestBody":"[1,2]"},{"method":"GET","path":"/missing","status":404,"json":{"error":"not found"},"responseHeaders":{"Content-Type":"application/json"}}]}
-fn json_response(status: Str, payload: Str) -> Map<Str, Str> {
+fn json_response(status: String, payload: String) -> Map<String, String> {
     return #{"status": status, "content_type": "application/json", "body": payload}
 }
 
-fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
+fn handle(req: Map<String, String>) -> Map<String, String> {
     let method = req["method"] ?? ""
     let target = req["path"] ?? "/"
     let path = split(target, "?")[0]
@@ -71,8 +71,8 @@ fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
 
 fn main() {
     match http_serve(18774, handle) {
-        Ok(_) => println("server stopped"),
-        Err(err) => println("server failed: {err}"),
+        Ok(_) => say("server stopped"),
+        Err(err) => say("server failed: {err}"),
     }
 }
 ```

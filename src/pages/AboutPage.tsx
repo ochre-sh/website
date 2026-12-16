@@ -87,7 +87,7 @@ export default function AboutPage() {
       </section>
 
       <section className="about-section" aria-labelledby="today">
-        <div className="eyebrow"><a href={`${repository}/releases/tag/v${release.version}`}>Release v{release.version}</a></div>
+        <div className="eyebrow"><a href={`/docs/learn/installation-and-first-program`}>Release v{release.version}</a></div>
         <h2 className="section-title" id="today">Where Ochre stands today</h2>
         <div className="about-grid">
           <div className="about-card">

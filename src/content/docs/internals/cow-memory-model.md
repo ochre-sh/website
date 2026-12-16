@@ -15,7 +15,7 @@ Ochre's runtime value representation (`crates/ochre-vm/src/value.rs`) implements
 Heap-allocated compound types are stored behind `std::sync::Arc`:
 
 ```text
-Value::Str(Arc<String>)
+Value::String(Arc<String>)
 Value::List(Arc<Vec<Value>>)
 Value::Map(Arc<BTreeMap<String, Value>>)
 Value::Struct(Arc<StructVal>)

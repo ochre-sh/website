@@ -8,7 +8,7 @@ description: Build a command-line log filter with arguments, file reads, line nu
 status: stable-alpha
 ---
 
-Build a log filter that takes a filename and a search term, then prints matching lines with their original line numbers. You need Ochre alpha.4 and a terminal; the browser playground cannot read a file from your computer.
+Build a log filter that takes a filename and a search term, then prints matching lines with their original line numbers. You need Ochre alpha.8 and a terminal; the browser playground cannot read a file from your computer.
 
 ## Step 1: Decide what the command accepts
 
@@ -19,7 +19,7 @@ Use two arguments: the filename and the search term. Check the size of `args()` 
 Save this as `loggrep.och`. `read_file(path)?` stops the search early if the file cannot be read. The loop increments the line number even when a line does not match, so output points back to the original file. The caller matches on `Ok` and `Err` to decide what to print.
 
 ```ochre cli {"stdout":"2: ERROR disk full\n4: ERROR timeout\n--- Found 2 matching line(s) ---\n","stdin":"","args":["server.log","ERROR"],"filename":"loggrep.och","files":{"server.log":"INFO boot\nERROR disk full\nINFO ready\nERROR timeout\n"}}
-fn search_file(path: Str, query: Str) -> Int!Str {
+fn search_file(path: String, query: String) -> Int!String {
     let contents = read_file(path)?
     let lines = split(contents, "\n")
     var matches = 0
@@ -27,7 +27,7 @@ fn search_file(path: Str, query: Str) -> Int!Str {
 
     for line in lines {
         if contains(line, query) {
-            println("{line_no}: {line}")
+            say("{line_no}: {line}")
             matches += 1
         }
         line_no += 1
@@ -38,7 +38,7 @@ fn search_file(path: Str, query: Str) -> Int!Str {
 fn main() {
     let cli_args = args()
     if len(cli_args) < 2 {
-        println("Usage: ochre loggrep.och <file> <query>")
+        say("Usage: ochre loggrep.och <file> <query>")
         return
     }
 
@@ -46,8 +46,8 @@ fn main() {
     let query = cli_args[1]
 
     match search_file(path, query) {
-        Ok(count) => println("--- Found {count} matching line(s) ---"),
-        Err(msg) => println("error: could not read '{path}': {msg}"),
+        Ok(count) => say("--- Found {count} matching line(s) ---"),
+        Err(msg) => say("error: could not read '{path}': {msg}"),
     }
 }
 ```
@@ -74,7 +74,7 @@ Run the same command with `WARN` to see zero matches, or replace the filename wi
 This smaller program uses in-memory text to isolate the matching behavior. Its assertion fails if the count changes.
 
 ```ochre runnable {"stdout":"matched 2 error lines\n"}
-fn count_matches(text: Str, query: Str) -> Int {
+fn count_matches(text: String, query: String) -> Int {
     let lines = split(text, "\n")
     let hits = filter(lines, (line) => contains(line, query))
     return len(hits)
@@ -84,7 +84,7 @@ fn main() {
     let sample = "INFO boot\nERROR disk full\nINFO ok\nERROR timeout"
     let found = count_matches(sample, "ERROR")
     assert(found == 2)
-    println("matched {found} error lines")
+    say("matched {found} error lines")
 }
 ```
 

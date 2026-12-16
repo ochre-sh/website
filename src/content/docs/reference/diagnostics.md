@@ -25,7 +25,7 @@ help: declare `rows` with `var` to allow mutation
 ### Built-in Generic Mismatch
 
 ```text
-error: cannot push `Str` into `List<Int>`
+error: cannot push `String` into `List<Int>`
 ```
 
 **Cause:** Passing an element incompatible with a list's element type, a non-`Bool` predicate to `filter`, or a wrong payload type to `send(ch, val)`.
@@ -53,7 +53,7 @@ error: conflicting return types in `spawn` block: expected `Int`, found `Void`
 ### `?` Propagation Mismatch
 
 ```text
-error: `?` cannot propagate error `Str` in this function
+error: `?` cannot propagate error `String` in this function
 help: ensure the function returns a compatible `T!E` Result type
 ```
 
@@ -67,4 +67,4 @@ error: `http_serve` callback expects 1 parameter(s), found 0
 ```
 
 **Cause:** Passing a handler function or closure that does not accept the request map argument, or returns a non-`Map` value.
-**Fix:** Use a handler of the form `fn handle(req: Map<Str, Str>) -> Map<Str, Str>`. See the [HTTP contract](/docs/reference/stdlib#http-handler-contract) for valid response fields.
+**Fix:** Use a handler of the form `fn handle(req: Map<String, String>) -> Map<String, String>`. See the [HTTP contract](/docs/reference/stdlib#http-handler-contract) for valid response fields.

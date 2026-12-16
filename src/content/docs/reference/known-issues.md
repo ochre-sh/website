@@ -1,14 +1,14 @@
 ---
-title: Known Issues in alpha.7
+title: Known Issues and Compatibility
 section: reference
 slug: known-issues
 order: 9
 eyebrow: Reference · 09
-description: Documented boundaries and unresolved behavior in Ochre v0.1.0-alpha.7.
+description: Documented boundaries and unresolved behavior in Ochre v0.1.0-alpha.8.
 status: experimental
 ---
 
-These observations apply specifically to [v0.1.0-alpha.7](https://github.com/ochre-sh/ochre/releases/tag/v0.1.0-alpha.7). They are not features or guarantees. Check the [Ochre issue tracker](https://github.com/ochre-sh/ochre/issues) before filing a report.
+These notes include behavior inherited from alpha.7. See the [migration guide](/docs/learn/migrate) for changes.
 
 Use `ochre --version` to identify your executable. Save each example as a separate `.och` file. Unless specified otherwise, run `ochre check repro.och` followed by `ochre run repro.och`.
 

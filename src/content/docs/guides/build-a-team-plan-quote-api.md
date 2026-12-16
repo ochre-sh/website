@@ -8,11 +8,11 @@ description: Build a local pricing API for team subscriptions with integer money
 status: stable-alpha
 ---
 
-Build an Ochre service that lists subscription plans and quotes an order. It does not place orders, reserve seats, or charge customers. The plan prices are fictional. You need Ochre alpha.7, a terminal, and `curl`. If this is your first HTTP program, start with [Build a JSON HTTP API](/docs/guides/build-a-json-rest-api).
+Build an Ochre service that lists subscription plans and quotes an order. It does not place orders, reserve seats, or charge customers. The plan prices are fictional. You need Ochre alpha.8, a terminal, and `curl`. If this is your first HTTP program, start with [Build a JSON HTTP API](/docs/guides/build-a-json-rest-api).
 
 ## Step 1: Store prices in their smallest unit
 
-Use a `Map<Str, Int>` for the plans and store amounts in pesewas. Multiplying integers makes the total exact; you do not need floating-point rounding. Three seats at 1,500 pesewas each cost 4,500 pesewas, or GHS 45. `Quote` names each output field and its unit explicitly.
+Use a `Map<String, Int>` for the plans and store amounts in pesewas. Multiplying integers makes the total exact; you do not need floating-point rounding. Three seats at 1,500 pesewas each cost 4,500 pesewas, or GHS 45. `Quote` names each output field and its unit explicitly.
 
 ## Step 2: Validate before calculating
 
@@ -25,18 +25,18 @@ Save the complete program as `team-plan.och`. `quote` has no HTTP side effects; 
 ```ochre http {"port":18775,"requests":[{"method":"GET","path":"/health","status":200,"json":{"status":"ready"},"responseHeaders":{"Content-Type":"application/json"}},{"method":"GET","path":"/plans","status":200,"json":{"basic":1200,"pro":1500,"starter":1000},"responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/quote?ref=dm","status":200,"json":{"plan":"pro","seats":3,"unit_pesewas":1500,"total_pesewas":4500,"currency":"GHS"},"requestBody":" pro , 3 ","responseHeaders":{"Content-Type":"application/json"}},{"method":"POST","path":"/quote","status":400,"json":{"error":"Use a whole seat count from 1 to 24"},"requestBody":"pro,2.5"},{"method":"POST","path":"/quote","status":400,"json":{"error":"Expected one line: plan,seat_count"},"requestBody":"pro"},{"method":"POST","path":"/quote","status":404,"json":{"error":"Unknown plan"},"requestBody":"enterprise,2"},{"method":"GET","path":"/no-such-route","status":404,"json":{"error":"Route not found"}},{"method":"GET","path":"/quote","status":405,"json":{"error":"Method not allowed"}}]}
 // Team Plan quote service. Demo prices in pesewas.
 struct Quote {
-    plan: Str,
+    plan: String,
     seats: Int,
     unit_pesewas: Int,
     total_pesewas: Int,
-    currency: Str,
+    currency: String,
 }
 
-fn plans() -> Map<Str, Int> {
+fn plans() -> Map<String, Int> {
     return #{"basic": 1200, "pro": 1500, "starter": 1000}
 }
 
-fn seat_count(raw: Str) -> Int!Str {
+fn seat_count(raw: String) -> Int!String {
     let clean = trim(raw)
     for n in 1..25 {
         if str(n) == clean {
@@ -46,7 +46,7 @@ fn seat_count(raw: Str) -> Int!Str {
     return Err("Use a whole seat count from 1 to 24")
 }
 
-fn quote(prices: Map<Str, Int>, plan: Str, count: Int) -> Quote!Str {
+fn quote(prices: Map<String, Int>, plan: String, count: Int) -> Quote!String {
     let unit = prices[plan] ?? 0
     if unit == 0 {
         return Err("Unknown plan")
@@ -60,15 +60,15 @@ fn quote(prices: Map<Str, Int>, plan: Str, count: Int) -> Quote!Str {
     })
 }
 
-fn reply(status: Int, body: Str) -> Map<Str, Str> {
+fn reply(status: Int, body: String) -> Map<String, String> {
     return #{"status": str(status), "body": body, "content_type": "application/json"}
 }
 
-fn problem(status: Int, message: Str) -> Map<Str, Str> {
+fn problem(status: Int, message: String) -> Map<String, String> {
     return reply(status, json_stringify(#{"error": message}))
 }
 
-fn quote_route(body: Str) -> Map<Str, Str> {
+fn quote_route(body: String) -> Map<String, String> {
     let fields = split(trim(body), ",")
     if len(fields) != 2 {
         return problem(400, "Expected one line: plan,seat_count")
@@ -83,7 +83,7 @@ fn quote_route(body: Str) -> Map<Str, Str> {
     }
 }
 
-fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
+fn handle(req: Map<String, String>) -> Map<String, String> {
     let method = req["method"] ?? "GET"
     let target = req["path"] ?? "/"
     let path = split(target, "?")[0]
@@ -105,9 +105,9 @@ fn handle(req: Map<Str, Str>) -> Map<Str, Str> {
 fn main() {
     let port = int(env("TEAM_PORT") ?? "18775")
     match http_serve(port, handle) {
-        Ok(value) => println("Server stopped"),
+        Ok(value) => say("Server stopped"),
         Err(message) => {
-            println("Could not serve Team Plan: {message}")
+            say("Could not serve Team Plan: {message}")
             assert(false)
         },
     }

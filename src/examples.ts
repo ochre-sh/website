@@ -1,4 +1,3 @@
-import { previewAlpha8 } from "./docs/preview";
 export interface PlaygroundExample {
   id: string;
   label: string;
@@ -11,7 +10,7 @@ export const EXAMPLES: PlaygroundExample[] = [
     id: "hello",
     label: "First script",
     code: `let team_size = 12
-${previewAlpha8 ? "say" : "println"}("Team size: {team_size}")
+say("Team size: {team_size}")
 `,
   },
   {
@@ -21,15 +20,15 @@ ${previewAlpha8 ? "say" : "println"}("Team size: {team_size}")
 
 fn main() {
     let lang = "Ochre"
-    println("Hello from {lang}!")
+    say("Hello from {lang}!")
 
     // Copy-on-Write value semantics: this assignment changes \`nums\` and preserves \`snapshot\`
     var nums = [10, 20, 30]
     let snapshot = nums
     nums[1] = 99
 
-    println("nums     = {nums}")
-    println("snapshot = {snapshot}")
+    say("nums     = {nums}")
+    say("snapshot = {snapshot}")
 }
 `,
   },
@@ -37,7 +36,7 @@ fn main() {
     id: "structs",
     label: "Structs & Match",
     code: `struct User {
-    name: Str,
+    name: String,
     age: Int,
 }
 
@@ -48,7 +47,7 @@ enum Role {
 }
 
 impl User {
-    fn greet(self, role: Role) -> Str {
+    fn greet(self, role: Role) -> String {
         let badge = match role {
             Role.Admin => "admin",
             Role.Member(lvl) => "member(lv.{lvl})",
@@ -61,8 +60,8 @@ impl User {
 fn main() {
     let ada = User { name: "Ada", age: 28 }
     let grace = User { name: "Grace", age: 35 }
-    println(ada.greet(Role.Member(3)))
-    println(grace.greet(Role.Admin))
+    say(ada.greet(Role.Member(3)))
+    say(grace.greet(Role.Admin))
 }
 `,
   },
@@ -71,14 +70,14 @@ fn main() {
     label: "Errors",
     code: `// Model failure and absence explicitly: Result (T!E), Option (T?), \`?\`, and \`??\`
 
-fn divide(a: Float, b: Float) -> Float!Str {
+fn divide(a: Float, b: Float) -> Float!String {
     if b == 0.0 {
         return Err("division by zero")
     }
     return Ok(a / b)
 }
 
-fn ratio_plus_one(a: Float, b: Float) -> Float!Str {
+fn ratio_plus_one(a: Float, b: Float) -> Float!String {
     let q = divide(a, b)?
     return Ok(q + 1.0)
 }
@@ -86,14 +85,14 @@ fn ratio_plus_one(a: Float, b: Float) -> Float!Str {
 fn main() {
     let ok_val = ratio_plus_one(10.0, 2.0) ?? 0.0
     let fallback = ratio_plus_one(10.0, 0.0) ?? -1.0
-    println("ratio_plus_one(10, 2) = {ok_val}")
-    println("ratio_plus_one(10, 0) = {fallback}")
+    say("ratio_plus_one(10, 2) = {ok_val}")
+    say("ratio_plus_one(10, 0) = {fallback}")
 
     let detail = match ratio_plus_one(10.0, 0.0) {
         Ok(v) => "success: {v}",
         Err(msg) => "handled error: {msg}",
     }
-    println(detail)
+    say(detail)
 }
 `,
   },
@@ -110,9 +109,9 @@ fn main() {
     let evens = filter(scaled, (n: Int) => n % 2 == 0)
     let total = reduce(evens, 0, (acc: Int, n: Int) => acc + n)
 
-    println("scaled = {scaled}")
-    println("evens  = {evens}")
-    println("total  = {total}")
+    say("scaled = {scaled}")
+    say("evens  = {evens}")
+    say("total  = {total}")
 }
 `,
   },
@@ -125,17 +124,17 @@ fn main() {
     let raw = '{"lang": "Ochre", "fast": true, "speedup": 166}'
     let parsed = json_parse(raw) ?? #{}
 
-    println("lang    = {parsed["lang"] ?? "unknown"}")
-    println("speedup = {parsed["speedup"] ?? 0}x")
+    say("lang    = {parsed["lang"] ?? "unknown"}")
+    say("speedup = {parsed["speedup"] ?? 0}x")
 
     let out = json_stringify(#{"status": "ready", "runtime": "wasm"})
-    println("encoded = {out}")
+    say("encoded = {out}")
 }
 `,
   },
 ];
 
-if (previewAlpha8) {
+{
   EXAMPLES.splice(1, 0, {
     id: "team",
     label: "Team roster",

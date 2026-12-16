@@ -12,7 +12,7 @@ Build a batch processor for three independent jobs. Each does a little numeric w
 
 ## Step 1: Separate job results from progress events
 
-A `Task<Int>` returns one number through `join`. The `Channel<Str>` carries status messages separately, so you can consume events while jobs are still running. The work here is a repeatable calculation rather than file I/O; you can replace it later without changing the coordination.
+A `Task<Int>` returns one number through `join`. The `Channel<String>` carries status messages separately, so you can consume events while jobs are still running. The work here is a repeatable calculation rather than file I/O; you can replace it later without changing the coordination.
 
 ## Step 2: Launch, collect, and close
 
@@ -28,7 +28,7 @@ fn heavy_work(job_id: Int, rounds: Int) -> Int {
 }
 
 fn main() {
-    let events: Channel<Str> = channel()
+    let events: Channel<String> = channel()
 
     let w1 = spawn {
         let res = heavy_work(1, 5000)
@@ -68,7 +68,7 @@ fn main() {
     }
 
     let grand_total: Int = join(summary_task)
-    println("events={received}, grand_total={grand_total}")
+    say("events={received}, grand_total={grand_total}")
 }
 ```
 
@@ -84,4 +84,4 @@ Expected output:
 events=3, grand_total=718308
 ```
 
-The queue preserves arrival order, not worker-number order. The sample counts events rather than printing their nondeterministic order; to see it, add `println(line)` immediately after incrementing the count. If the receiver waits forever after you change the example, make sure every worker can finish and that the coordinator still closes the channel after joining. The deterministic total does not establish a speedup; measure serial and parallel workloads on the same machine before drawing a performance conclusion.
+The queue preserves arrival order, not worker-number order. The sample counts events rather than printing their nondeterministic order; to see it, add `say(line)` immediately after incrementing the count. If the receiver waits forever after you change the example, make sure every worker can finish and that the coordinator still closes the channel after joining. The deterministic total does not establish a speedup; measure serial and parallel workloads on the same machine before drawing a performance conclusion.

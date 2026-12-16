@@ -10,9 +10,18 @@ status: stable-alpha
 
 When the same calculation appears in more than one place, put it in a function and give its inputs and output a type. Start with a named function, then choose different results with `if`, repeat work with loops, and finally pass a small function as a value.
 
+## Return one expression
+
+Use `=>` for a short calculation. Ochre infers the result type. Keep explicit parameter types.
+
+```ochre runnable {"stdout":"6\n"}
+fn double(n: Int) => n * 2
+say(double(3))
+```
+
 ## Named Functions
 
-Declare functions with `fn`. Omit `-> ReturnType` for `Void` functions. Start with explicit `return`. A final expression can also return a value when you do not need an early return:
+Declare functions with `fn`. Omit `-> ReturnType` for `Void` functions. Use explicit `return` for early exits. A final expression can also return a value when you do not need an early return:
 
 ```ochre runnable {"stdout":"0\n42\n100\n"}
 fn clamp(val: Int, lo: Int, hi: Int) -> Int {
@@ -26,9 +35,9 @@ fn clamp(val: Int, lo: Int, hi: Int) -> Int {
 }
 
 fn main() {
-    println(clamp(-5, 0, 100))
-    println(clamp(42, 0, 100))
-    println(clamp(250, 0, 100))
+    say(clamp(-5, 0, 100))
+    say(clamp(42, 0, 100))
+    say(clamp(250, 0, 100))
 }
 ```
 
@@ -45,7 +54,7 @@ fn main() {
 Because `if`/`else` is an expression, you can assign its result directly to a `let` binding without declaring a temporary `var`. Both branches must produce compatible types:
 
 ```ochre runnable {"stdout":"freezing\ncool\nwarm\n"}
-fn classify(temp_c: Int) -> Str {
+fn classify(temp_c: Int) -> String {
     let label = if temp_c < 0 {
         "freezing"
     } else if temp_c < 22 {
@@ -57,9 +66,9 @@ fn classify(temp_c: Int) -> Str {
 }
 
 fn main() {
-    println(classify(-3))
-    println(classify(18))
-    println(classify(30))
+    say(classify(-3))
+    say(classify(18))
+    say(classify(30))
 }
 ```
 
@@ -89,7 +98,7 @@ fn main() {
             break
         }
     }
-    println("sum={sum}, stopped_at={n}")
+    say("sum={sum}, stopped_at={n}")
 }
 ```
 
@@ -109,7 +118,7 @@ fn main() {
     let scale = (x: Int) -> Int => x * factor
     let nums = [1, 2, 3, 4]
     let scaled = map(nums, (n) => scale(n))
-    println("scaled={scaled}")
+    say("scaled={scaled}")
 }
 ```
 
@@ -127,7 +136,7 @@ fn main() {
 }
 ```
 
-The compiler reports: `'if' branches have incompatible types: 'Int' vs 'Str'`.
+The compiler reports: `'if' branches have incompatible types: 'Int' vs 'String'`.
 
 ## Practical Use Case: Guard Clauses
 
@@ -149,7 +158,7 @@ fn factorial(n: Int) -> Int {
 }
 
 fn main() {
-    println(factorial(6))
+    say(factorial(6))
 }
 ```
 

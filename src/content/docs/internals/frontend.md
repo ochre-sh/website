@@ -13,7 +13,7 @@ The frontend (`ochre-syntax` and `ochre-types`) transforms raw UTF-8 source text
 ## Lexer (`ochre-syntax/src/lexer.rs`)
 
 - Operates directly on `&[u8]` with a `base_offset` so sub-expressions inside interpolated strings (`"sum = {a + b}"`) preserve exact original source spans for diagnostics.
-- Preserves raw string distinction via `TokenKind::RawStr(String)` vs `TokenKind::Str(String)`.
+- Preserves raw string distinction via `TokenKind::RawStr(String)` vs `TokenKind::String(String)`.
 - Collects `Comment { text, span, is_line }` entries alongside tokens during `tokenize_with_comments()`, letting `format_source()` preserve line and inline block comments in place.
 - Supports nested block comments (`/* ... /* ... */ ... */`).
 
@@ -31,6 +31,6 @@ The frontend (`ochre-syntax` and `ochre-types`) transforms raw UTF-8 source text
 3. **Pass 3 (Bodies):** Type-checks function bodies, method bodies, and top-level statements, enforcing:
    - Polymorphic built-in checking via `Type::Builtin(BuiltinKind)`, including tested aliases of collection built-ins and annotated empty lists. This does not resolve every [checker/runtime discrepancy](/docs/reference/known-issues).
    - Contextual parameter type hints when checking closures passed to `map`, `filter`, `reduce`, and `http_serve`.
-   - Exhaustiveness checking for `match` over `Enum`, `Option`, `Result`, and value-producing literal matches (`Bool`, `Int`, `Str`).
+   - Exhaustiveness checking for `match` over `Enum`, `Option`, `Result`, and value-producing literal matches (`Bool`, `Int`, `String`).
    - Unified control-flow analysis (`Type::Never` + `ControlFlow`) across functions, closures, and `spawn` blocks, separating `return`, loop `break`/`continue`, and fallthrough, while propagating `?` exits into inferred task/closure types.
    - Deep immutability (`check_lvalue_mutability`) walking nested `Index`/`Field` lvalues to their root binding.

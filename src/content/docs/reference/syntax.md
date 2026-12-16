@@ -43,9 +43,11 @@ This page summarizes the lexical and syntactic forms in the documented release.
 
 ```text
 import "<relative-path.och>"
+import "@dependency"
 
 struct Name {
     field: Type,
+    role: String = "Member",
 }
 
 enum Name {
@@ -58,13 +60,15 @@ impl StructName {
 }
 
 fn name(param: Type) -> ReturnType { ... }
+fn double(n: Int) => n * 2
+test "double a number" { assert(double(2) == 4) }
 ```
 
 ## Statements & Expressions
 
 - Variable bindings: `let x = expr`, `let x: Type = expr`, `var x = expr`
 - Assignments: `x = v`, `x += v`, `x -= v`, `x *= v`, `x /= v` (also nested `a[i].b[j] = v`)
-- Loops: `while cond { ... }`, `for x in iter { ... }`, `break`, `continue`
+- Loops: `while cond { ... }`, `for x in iter { ... }`, `for index, value in items { ... }`, `break`, `continue`
 - Closures: `() => expr`, `(x) => expr`, `(x: Int, y: Int) -> Int => { ... }`
 - Ranges: `start..end` (exclusive upper bound)
 - Branching: `if cond { ... } else if cond2 { ... } else { ... }`
@@ -77,7 +81,7 @@ fn name(param: Type) -> ReturnType { ... }
 | :--- | :--- |
 | `_` | Wildcard (matches anything, binds nothing) |
 | `ident` | Catch-all binding (binds matched value to `ident`) |
-| `42`, `true`, `"ok"` | Literal `Int`, `Bool`, or `Str` |
+| `42`, `true`, `"ok"` | Literal `Int`, `Bool`, or `String` |
 | `Some(x)` / `None` | `Option` variants |
 | `Ok(v)` / `Err(e)` | `Result` variants |
 | `Enum.Variant` / `Enum.Variant(a, b)` | Enum variants and payload bindings |

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
-const guide = readFileSync(new URL("../src/content/alpha8.md", import.meta.url), "utf8");
+const guide = readFileSync(new URL("../src/content/docs/learn/alpha-8.md", import.meta.url), "utf8");
 const blocks = extractBlocks(guide);
 assert.equal(blocks.length, 11);
 initSync({ module: readFileSync(new URL("../.alpha8/wasm/ochre_wasm_bg.wasm", import.meta.url)) });
@@ -36,7 +36,7 @@ try {
   for (const width of [1366, 360]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
     await page.goto(server.resolvedUrls.local[0] + "playground#playground", { waitUntil: "domcontentloaded" });
-    await page.getByText("alpha.8 · Local preview").waitFor();
+    await page.getByText("alpha.8 · Recommended").waitFor();
     const stdout = page.getByRole("region", { name: "Standard output" }).locator("pre");
     const editor = page.locator("textarea.editor-textarea");
     assert.equal(await stdout.textContent(), "1. Ama · Lead\n2. Kofi · Member\n3. Elorm · Member\n");
@@ -57,7 +57,7 @@ try {
     await stdout.filter({ hasText: /^3\s*$/ }).waitFor();
     await page.goto(server.resolvedUrls.local[0] + "docs/learn/alpha-8", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Writing Ochre in alpha.8", level: 1 }).waitFor();
-    await page.getByText("Experimental · alpha.8 preview", { exact: true }).first().waitFor({ state: "attached" });
+    await page.getByText("Recommended · alpha.8", { exact: true }).first().waitFor({ state: "attached" });
     for (const [index, block] of blocks.entries()) {
       const { mode, meta } = parseMetadata(block.info);
       if (mode !== "runnable") continue;

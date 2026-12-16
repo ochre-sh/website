@@ -32,8 +32,8 @@ fn cube(x: Int) -> Int {
 import "./math_lib.och"
 
 fn main() {
-    println("5^2 = {square(5)}")
-    println("3^3 = {cube(3)}")
+    say("5^2 = {square(5)}")
+    say("3^3 = {cube(3)}")
 }
 ```
 
@@ -57,9 +57,9 @@ my-app/
 
 You can place helper modules alongside `src/main.och` (for example `src/routes.och`, `src/models.och`) and import them with `import "./routes.och"`.
 
-> [!NOTE] Current Module Scope (`v0.1.0-alpha.4`)
-> In `v0.1.0-alpha.4`, `import` merges imported items into the program's top-level namespace (no visibility modifiers or namespaced `mod::item` prefixes yet), and `ochre.toml` is a project manifest without a remote package registry yet. See [Current Limitations](/docs/reference/limitations).
+## Local and remote packages
 
+Write `import "team"` for a sibling `team.och` file. An exact filename wins. Use `import "@team"` for a dependency listed in `ochre.toml`. Imported declarations share a single scope. See [packages](/docs/guides/packages).
 ## Common mistake: an unquoted import path
 
 The `import` keyword requires a string path (`"..."` or `'...'`):
@@ -72,24 +72,24 @@ The parser reports: `expected string path after 'import'` with help: `example: i
 
 ## Exercise
 
-In a local directory, create `greeter.och` defining `fn welcome(name: Str) -> Str`, import it from `app.och` with `import "./greeter.och"`, and run `ochre app.och`.
+In a local directory, create `greeter.och` defining `fn welcome(name: String) -> String`, import it from `app.och` with `import "./greeter.och"`, and run `ochre app.och`.
 
 <details>
 <summary>Show Solution</summary>
 
 `greeter.och`:
 ```ochre check {}
-fn welcome(name: Str) -> Str {
+fn welcome(name: String) -> String {
     return "Welcome to Ochre, {name}!"
 }
 ```
 
 `app.och`:
-```ochre cli {"filename":"app.och","files":{"greeter.och":"fn welcome(name: Str) -> Str {\n    return \"Welcome to Ochre, {name}!\"\n}\n"},"stdout":"Welcome to Ochre, Ada!\n"}
+```ochre cli {"filename":"app.och","files":{"greeter.och":"fn welcome(name: String) -> String {\n    return \"Welcome to Ochre, {name}!\"\n}\n"},"stdout":"Welcome to Ochre, Ada!\n"}
 import "./greeter.och"
 
 fn main() {
-    println(welcome("Ada"))
+    say(welcome("Ada"))
 }
 ```
 

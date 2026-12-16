@@ -12,11 +12,11 @@ You’re organizing a project team. Run each program, try the small edit below i
 
 ## 1. Show the team size
 
-Use `let` to name a value. Inside double quotes, `{team_size}` inserts that value. The call to `println` writes the result on one line.
+Use `let` to name a value. Inside double quotes, `{team_size}` inserts that value. The call to `say` writes the result on one line.
 
 ```ochre runnable {"stdout":"Team size: 12\n"}
 let team_size = 12
-println("Team size: {team_size}")
+say("Team size: {team_size}")
 ```
 
 Change `12` to `15` and run again. You should see `Team size: 15`.
@@ -32,7 +32,7 @@ fn main() {
     if size + joining <= 15 {
         size += joining
     }
-    println("Team size: {size}")
+    say("Team size: {size}")
 }
 ```
 
@@ -47,7 +47,7 @@ fn main() {
     let roles = #{"Ama": "Lead", "Kofi": "Designer"}
     let name = "Elorm"
     let role = roles[name] ?? "Unassigned"
-    println("{name}: {role}")
+    say("{name}: {role}")
 }
 ```
 
@@ -62,8 +62,8 @@ fn main() {
     var current = [8, 6]
     let original = current
     current[0] -= 3
-    println("Before: {original}")
-    println("After:  {current}")
+    say("Before: {original}")
+    say("After:  {current}")
 }
 ```
 

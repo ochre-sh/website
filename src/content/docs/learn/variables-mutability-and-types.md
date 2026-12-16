@@ -24,7 +24,7 @@ fn main() {
     attempts += 1
     attempts += 1
 
-    println("max={max_retries}, rate={rate}, enabled={enabled}, attempts={attempts}")
+    say("max={max_retries}, rate={rate}, enabled={enabled}, attempts={attempts}")
 }
 ```
 
@@ -43,12 +43,12 @@ Start with `let`, then use `var` only for data you need to update. If you know J
 | `Int` | `0`, `-42`, `1_000_000` | 64-bit signed integer; underscores allowed for readability |
 | `Float` | `3.14`, `-0.5`, `1_000.25` | 64-bit IEEE-754 floating point |
 | `Bool` | `true`, `false` | Boolean truth values |
-| `Str` | `"hi"`, `'raw'` | UTF-8 strings (interpolated or raw) |
+| `String` | `"hi"`, `'raw'` | UTF-8 strings (interpolated or raw) |
 | `Void` | — | Returned by statements/functions with no value |
 
 ## Explicit Type Conversions
 
-Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `Str` and `Int`. Choose the conversion explicitly so the reader can see it. Use `int()`, `float()`, or `str()`. In alpha.4, malformed text passed to `int()` or `float()` is a runtime error, not an `Err` value:
+Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `String` and `Int`. Choose the conversion explicitly so the reader can see it. Use `int()`, `float()`, or `str()`. In alpha.8, malformed text passed to `int()` or `float()` is a runtime error, not an `Err` value:
 
 ```ochre runnable {"stdout":"ratio=3.5, parsed=50, label=Result: 50\ntypes: Int, Float, Str\n"}
 fn main() {
@@ -57,8 +57,8 @@ fn main() {
     let parsed = int("42") + 8
     let label = "Result: " + str(parsed)
 
-    println("ratio={ratio}, parsed={parsed}, label={label}")
-    println("types: {type_of(whole)}, {type_of(ratio)}, {type_of(label)}")
+    say("ratio={ratio}, parsed={parsed}, label={label}")
+    say("types: {type_of(whole)}, {type_of(ratio)}, {type_of(label)}")
 }
 ```
 
@@ -73,7 +73,7 @@ Try this invalid input in a terminal. `ochre check` accepts the call because the
 
 ```ochre runtime-error {"diagnostic":"cannot parse `many` as Int"}
 fn main() {
-    println(int("many"))
+    say(int("many"))
 }
 ```
 
@@ -86,7 +86,7 @@ fn main() {
     let ids: List<Int> = []
     let updated = push(ids, 101)
     let more = push(updated, 102)
-    println("ids={ids}, more={more}")
+    say("ids={ids}, more={more}")
 }
 ```
 
@@ -138,7 +138,7 @@ fn main() {
     let tax_rate: Float = 0.08
     let dollars = float(price_cents) / 100.0
     let total = dollars * (1.0 + tax_rate)
-    println("Subtotal: ${dollars}, Total: ${total}")
+    say("Subtotal: ${dollars}, Total: ${total}")
 }
 ```
 

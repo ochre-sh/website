@@ -14,14 +14,14 @@ Ochre has three execution paths: the CLI bytecode VM used by `ochre run`, the su
 
 | Feature | Bytecode VM (`ochre run`) | Cranelift AOT (`ochre build`) | WASM Playground (`ochre-wasm`) |
 | :--- | :---: | :---: | :---: |
-| `Int`, `Float`, `Bool`, `Str` literals | Supported | Supported | Supported |
+| `Int`, `Float`, `Bool`, `String` literals | Supported | Supported | Supported |
 | Raw strings (`'...'`) | Supported | Supported | Supported |
 | String interpolation (`"{expr}"`) | Supported | Not supported | Supported |
 | `let` / `var` | Supported | For supported values | Supported |
 | Functions & recursion | Supported | Supported | Supported |
 | `if` / `else`, `while`, `for i in a..b` | Supported | Supported | Supported |
 | Short-circuit `&&` / `\|\|` | Supported | Supported | Supported |
-| `print` / `println` | Supported | For supported primitive values | Supported |
+| `print` / `say` | Supported | For supported primitive values | Supported |
 | `List<T>`, `Map<K, V>` & nested CoW | Supported | Not supported | Supported |
 | `struct`, `enum`, `impl`, `match` | Supported | Not supported | Supported |
 | Closures & `map` / `filter` / `reduce` | Supported | Not supported | Supported |

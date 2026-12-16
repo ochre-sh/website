@@ -19,8 +19,8 @@ fn main() {
     let name = "Ochre"
     let a = 6
     let b = 7
-    println("{name}: {a} * {b} = {a * b}")
-    println("Escaped braces: \{not interpolated\}")
+    say("{name}: {a} * {b} = {a * b}")
+    say("Escaped braces: \{not interpolated\}")
 }
 ```
 
@@ -41,8 +41,8 @@ Single-quoted strings `'...'` leave backslashes and braces as typed. That helps 
 fn main() {
     let payload = '{"service": "billing", "port": 8080}'
     let windows_path = 'C:\Users\ada\ochre'
-    println(payload)
-    println(windows_path)
+    say(payload)
+    say(windows_path)
 }
 ```
 
@@ -63,8 +63,8 @@ fn main() {
     let cleaned = trim(raw)
     let parts = split(cleaned, ", ")
     let has_ochre = contains(cleaned, "ochre")
-    println("count={len(parts)}, has_ochre={has_ochre}")
-    println("first=" + parts[0])
+    say("count={len(parts)}, has_ochre={has_ochre}")
+    say("first=" + parts[0])
 }
 ```
 
@@ -80,8 +80,8 @@ first=rust
 Both the bytecode VM and Cranelift native AOT backend evaluate `&&` and `||` with **short-circuit semantics**: the right-hand side is never evaluated when the left-hand side already determines the result.
 
 ```ochre runnable {"stdout":"evaluated C\na=false, b=true, c=true\n"}
-fn check_expensive(tag: Str) -> Bool {
-    println("evaluated {tag}")
+fn check_expensive(tag: String) -> Bool {
+    say("evaluated {tag}")
     return true
 }
 
@@ -89,7 +89,7 @@ fn main() {
     let a = false && check_expensive("A")
     let b = true || check_expensive("B")
     let c = true && check_expensive("C")
-    println("a={a}, b={b}, c={c}")
+    say("a={a}, b={b}, c={c}")
 }
 ```
 
@@ -102,7 +102,7 @@ a=false, b=true, c=true
 
 ## Common Mistake: Using `len()` on a Non-Collection
 
-`len()` only accepts `Str`, `List<T>`, or `Map<K, V>`. Calling `len()` on an `Int` is caught at compile time:
+`len()` only accepts `String`, `List<T>`, or `Map<K, V>`. Calling `len()` on an `Int` is caught at compile time:
 
 ```ochre error {"diagnostic":"`len` expects `Str`, `List`, or `Map`, found `Int`"}
 fn main() {
@@ -110,7 +110,7 @@ fn main() {
 }
 ```
 
-The compiler reports: `'len' expects 'Str', 'List', or 'Map', found 'Int'`. Convert with `len(str(12345))` if you want the digit count.
+The compiler reports: `'len' expects 'String', 'List', or 'Map', found 'Int'`. Convert with `len(str(12345))` if you want the digit count.
 
 ## Exercise
 
@@ -123,7 +123,7 @@ Take the string `"  alpha:beta:gamma  "`, trim whitespace, split on `":"`, and p
 fn main() {
     let input = "  alpha:beta:gamma  "
     let parts = split(trim(input), ":")
-    println("count={len(parts)}, second={parts[1]}")
+    say("count={len(parts)}, second={parts[1]}")
 }
 ```
 

@@ -10,6 +10,10 @@ status: stable-alpha
 
 All Ochre tools live inside a single executable (`ochre`). Check your installed version with `ochre --version`.
 
+## Project commands
+
+Run `ochre check` and `ochre run` inside a project to use its entry. Use `ochre deps` to install direct dependencies and `ochre deps --update` to refresh compatible versions. See [remote packages](/docs/guides/packages).
+
 ## Running Programs
 
 ```bash
@@ -28,7 +32,7 @@ Save the following as `args.och`. Run `ochre run args.och -- -2 --verbose`. The 
 ```ochre cli {"args":["-2","--verbose"],"stdout":"-2\n--verbose\n"}
 fn main() {
     for arg in args() {
-        println(arg)
+        say(arg)
     }
 }
 ```

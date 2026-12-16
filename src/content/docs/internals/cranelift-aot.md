@@ -12,7 +12,7 @@ status: experimental
 
 ## Lowering Pipeline
 
-1. **Function Declaration:** Each Ochre `fn` is declared in an `ObjectModule` with native Cranelift types (`Int` → `I64`, `Float` → `F64`, `Bool` → `I8`, `Str` → pointer-sized `I64`/`I32`). `fn main()` is exported as `ochre_main`.
+1. **Function Declaration:** Each Ochre `fn` is declared in an `ObjectModule` with native Cranelift types (`Int` → `I64`, `Float` → `F64`, `Bool` → `I8`, `String` → pointer-sized `I64`/`I32`). `fn main()` is exported as `ochre_main`.
 2. **SSA Construction (`FunctionBuilder`):** Local variables (`let`/`var`) are mapped to Cranelift `Variable`s, which Cranelift automatically converts to SSA form with phi nodes (block parameters).
 3. **Short-Circuit Logical Lowering:** `BinaryOp::And` and `BinaryOp::Or` create `rhs_blk` and `merge_blk` (with an `I8` block parameter). `brif` branches directly to `merge_blk` with `0` (for `false && ...`) or `1` (for `true || ...`), ensuring the right-hand operand is never evaluated when short-circuited.
 4. **Control Flow:** `if`/`else`, `while`, and `for i in start..end` lower to explicit basic blocks (`header`, `body`, `step`, `exit`), with a loop stack tracking `break` and `continue` jump targets.

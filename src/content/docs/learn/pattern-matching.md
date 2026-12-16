@@ -15,7 +15,7 @@ A status message should say “not found” for 404 and still have an answer for
 Match integers, booleans, or strings, and use `_` as a catch-all arm:
 
 ```ochre runnable {"stdout":"ok\nnot found\nother\n"}
-fn status_category(code: Int) -> Str {
+fn status_category(code: Int) -> String {
     return match code {
         200 => "ok",
         201 => "created",
@@ -26,9 +26,9 @@ fn status_category(code: Int) -> Str {
 }
 
 fn main() {
-    println(status_category(200))
-    println(status_category(404))
-    println(status_category(418))
+    say(status_category(200))
+    say(status_category(404))
+    say(status_category(418))
 }
 ```
 
@@ -52,7 +52,7 @@ enum LogLevel {
     Error,
 }
 
-fn prefix(lvl: LogLevel) -> Str {
+fn prefix(lvl: LogLevel) -> String {
     return match lvl {
         LogLevel.Debug => "[DBG]",
         LogLevel.Info => "[INF]",
@@ -62,8 +62,8 @@ fn prefix(lvl: LogLevel) -> Str {
 }
 
 fn main() {
-    println("{prefix(LogLevel.Info)} server booted")
-    println("{prefix(LogLevel.Error)} timeout")
+    say("{prefix(LogLevel.Info)} server booted")
+    say("{prefix(LogLevel.Error)} timeout")
 }
 ```
 
@@ -85,7 +85,7 @@ enum Color {
     Blue,
 }
 
-fn label(c: Color) -> Str {
+fn label(c: Color) -> String {
     return match c {
         Color.Red => "red",
         Color.Green => "green",
@@ -97,7 +97,7 @@ The compiler immediately reports: `non-exhaustive 'match' on enum 'Color': missi
 
 ## Exercise
 
-Create an enum `Command` with `Ping`, `Echo(Str)`, and `Quit`. Write a `run_cmd(c: Command) -> Str` function using `match` and test all three variants in `main()`.
+Create an enum `Command` with `Ping`, `Echo(String)`, and `Quit`. Write a `run_cmd(c: Command) -> String` function using `match` and test all three variants in `main()`.
 
 <details>
 <summary>Show Solution</summary>
@@ -105,11 +105,11 @@ Create an enum `Command` with `Ping`, `Echo(Str)`, and `Quit`. Write a `run_cmd(
 ```ochre runnable {"stdout":"pong\nhello ochre\nbye\n"}
 enum Command {
     Ping,
-    Echo(Str),
+    Echo(String),
     Quit,
 }
 
-fn run_cmd(c: Command) -> Str {
+fn run_cmd(c: Command) -> String {
     return match c {
         Command.Ping => "pong",
         Command.Echo(msg) => msg,
@@ -118,9 +118,9 @@ fn run_cmd(c: Command) -> Str {
 }
 
 fn main() {
-    println(run_cmd(Command.Ping))
-    println(run_cmd(Command.Echo("hello ochre")))
-    println(run_cmd(Command.Quit))
+    say(run_cmd(Command.Ping))
+    say(run_cmd(Command.Echo("hello ochre")))
+    say(run_cmd(Command.Quit))
 }
 ```
 

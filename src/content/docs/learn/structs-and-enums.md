@@ -10,9 +10,20 @@ status: stable-alpha
 
 Use a struct when a value needs several things at once, such as both the width and height of a rectangle. Use an enum when it must be one of several things, such as an order that is pending, shipped, or delivered. A variant can hold extra details relevant to that particular state.
 
+## Give a field a default
+
+```ochre runnable {"stdout":"Member\n"}
+struct Member { name: String, role: String = "Member" }
+let name = "Ama"
+let person = Member { name }
+say(person.role)
+```
+
+The local variable supplies the name. Set `role: "Lead"` in the constructor to override the default.
+
 ## Group related values in a struct
 
-Define the fields and their types once, then supply each field when you create a value. Use a dot to read one field.
+Define the fields and their types once, then supply each required field when you create a value. Use a dot to read one field.
 
 ```ochre runnable {"stdout":"Width: 8\n"}
 struct Rect {
@@ -22,7 +33,7 @@ struct Rect {
 
 fn main() {
     let wall = Rect { width: 8, height: 5 }
-    println("Width: {wall.width}")
+    say("Width: {wall.width}")
 }
 ```
 
@@ -51,8 +62,8 @@ impl Rect {
 fn main() {
     let r = Rect { width: 8, height: 5 }
     let sq = Rect { width: 6, height: 6 }
-    println("area={r.area()}, square={r.is_square()}")
-    println("sq area={sq.area()}, square={sq.is_square()}")
+    say("area={r.area()}, square={r.is_square()}")
+    say("sq area={sq.area()}, square={sq.is_square()}")
 }
 ```
 
@@ -69,7 +80,7 @@ Just like collections, mutating a struct field requires the owning variable to b
 
 ```ochre runnable {"stdout":"now=5, start=0\n"}
 struct Counter {
-    label: Str,
+    label: String,
     count: Int,
 }
 
@@ -77,7 +88,7 @@ fn main() {
     var c = Counter { label: "hits", count: 0 }
     let start = c
     c.count += 5
-    println("now={c.count}, start={start.count}")
+    say("now={c.count}, start={start.count}")
 }
 ```
 
@@ -95,13 +106,13 @@ An `enum` sets out the possible variants. Use a plain variant such as `Pending` 
 enum Payment {
     Pending,
     Paid(Int),
-    Failed(Str),
+    Failed(String),
 }
 
 fn main() {
-    println(Payment.Pending)
-    println(Payment.Paid(4900))
-    println(Payment.Failed("card declined"))
+    say(Payment.Pending)
+    say(Payment.Paid(4900))
+    say(Payment.Failed("card declined"))
 }
 ```
 
@@ -111,7 +122,7 @@ The output prints each variant name and, when present, its payload. In the [next
 
 ```ochre error {"diagnostic":"missing field `age` in struct `User`"}
 struct User {
-    name: Str,
+    name: String,
     age: Int,
 }
 

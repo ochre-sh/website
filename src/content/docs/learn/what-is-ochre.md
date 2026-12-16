@@ -18,11 +18,11 @@ Press **Run**. Then press **Edit**, change the word `Ochre`, and run it again. Y
 
 ```ochre runnable {"stdout":"Hello, Ochre!\n"}
 fn main() {
-    println("Hello, Ochre!")
+    say("Hello, Ochre!")
 }
 ```
 
-Expected output: `Hello, Ochre!`. `main` is where this program starts; `println` prints a line and moves to the next one.
+Expected output: `Hello, Ochre!`. `main` is where this program starts; `say` prints a line and moves to the next one.
 
 ## What to learn next
 

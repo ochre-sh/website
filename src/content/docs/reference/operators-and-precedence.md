@@ -17,9 +17,9 @@ Operators are listed from **highest precedence** (tightest binding) to **lowest 
 | 1 | `(...)`, `f(...)`, `a.b`, `a[i]`, `e?` | Grouping, call, field access, indexing, try propagation | Left-to-right |
 | 2 | `-x`, `!x` | Unary negation (`Int`/`Float`), logical NOT (`Bool`) | Right-to-left |
 | 3 | `*`, `/`, `%` | Multiplication, division, remainder | Left-to-right |
-| 4 | `+`, `-` | Addition / `Str` concatenation, subtraction | Left-to-right |
+| 4 | `+`, `-` | Addition / `String` concatenation, subtraction | Left-to-right |
 | 5 | `..` | Exclusive integer range (`start..end`) | Non-associative |
-| 6 | `<`, `<=`, `>`, `>=` | Ordering comparison (`Int`, `Float`, `Str`) | Left-to-right |
+| 6 | `<`, `<=`, `>`, `>=` | Ordering comparison (`Int`, `Float`, `String`) | Left-to-right |
 | 7 | `==`, `!=` | Equality / inequality (matching types) | Left-to-right |
 | 8 | `&&` | Short-circuit logical AND (`Bool`) | Left-to-right |
 | 9 | `\|\|` | Short-circuit logical OR (`Bool`) | Left-to-right |
@@ -29,7 +29,7 @@ Operators are listed from **highest precedence** (tightest binding) to **lowest 
 ## Operator Rules
 
 - **No implicit numeric coercion:** `Int + Float` is a compile-time error. Use `float(a) + b` or `a + int(b)`.
-- **String concatenation:** `+` concatenates `Str + Str`, returning `Str`.
+- **String concatenation:** `+` concatenates `String + String`, returning `String`.
 - **Short-circuit behavior:** The right-hand operand is skipped when the left-hand side determines the result across VM, Cranelift AOT, and WASM.
 - **Compound assignments (`+=`, `-=`, `*=`, `/=`):** Valid on `Int` and `Float` targets (including nested `var` indices/fields like `rows[i][j] += 5`). Tested nested list/field writes evaluate each object and index expression on the left-hand side once. Compound assignment on `Map` indexing (`m[k] += n`) is rejected at compile time because map lookup yields an `Option` (`V?`); update explicitly with `m[k] = (m[k] ?? default) + n`.
 
@@ -38,7 +38,7 @@ fn main() {
     let a = (1 + 2) * 3
     let b = 1 + 2 * 3
     let c = 10 - (4 - 1)
-    println("a={a}, b={b}, c={c}")
+    say("a={a}, b={b}, c={c}")
 }
 ```
 

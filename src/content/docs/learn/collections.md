@@ -10,6 +10,18 @@ status: stable-alpha
 
 Choose a list when position matters, such as each person on a roster. Choose a map when you know the key, such as a team member’s name. `List<T>` names the element type, and `Map<K, V>` names the key and value types.
 
+## Number and transform names
+
+```ochre runnable {"stdout":"1. ama\n2. kofi\n"}
+let team = ["Ama", "Kofi"]
+let labels = team.map(name => name.lower())
+for index, label in labels {
+    say("{index + 1}. {label}")
+}
+```
+
+Positions start at zero. Add one for display.
+
 ## Lists (`List<T>`)
 
 Create lists with `[...]`, append with `push(list, elem)` (which returns a new list), and index from zero with `xs[i]`. Keep the index between `0` and `len(xs) - 1`; an out-of-bounds index is a runtime error, not a missing Option.
@@ -18,8 +30,8 @@ Create lists with `[...]`, append with `push(list, elem)` (which returns a new l
 fn main() {
     let primes = [2, 3, 5, 7]
     let more = push(primes, 11)
-    println("primes={primes} (len={len(primes)})")
-    println("more={more}, contains 11? {contains(more, 11)}")
+    say("primes={primes} (len={len(primes)})")
+    say("more={more}, contains 11? {contains(more, 11)}")
 }
 ```
 
@@ -43,8 +55,8 @@ fn main() {
     let unknown = scores["guest"] ?? -1
 
     let has_grace = contains(scores, "grace")
-    println("ada={ada}, unknown={unknown}")
-    println("keys={keys(scores)}, has grace? {has_grace}")
+    say("ada={ada}, unknown={unknown}")
+    say("keys={keys(scores)}, has grace? {has_grace}")
 }
 ```
 
@@ -55,7 +67,7 @@ ada=98, unknown=-1
 keys=[ada, grace, linus], has grace? true
 ```
 
-> [!NOTE] Alpha.4 map keys
+> [!NOTE] Alpha.8 map keys
 > In examples that call `keys()`, use a string-keyed map. With integer keys the checker and VM disagree about the element type. See [Current limitations](/docs/reference/limitations).
 
 ## Higher-Order Transforms: `map`, `filter`, `reduce`
@@ -69,8 +81,8 @@ fn main() {
     let big = filter(squares, (n) => n > 10)
     let total = reduce(big, 0, (acc, n) => acc + n)
 
-    println("squares={squares}")
-    println("big={big}, total={total}")
+    say("squares={squares}")
+    say("big={big}, total={total}")
 }
 ```
 
@@ -91,8 +103,8 @@ fn main() {
     let before = grid
     grid[0][1] = 7
     grid[1][0] += 10
-    println("grid={grid}")
-    println("before={before}")
+    say("grid={grid}")
+    say("before={before}")
 }
 ```
 
@@ -140,7 +152,7 @@ fn main() {
     let eligible = filter(prices, (p) => p >= 10)
     let with_shipping = map(eligible, (p) => p + 2)
     let total = reduce(with_shipping, 0, (acc, p) => acc + p)
-    println("eligible={eligible}, total={total}")
+    say("eligible={eligible}, total={total}")
 }
 ```
 

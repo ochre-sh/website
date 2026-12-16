@@ -4,70 +4,35 @@ section: learn
 slug: installation-and-first-program
 order: 3
 eyebrow: Learn · 03
-description: Install Ochre v0.1.0-alpha.7 with fail-closed SHA-256 verification, verify your installation, and run your first .och program.
+description: Build the recommended alpha.8 CLI and run your first script or project.
 status: stable-alpha
 ---
 
-Use this chapter when you want to work with local files or run Ochre outside the browser. If you just want to try the syntax, start with the [five-minute tour](/docs/learn/five-minute-tour).
+**Start with alpha.8.** Try the [tour](/docs/learn/five-minute-tour) without installing anything. Already using an earlier version? Read the [migration guide](/docs/learn/migrate).
 
-## Installing Ochre
+## Install the development build
 
-The installers download a release binary and verify it using the release's `SHA256SUMS.txt`. They stop rather than install an archive they cannot verify. Set `OCHRE_VERSION` to pin a release; the pinned examples on this page use alpha.7.
+Use the alpha.8 source checkout with Rust and Cargo installed. From its root, run the following command to install the CLI on your PATH. The public installer may still deliver an older binary while alpha.8 is unpublished.
 
-### Linux & macOS
-
-```bash
-# Install the latest release
-curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh
-
-# Or pin a specific version
-curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | OCHRE_VERSION=v0.1.0-alpha.7 sh
-```
-
-### Windows (PowerShell)
-
-```powershell
-# Install the latest release
-irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
-
-# Or pin a specific version
-$env:OCHRE_VERSION="v0.1.0-alpha.7"; irm https://raw.githubusercontent.com/ochre-sh/ochre/main/install.ps1 | iex
-```
-
-### Build from source with Cargo
-
-```bash
-cargo install --git https://github.com/ochre-sh/ochre --tag v0.1.0-alpha.7 ochre-cli
-```
-
-### Verify Your Installation
-
-```bash
+```sh
+cargo install --locked --path crates/ochre-cli --force
 ochre --version
 ```
 
+Expected output
+
 ```text
-ochre 0.1.0-alpha.7
+ochre 0.1.0-alpha.8
 ```
 
-A different version can mean another installation is earlier on PATH. Check `command -v ochre` on Linux/macOS or `Get-Command ochre` in PowerShell. If the command is not found, follow the installer's PATH instructions, open a new terminal, and try again. If the checksum fails, check the pinned tag and retry; do not bypass verification.
+If you see another version, check `command -v ochre` or `Get-Command ochre` in PowerShell.
 
 ## Your First Program
 
-Create a file named `hello.och` (or run it directly below). `fn main()` is the entry point for this example. The braces after it enclose the program body; the braces inside the string insert values into the printed line.
+Save this as `hello.och`. A script can start with a single statement.
 
-```ochre runnable {"stdout":"Hello from Ochre (2026)!\n"}
-fn main() {
-    let language = "Ochre"
-    let year = 2026
-    println("Hello from {language} ({year})!")
-}
-```
-
-### Expected Output
-
-```text
-Hello from Ochre (2026)!
+```ochre runnable {"stdout":"Hello, Ochre!\n"}
+say("Hello, Ochre!")
 ```
 
 Run it from your terminal:
@@ -88,7 +53,9 @@ For multi-file projects, use `ochre init` to create a starter layout with `ochre
 
 ```bash
 ochre init my-app
-ochre my-app/src/main.och
+cd my-app
+ochre check
+ochre run
 ```
 
 ## Essential Everyday Commands
@@ -98,12 +65,12 @@ ochre my-app/src/main.och
 | `ochre app.och` | Type-check and run on the bytecode VM |
 | `ochre check app.och` | Syntax and type-check without executing |
 | `ochre fmt -w app.och` | Format code in place (preserves comments & raw strings) |
-| `ochre test` | Discover and run all `fn test_*()` functions |
+| `ochre test` | Discover and run named tests and `fn test_*()` functions |
 | `ochre repl` | Start an interactive session |
 
 ## Common mistake: a misspelled function
 
-If the file runs in the browser but not the CLI, start with `ochre check hello.och` and read the first diagnostic. For example, `print_line` is not the name of the printing built-in; use `println`:
+If the file runs in the browser but not the CLI, start with `ochre check hello.och` and read the first diagnostic. For example, `print_line` is not the name of the printing built-in; use `say`:
 
 ```ochre error {"diagnostic":"undefined identifier `print_line`"}
 fn main() {
@@ -125,7 +92,7 @@ Write a program that stores your favorite language and a rating (`1` to `10`) in
 fn main() {
     let lang = "Ochre"
     let rating = 10
-    println("Trying {lang} — rating: {rating}/10")
+    say("Trying {lang} — rating: {rating}/10")
 }
 ```
 

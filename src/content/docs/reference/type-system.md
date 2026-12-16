@@ -17,10 +17,10 @@ Ochre normally checks types before execution or code generation. See [Known Issu
 | `Int` | 64-bit signed integer |
 | `Float` | 64-bit IEEE-754 floating-point number |
 | `Bool` | Boolean (`true` / `false`) |
-| `Str` | UTF-8 string |
+| `String` | UTF-8 string |
 | `Void` | Unit type for statements / functions without a return value |
 | `List<T>` | Homogeneous Copy-on-Write dynamic array |
-| `Map<K, V>` | Homogeneous Copy-on-Write ordered map; indexing returns `V?`; keys are stored as strings at runtime and `keys(m)` returns `List<Str>` |
+| `Map<K, V>` | Homogeneous Copy-on-Write ordered map; indexing returns `V?`; keys are stored as strings at runtime and `keys(m)` returns `List<String>` |
 | `T?` | `Option<T>` (`Some(T)` or `None`) |
 | `T!E` | `Result<T, E>` (`Ok(T)` or `Err(E)`) |
 | `Task<T>` | Handle returned by `spawn { ... }`; `join(task)` yields `T` |
@@ -34,8 +34,8 @@ Ochre normally checks types before execution or code generation. See [Known Issu
 Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `contains`, `keys`, `channel`, `send`, `recv`, `close`, `join`, `http_serve`, `int`, `float`) use inference variables and invariant generic unification to enforce relationships between arguments and results:
 
 - A list element must match the list type, even through aliases (`let f = push; f([1, 2], "x")`) or empty lists (`let xs: List<Int> = []; push(xs, "x")`).
-- Unannotated `channel()` bindings specialize invariantly on first constraint; aliasing the same channel as both `Channel<Int>` and `Channel<Str>` is rejected at compile time.
-- `keys(map)` always returns `List<Str>`, matching the runtime stringified map key representation.
+- Unannotated `channel()` bindings specialize invariantly on first constraint; aliasing the same channel as both `Channel<Int>` and `Channel<String>` is rejected at compile time.
+- `keys(map)` always returns `List<String>`, matching the runtime stringified map key representation.
 - Compound assignment (`+=`, `-=`, `*=`, `/=`) on `Map` indexing is rejected at compile time because map indexing yields `V?`; update explicitly with `m[k] = (m[k] ?? default) + delta`.
 
 ## Control Flow, Closures & `Task<T>` Inference
@@ -44,7 +44,7 @@ Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `conta
 2. **Closures:** Both annotated (`(x: Int) -> Int => { return x + 1 }`) and unannotated closures support explicit `return` statements and capture outer variables **by value**.
 3. **Task propagation (`?`):** Using `?` inside `spawn { ... }` contributes its propagated `Option` or `Result` type to the task's inferred `Task<T>`. Propagating a `Result` or `Option` into an incompatible `Task<T>` is rejected at compile time.
 4. **Loop isolation:** `spawn` blocks and closures establish independent control-flow boundaries; `break` and `continue` cannot target loops outside the task or closure.
-5. **Pattern matching exhaustiveness:** All `Enum`, `Option`, and `Result` matches, as well as any value-producing match on `Bool`, `Int`, `Str`, or other types, must be exhaustive (`true`/`false` for `Bool`, all variants for enums, or a `_` wildcard arm).
+5. **Pattern matching exhaustiveness:** All `Enum`, `Option`, and `Result` matches, as well as any value-producing match on `Bool`, `Int`, `String`, or other types, must be exhaustive (`true`/`false` for `Bool`, all variants for enums, or a `_` wildcard arm).
 6. **Entrypoints (`fn main`):** `main` takes no parameters (use `args()` for CLI arguments) and must return `Void` or a `Result` (`T!E`). In the CLI VM, returning `Err(e)` prints `Error: <e>` to stderr and exits with status `1`.
 
 ## Deep Immutability (`let` vs `var`)
@@ -55,4 +55,4 @@ Polymorphic built-in functions (`push`, `map`, `filter`, `reduce`, `len`, `conta
 
 ## Dynamic JSON Boundary (`json_parse`)
 
-Because JSON schemas are not known at compile time, `json_parse(raw: Str)` returns `Any!Str`. When unwrapped (`let data = json_parse(raw) ?? #{}`), dynamic JSON values can be indexed. Do not treat an annotation on a dynamic value as schema validation; check that the data has the shape your application expects.
+Because JSON schemas are not known at compile time, `json_parse(raw: String)` returns `Any!String`. When unwrapped (`let data = json_parse(raw) ?? #{}`), dynamic JSON values can be indexed. Do not treat an annotation on a dynamic value as schema validation; check that the data has the shape your application expects.
