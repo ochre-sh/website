@@ -53,17 +53,30 @@ from "@staff" import size
 say(size())
 ```
 
-## Install from Ochre Packages
+## Install an official package
 
-Browse [Ochre Packages](https://packages.ochrelang.org) to find published libraries. Anyone can download a published release without signing in.
-
-On a package page, copy the install command and run it from your project directory. For example, if the team library were published as `elorm/team`, you could use this command in a fresh project.
+[slug](https://packages.ochrelang.org/package/slug) turns a title into a short URL segment. You can install it without an account. Start in a fresh directory with the alpha.8 CLI.
 
 ```sh
-ochre add elorm/team --as staff --version '^1'
+ochre init journal
+cd journal
+ochre add slug
 ```
 
-The `--as staff` option lets you keep using `import "@staff"` even if the published name differs. Choose another alias if your project already uses `staff`. The version range `^1` accepts compatible 1.x releases.
+Replace the contents of `src/main.och` with the following.
+
+```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n[dependencies]\nslug={path='lib/slug.och'}\n","lib/slug.och":"export fn make(title: String) -> String {\n    var result = \"\"\n    var gap = false\n    for ch in split(title, \"\") {\n        if ch != \"\" && contains(\"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\", ch) {\n            if gap {\n                result = result + \"-\"\n            }\n            result = result + ch.lower()\n            gap = false\n        } else {\n            gap = result != \"\"\n        }\n    }\n    return result\n}\n\nexport fn is_valid(value: String) => value != \"\" && make(value) == value\n"},"stdout":"hello-ochre-8\ntrue\n"}
+import "@slug"
+
+say(slug.make("Hello, Ochre 8!"))
+say(slug.is_valid("hello-ochre-8"))
+```
+
+Run `ochre run`. The first line prints `hello-ochre-8` and the second prints `true`.
+
+The package keeps ASCII letters and digits, converts letters to lowercase and joins words with a hyphen. A title with no ASCII letters or digits produces an empty string. Check for empty results and duplicates before saving URLs.
+
+For a shorter call, use `from "@slug" import make` and call `make("Hello, Ochre 8!")`. If a project already uses the name `slug`, install with `ochre add slug --as urls --version '^1'` and call `urls.make` after `import "@urls"`. The version range `^1` accepts compatible 1.x releases.
 
 ## Keep builds consistent
 
@@ -73,7 +86,7 @@ Commit `ochre.toml` and `ochre.lock` together. The manifest records what you ask
 | --- | --- |
 | Install dependencies after cloning a project | `ochre deps` |
 | Refresh compatible releases | `ochre update` |
-| Remove a dependency after deleting its imports | `ochre remove staff` |
+| Remove a dependency after deleting its imports | `ochre remove slug` |
 
 Review the lockfile changes and run your tests after an update. Ochre selects one version of each package for the whole project. If two libraries require incompatible versions, choose releases that agree on a version range. Renaming an import won't resolve a version conflict.
 
@@ -89,7 +102,7 @@ ochre publish --dry-run
 
 This lists the files without uploading anything. Ochre includes the entry file, Ochre sources under `src/` and standard README, license and changelog files. To include extra files, add `include = ["assets/"]` under `[package]`. Check the list for private files before publishing.
 
-Once publishing opens, sign in with GitHub, request publisher approval and create a CLI token in your dashboard. Run `ochre login` and supply the token, then run `ochre publish`.
+Sign in with GitHub on the [publisher dashboard](https://packages.ochrelang.org/dashboard), request publisher approval and create a CLI token in your dashboard. Run `ochre login` and supply the token, then run `ochre publish`.
 
 Each release is permanent. If a release is broken, use `ochre yank elorm/team@1.0.0` with your own package name and version. Existing locked projects can still install it. New installs skip it. Publish your fix with a higher version number.
 
