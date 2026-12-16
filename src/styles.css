@@ -980,6 +980,11 @@ a {
   color: #d4d4dc;
 }
 
+.install-strip code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Footer */
 .footer {
   border-top: 1px solid var(--border);
