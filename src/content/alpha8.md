@@ -4,7 +4,7 @@ section: learn
 slug: alpha-8
 order: 1.5
 eyebrow: Learn · Preview
-description: Build a team roster with say, String, field defaults, indexed loops, expression functions, methods and named tests.
+description: Build a team roster with say, String, field defaults, indexed loops, expression functions, methods, tests, files and local packages.
 status: experimental
 ---
 
@@ -98,3 +98,72 @@ test "ignore spaces and case" {
 ## Choose a target
 
 Use the VM or this preview playground for lists and structs. The native compiler supports `String`, `say`, expression functions and indexed ranges within its primitive subset. Run named tests with the CLI.
+
+## Fix an assignment
+
+If you type `conut = 3` after declaring `var count = 2`, Ochre suggests `count`. If you meant to create a new variable, declare it with `var`. Try **Fix a typo** in the preview playground.
+
+## Save a roster
+
+The preview playground keeps files in memory for one run. The CLI uses real UTF-8 files relative to the working directory. Try this in an empty directory because `write_file` replaces any existing file of the same name.
+
+```ochre runnable {"stdout":"1. Ama\n2. Kofi\n"}
+write_file("roster-demo.txt", "Ama\n")
+append_file("roster-demo.txt", "Kofi\n")
+match read_lines("roster-demo.txt") {
+    Ok(names) => {
+        for index, name in names {
+            say("{index + 1}. {name}")
+        }
+    },
+    Err(message) => say(message),
+}
+```
+
+`append_file` creates a missing file and adds exactly the text you pass, including any newline you supply. Both writes return `Void!String`. This short example checks only the read. In a real script, match each write result and stop on `Err` before continuing. `read_lines` returns `List<String>!String`, removes LF and CRLF endings and preserves blank lines. Use `read_file` for the full text.
+
+## Import a module
+
+Run the remaining examples with the preview CLI. The playground runs a single source file. In a new directory, save this helper as `team.och`.
+
+```ochre check {}
+fn member_count() => 3
+```
+
+Save the caller as `main.och` and run `ochre main.och`. Imports are relative to the importing file. An exact file named `team` wins over `team.och`. Explicit `import "team.och"` still works.
+
+```ochre cli {"files":{"team.och":"fn member_count() => 3\n"},"stdout":"3\n"}
+import "team"
+say(member_count())
+```
+
+## Use a local package
+
+Create `ochre.toml` next to those two files. In a project made with `ochre init`, keep the existing entry and put the dependency under the existing dependencies heading.
+
+```toml
+[package]
+name = "roster"
+version = "0.1.0"
+entry = "main.och"
+
+[dependencies]
+people = { path = "team.och" }
+```
+
+Replace the caller with this version. The alias selects a file or a directory containing its own manifest and entry. Dependency paths start at the manifest directory. Imported names share one scope. A literal file called `@people` still takes priority.
+
+```ochre cli {"files":{"ochre.toml":"[package]\nentry='main.och'\n[dependencies]\npeople={path='team.och'}\n","team.och":"fn member_count() => 3\n"},"stdout":"3\n"}
+import "@people"
+say(member_count())
+```
+
+From the project directory, run these commands in order.
+
+```sh
+ochre deps
+ochre check
+ochre run
+```
+
+The first lists and validates direct dependency paths. The next two check and run the nearest manifest’s entry. You should see `3`. Edit the dependency table to add or remove local paths. This preview has no registry, remote downloads, lockfile or version solver. Existing commands such as `ochre run main.och` still work without a manifest.

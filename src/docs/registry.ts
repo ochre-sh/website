@@ -15,6 +15,10 @@ const sources = Object.values(RAW_MODULES);
 if (previewAlpha8) {
   sources.push(previewGuide);
   const tips: Record<string, [string, string]> = {
+    "modules-and-imports": ["Import a module", "Omit .och or import a local package by alias."],
+    cli: ["Use a local package", "Check your project entry and inspect local dependencies."],
+    diagnostics: ["Fix an assignment", "Get spelling help when assigning to an unknown name."],
+    stdlib: ["Save a roster", "Read lines and append UTF-8 text."],
     "five-minute-tour": ["Print a line", "Use say instead of println for the same output."],
     "variables-mutability-and-types": ["Give members a default role", "String is an alias for Str."],
     "structs-and-enums": ["Give members a default role", "Supply a field default once, then override it per instance."],

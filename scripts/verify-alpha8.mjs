@@ -1,30 +1,29 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { extractBlocks, parseMetadata } from "./verify-docs-examples.mjs";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { initSync, run_ochre } from "../.alpha8/wasm/ochre_wasm.js";
+import { extractBlocks, parseMetadata, verifyExample } from "./verify-docs-examples.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
 const guide = readFileSync(new URL("../src/content/alpha8.md", import.meta.url), "utf8");
 const blocks = extractBlocks(guide);
-assert.equal(blocks.length, 7);
-const dir = mkdtempSync(join(tmpdir(), "ochre-guide-"));
-try {
-  for (const block of blocks) {
-    const { mode, meta } = parseMetadata(block.info);
-    const file = join(dir, meta.filename ?? "example.och");
-    writeFileSync(file, block.code);
-    const output = execFileSync(process.env.OCHRE_BIN || "../ochre/target/release/ochre",
-      mode === "test" ? ["test", file] : [file], { encoding: "utf8" });
-    if (mode === "test") assert.ok(output.includes(meta.diagnostic));
-    else assert.equal(output, meta.stdout);
-  }
-  console.log("PASS: preview guide examples and named test on the CLI");
-} finally {
-  rmSync(dir, { recursive: true, force: true });
+assert.equal(blocks.length, 11);
+initSync({ module: readFileSync(new URL("../.alpha8/wasm/ochre_wasm_bg.wasm", import.meta.url)) });
+const wasm = {
+  check(code, expected) {
+    const result = JSON.parse(run_ochre(code));
+    assert.ok(result.ok, result.error);
+    assert.equal(result.output, expected);
+  },
+};
+for (const block of blocks) {
+  const { mode, meta } = parseMetadata(block.info);
+  await verifyExample(resolve(process.env.OCHRE_BIN || "../ochre/target/release/ochre"),
+    block.code, mode, meta, process.env, wasm);
 }
+assert.match(JSON.parse(run_ochre('say(read_file("roster-demo.txt"))')).output, /^Err/);
+console.log("PASS: preview guide CLI, WASM, local imports and file isolation");
 
 const server = await createServer({ mode: "alpha8", server: { host: "127.0.0.1", port: 0 } });
 let browser;

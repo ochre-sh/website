@@ -337,7 +337,7 @@ class WasmVerifier {
   }
 }
 
-async function verifyExample(command, code, mode, meta, baseEnv, wasm) {
+export async function verifyExample(command, code, mode, meta, baseEnv, wasm) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "ochre-docs-verify-"));
   try {
     const write = (filename, content) => {
