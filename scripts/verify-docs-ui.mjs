@@ -248,7 +248,7 @@ try {
   await primary(navPage).getByRole("button", { name: "Install" }).click(wait);
   await primary(navPage).getByRole("button", { name: "✓ Copied" }).waitFor(wait);
   assert.equal(await navPage.evaluate(() => navigator.clipboard.readText()),
-    "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh");
+    "cargo install --path crates/ochre-cli --force");
   const chapterToggle = navPage.locator("button[aria-controls='docs-chapters']");
   await toggle(navPage).focus();
   await navPage.keyboard.press("Space");

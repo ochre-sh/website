@@ -106,10 +106,10 @@ try {
       assert.equal(await stream("Standard output").textContent(), "after stop\n");
 
       await page.getByRole("button", { name: "List copies" }).click(wait);
-      await page.getByRole("button", { name: "First script" }).click(wait);
+      await page.getByRole("button", { name: "Team roster" }).click(wait);
       assert.equal(await editor.inputValue(), 'println("after stop")');
       await page.getByRole("button", { name: "Reset", exact: true }).click(wait);
-      assert.match(await editor.inputValue(), /let team_size = 12/);
+      assert.match(await editor.inputValue(), /struct Member/);
 
       console.log(`PASS: ${layout} (${width}px) preserves stdout, stderr, diagnostics, exit status, phases and Format history`);
     } finally {
