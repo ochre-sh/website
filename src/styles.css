@@ -2405,3 +2405,30 @@ a {
 .pg-lesson a:hover { text-decoration: underline; }
 .pg-actions button:disabled { opacity: .55; cursor: default; }
 .pg-toolbar button:focus-visible { outline: 2px solid var(--ochre-bright); }
+
+.reading-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.reading-tools :is(select, button) {
+  cursor: pointer;
+  background: var(--surface-2);
+  border: 1px solid #38383e;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #d4d4dc;
+  font: 500 .86rem var(--sans);
+}
+
+.reading-tools select { width: 11rem; max-width: 100%; }
+.reading-tools :is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--ochre-bright);
+  border-color: var(--ochre);
+}
+
+.large-text :is(.doc-p, .doc-list, .doc-callout-body) { font-size: 1.14rem; }
+.large-text :is(.doc-code-pre, .doc-code-editor, .doc-output-pre) { font-size: 1rem; }

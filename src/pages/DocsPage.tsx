@@ -225,6 +225,10 @@ function DocArticle({
   onTryCode,
 }: DocsPageProps & { doc: ParsedDoc }) {
   const { prev, next } = getPrevNext(doc);
+  const [largeText, setLargeText] = useState(() => {
+    try { return localStorage.getItem("ochre.largeText") === "true"; }
+    catch { return false; }
+  });
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeHeading, setActiveHeading] = useState<string>(
@@ -430,7 +434,32 @@ function DocArticle({
             <p className="docs-article-lead">{doc.meta.description}</p>
           </header>
 
-          <div className="docs-prose">
+          <div className="reading-tools">
+            {doc.headings.length > 0 && (
+              <select
+                aria-label="Jump to section"
+                value=""
+                onChange={(event) => handleNav(`${doc.path}#${event.target.value}`)}
+              >
+                <option value="" disabled>Jump to section</option>
+                {doc.headings.map((h) => (
+                  <option value={h.id} key={h.id}>{h.level === 3 ? "↳ " : ""}{h.text}</option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              aria-pressed={largeText}
+              onClick={() => {
+                setLargeText(!largeText);
+                try { localStorage.setItem("ochre.largeText", String(!largeText)); }
+                catch { /* Reading controls still work without storage. */ }
+              }}
+            >
+              Larger text
+            </button>
+          </div>
+          <div className={largeText ? "docs-prose large-text" : "docs-prose"}>
             {renderBlocks(
               doc.blocks,
               wasmReady,

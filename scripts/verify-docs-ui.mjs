@@ -53,6 +53,14 @@ try {
 
   const h1 = desktop.getByRole("heading", { level: 1, name: "Five-minute interactive tour" });
   await h1.waitFor(wait);
+  const larger = desktop.getByRole("button", { name: "Larger text" });
+  await larger.click(wait);
+  await desktop.reload({ waitUntil: "domcontentloaded" });
+  await desktop.locator(".docs-prose.large-text").waitFor(wait);
+  await larger.click(wait);
+  await desktop.getByLabel("Jump to section").selectOption({ index: 2 });
+  assert.ok(new URL(desktop.url()).hash);
+  await desktop.goto(base + tour, { waitUntil: "domcontentloaded" });
   const first = desktop.locator(".doc-code-card").first();
   const run = first.getByRole("button", { name: "▶ Run", exact: true });
   await run.click(wait);

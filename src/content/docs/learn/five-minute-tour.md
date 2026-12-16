@@ -8,22 +8,22 @@ description: Run and edit four short programs that build toward a juice order qu
 status: stable-alpha
 ---
 
-You run a juice stand and want to quote a bottle order. Start with one number, then add a discount, a menu lookup and a stock snapshot. Each example runs on its own: **Run** it first, then try the small edit and run it again. **Reset** restores your edit.
+You run a juice stand and want to quote a bottle order. Start with one number, then add a discount, a menu lookup and a stock snapshot. Each example runs on its own: **Run** it first, then try the small edit and run it again. **Reset** restores the original example.
 
 ## 1. Print a price
 
-A `let` gives a value a name. Put `{name}` inside a double-quoted string to insert that value. This keeps the calculation separate from its display.
+A script can start with a single line. `println` writes a line of output. Use `let` to give a value a name. Put `{name}` inside a double-quoted string to insert that value. This keeps the calculation separate from its display.
 
 ```ochre runnable {"stdout":"One bottle: GHS 12\n"}
-fn main() {
-    let bottle_price = 12
-    println("One bottle: GHS {bottle_price}")
-}
+let bottle_price = 12
+println("One bottle: GHS {bottle_price}")
 ```
 
 **Try it:** Change `12` to `15`. The output should change from `One bottle: GHS 12` to `One bottle: GHS 15`.
 
 ## 2. Calculate a quantity discount
+
+The remaining examples group the steps inside `fn main()`. Ochre calls this function automatically.
 
 `var` is for a value you need to change. `if` runs a block only when its condition is true. Here the discount is subtracted from the total, not from the price of each bottle.
 
