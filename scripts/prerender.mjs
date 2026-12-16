@@ -55,14 +55,14 @@ function renderBlocksHtml(blocks) {
           return `<${tag}>${b.items.map((it) => `<li>${renderInlineHtml(it)}</li>`).join("")}</${tag}>`;
         }
         case "table": {
-          const th = b.headers.map((h) => `<th>${renderInlineHtml(h)}</th>`).join("");
+          const th = b.headers.map((h) => `<th scope="col">${renderInlineHtml(h)}</th>`).join("");
           const tr = b.rows
             .map(
               (r) =>
                 `<tr>${r.map((c) => `<td>${renderInlineHtml(c)}</td>`).join("")}</tr>`
             )
             .join("");
-          return `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+          return `<div class="doc-table-wrap" role="region" aria-label="${escapeHtml(b.headers.join(", "))}" tabindex="0"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
         }
         case "callout":
           return `<aside><strong>${escapeHtml(b.title)}:</strong> ${renderInlineHtml(b.body)}</aside>`;

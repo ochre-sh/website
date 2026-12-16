@@ -151,12 +151,18 @@ function renderBlocks(
       }
       case "table":
         return (
-          <div key={idx} className="ref-table-wrap doc-table-wrap">
-            <table className="ref-table">
+          <div
+            key={idx}
+            className="doc-table-wrap"
+            role="region"
+            aria-label={block.headers.join(", ")}
+            tabIndex={0}
+          >
+            <table>
               <thead>
                 <tr>
                   {block.headers.map((h, j) => (
-                    <th key={j}>{renderInline(h, onNavigate)}</th>
+                    <th key={j} scope="col">{renderInline(h, onNavigate)}</th>
                   ))}
                 </tr>
               </thead>

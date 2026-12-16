@@ -1502,65 +1502,6 @@ a {
   color: #ffffff;
 }
 
-/* Standard Library Reference Tables */
-.ref-table {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #07070a;
-  margin-bottom: 12px;
-}
-
-.ref-row {
-  display: grid;
-  grid-template-columns: 205px 125px 1fr;
-  gap: 16px;
-  padding: 11px 16px;
-  border-bottom: 1px solid var(--border);
-  align-items: baseline;
-  font-size: 0.86rem;
-}
-
-.ref-row:last-child {
-  border-bottom: none;
-}
-
-.ref-head {
-  background: #0e0e13;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.ref-sig {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  color: var(--ochre-bright);
-}
-
-.ref-ret {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: #7dd3fc;
-}
-
-.ref-desc {
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-@media (max-width: 720px) {
-  .ref-head {
-    display: none;
-  }
-  .ref-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-}
-
 /* =========================================================
    Ochre Documentation Platform (3-Column + Interactive WASM)
    ========================================================= */
@@ -2075,7 +2016,80 @@ a {
 }
 
 .doc-table-wrap {
-  margin: 6px 0;
+  min-width: 0;
+  max-width: 100%;
+  margin: 12px 0 20px;
+  overflow-x: auto;
+  border: 1px solid #393940;
+  border-radius: 12px;
+  background: var(--surface);
+  scrollbar-color: #575760 var(--surface);
+}
+
+.doc-table-wrap:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 3px;
+}
+
+.doc-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  text-align: left;
+  color: #d6d6de;
+}
+
+.doc-table-wrap :is(th, td) {
+  min-width: 8rem;
+  padding: 14px 18px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.doc-table-wrap :is(th, td) + :is(th, td) {
+  border-left: 1px solid #303037;
+}
+
+.doc-table-wrap th {
+  background: #222127;
+  color: var(--text);
+  font-weight: 650;
+  border-bottom: 2px solid #51402b;
+}
+
+.doc-table-wrap tbody tr + tr {
+  border-top: 1px solid #35353c;
+}
+
+.doc-table-wrap tbody tr:nth-child(even) {
+  background: #131317;
+}
+
+.doc-table-wrap tbody tr:hover,
+.doc-table-wrap tbody tr:focus-within {
+  background: #201c17;
+}
+
+.doc-table-wrap td:first-child {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.doc-table-wrap code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--mono);
+  color: var(--ochre-bright);
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .doc-table-wrap :is(th, td) {
+    padding: 12px;
+    min-width: 8.5rem;
+  }
 }
 
 /* Previous / Next Navigation */
