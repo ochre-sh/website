@@ -1,86 +1,98 @@
 ---
-title: Install and update packages
+title: Use and publish packages
 section: guides
 slug: packages
 order: 7
 eyebrow: Guides · 07
-description: Install local and remote modules, choose compatible versions and reproduce builds with ochre.lock.
+description: Add a local dependency, import its functions, and prepare a library to share with other Ochre developers.
 status: experimental
 ---
 
-## Edition 2026 packages in alpha.8
+A package lets you reuse code across projects. In this guide, you'll give a small team library the name `staff` and call `staff.size()` from your app.
 
-Run `ochre init roster` and enter `roster`. New projects set `edition = "2026"` under `[package]`. In `src/team.och`, write `export fn size() => 3`. In `src/main.och`, choose a namespace or import just the names you use.
+## Add a local dependency
 
-```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
-import "team"
-say(team.size())
+Start with the alpha.8 CLI. You can finish this example offline without an account.
+
+```sh
+ochre init roster
+cd roster
 ```
 
-```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
-from "team" import size
+Create `src/team.och` with one public function.
+
+```ochre check {}
+export fn size() => 3
+```
+
+In `ochre.toml`, add this line under the existing `[dependencies]` heading.
+
+```toml
+staff = { path = "src/team.och" }
+```
+
+The name on the left is what your app calls the dependency. The path on the right tells Ochre where to find it.
+
+## Call a package function
+
+Replace the contents of `src/main.och` with these two lines.
+
+```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n[dependencies]\nstaff={path='src/team.och'}\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
+import "@staff"
+say(staff.size())
+```
+
+Run `ochre run` from the project directory. You should see `3`. Change the number in `team.och` and run the app again to see the result change.
+
+The `@` tells Ochre to look up a dependency in your manifest. To use a file next to your current file directly, write `import "team"` and call `team.size()`. See [modules and imports](/docs/learn/modules-and-imports).
+
+If you only need one function, you can import it by name instead.
+
+```ochre cli {"filename":"src/main.och","files":{"ochre.toml":"[package]\nedition='2026'\nentry='src/main.och'\n[dependencies]\nstaff={path='src/team.och'}\n","src/team.och":"export fn size() => 3\n"},"stdout":"3\n"}
+from "@staff" import size
 say(size())
 ```
 
-Use `import "team" as staff` to call `staff.size()`. Functions, structs and enums are private until exported. To migrate an alpha.7 project, mark its public declarations with `export`, switch callers to qualified or selective imports, set the edition and run `ochre check`. Projects without an edition keep merged imports.
+## Install from Ochre Packages
 
-## Install a published package
+Public registry access is coming soon. The following commands preview how to use a published library. Downloads will be open to everyone.
 
-The registry is in local testing. Set `export OCHRE_REGISTRY=http://127.0.0.1:8787` for a running local server. The planned default is `https://packages.ochrelang.org`. These commands assume a publisher has uploaded `elorm/team` version 1.0.0 with a public `size` function.
+On a package page, copy the install command and run it from your project directory. For example, if the team library were published as `elorm/team`, you could use this command in a fresh project.
 
 ```sh
 ochre add elorm/team --as staff --version '^1'
-ochre deps
-ochre run
-ochre update
-ochre remove staff
 ```
 
-Before running, put `import "@staff"` and then `say(staff.size())` in your entry file. Remove those lines when removing the dependency. The alias is local. The corresponding entry under `[dependencies]` is `staff = { package = "elorm/team", version = "^1" }`.
+The `--as staff` option lets you keep using `import "@staff"` even if the published name differs. Choose another alias if your project already uses `staff`. The version range `^1` accepts compatible 1.x releases.
 
-Ochre chooses one compatible version per package across all dependency paths. If two packages require incompatible major versions, update their requirements or choose compatible releases. Aliases resolve naming conflicts only. Commit `ochre.lock` and ignore `.ochre/`. Review changes after updating. Cached locked builds can run offline. Withdrawn versions remain available to existing locks and are skipped during fresh resolution.
+## Keep builds consistent
 
-## Publish your library
+Commit `ochre.toml` and `ochre.lock` together. The manifest records what you asked for. The lockfile records the exact releases Ochre chose, including packages your dependencies use. Leave `.ochre/` out of Git.
 
-Sign in with GitHub on the registry, request manual approval and create a CLI token in your dashboard. Use your GitHub scope for the package name. Short names are reserved for official packages. For example, in a separate library project, use this manifest and export your API from `src/main.och`.
+| When you want to | Run |
+| --- | --- |
+| Install dependencies after cloning a project | `ochre deps` |
+| Refresh compatible releases | `ochre update` |
+| Remove a dependency after deleting its imports | `ochre remove staff` |
 
-```toml
-[package]
-edition = "2026"
-name = "elorm/team"
-version = "1.0.0"
-entry = "src/main.och"
-# Optional extra files
-include = ["assets/"]
+Review the lockfile changes and run your tests after an update. Ochre selects one version of each package for the whole project. If two libraries require incompatible versions, choose releases that agree on a version range. Renaming an import won't resolve a version conflict.
+
+## Prepare a library for publication
+
+Create a separate project with `ochre init team`. In `team/src/main.och`, put the exported `size` function from the first example. In `team/ochre.toml`, set the package name to your GitHub username followed by `/team`. Short names are reserved for official packages.
+
+From the `team` directory, preview what other developers will receive.
+
+```sh
+ochre publish --dry-run
 ```
 
-Run `ochre publish --dry-run` and review the file list for secrets. The archive includes the entry, Ochre sources in src, README.md, license and changelog files when present. Run `ochre login` with your token on standard input, then `ochre publish`. Releases are immutable. To withdraw a broken release, run `ochre yank elorm/team@1.0.0` and publish a corrected version with a higher number.
+This lists the files without uploading anything. Ochre includes the entry file, Ochre sources under `src/` and standard README, license and changelog files. To include extra files, add `include = ["assets/"]` under `[package]`. Check the list for private files before publishing.
 
-## Legacy single-file dependencies
+Once publishing opens, sign in with GitHub, request publisher approval and create a CLI token in your dashboard. Run `ochre login` and supply the token, then run `ochre publish`.
 
-For an existing project without an edition, add the following under the dependencies heading. Replace the URL with a directory you trust.
+Each release is permanent. If a release is broken, use `ochre yank elorm/team@1.0.0` with your own package name and version. Existing locked projects can still install it. New installs skip it. Publish your fix with a higher version number.
 
-```toml
-[dependencies]
-people = { registry = "https://example.org/packages/people", version = "^1.2" }
-```
+## Moving from alpha.7
 
-In `src/main.och`, use `import "@people"` and call functions declared by the module. For example, use `say(member_count())` if it defines that function. To develop locally, replace the dependency line with `people = { path = "lib/people.och" }`.
-
-## Install once and reuse
-
-- `ochre deps` installs all direct dependencies without executing their code. The CLI also installs imported modules automatically during checking and running. The editor reads the cache offline.
-- The first install uses curl to fetch the package’s HTTPS `index.toml`. Ochre chooses the highest compatible semantic version. For example, `^1.2` accepts 1.9.0 and excludes 2.0.0. Use `=1.2.3` for an exact pin.
-- Ochre checks the module’s SHA-256 before caching it under `.ochre/packages`. Commit `ochre.lock` with your manifest. Ignore `.ochre/`. Compatible pins work offline while cached. A missing file is downloaded at its locked version.
-- Run `ochre deps --update` to refresh direct dependencies. Review the lockfile diff and run tests before committing. If a checksum fails, inspect the source and cache before retrying. A checksum from a registry does not establish the author's identity.
-
-## Host a module
-
-Serve a self-contained UTF-8 file called `1.2.3.och` and an `index.toml` alongside it. Compute the actual digest with `sha256sum 1.2.3.och` and substitute the 64 hexadecimal characters below.
-
-```toml
-[versions]
-"1.2.3" = "replace-with-sha256"
-```
-
-Use a direct HTTPS endpoint without redirects. The downloader requests at most 4 MiB per file and allows 20 seconds per request. Remote dependencies are single files. This legacy format has no transitive dependencies. Local project directories remain supported.
+Existing projects without an edition keep their merged imports and single-file URL dependencies. New alpha.8 projects use edition 2026. To migrate, mark public functions, structs and enums with `export`, update callers to use qualified or selective imports, set `edition = "2026"` under `[package]`, then run `ochre check`.
