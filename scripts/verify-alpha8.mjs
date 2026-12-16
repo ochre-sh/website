@@ -48,6 +48,13 @@ try {
     await stdout.filter({ hasText: "3. Elorm · Designer" }).waitFor();
     assert.equal(await stdout.textContent(), "1. Ama · Lead\n2. Kofi · Designer\n3. Elorm · Designer\n");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    await page.getByRole("button", { name: "Roster file" }).click();
+    await stdout.filter({ hasText: "[Ama, Kofi]" }).waitFor();
+    await page.getByRole("button", { name: "Fix a typo" }).click();
+    await page.getByRole("region", { name: "Run diagnostic" }).filter({ hasText: "did you mean `count`?" }).waitFor();
+    await editor.fill((await editor.inputValue()).replace("conut", "count"));
+    await page.getByRole("button", { name: "▶ Run", exact: true }).click();
+    await stdout.filter({ hasText: /^3\s*$/ }).waitFor();
     await page.goto(server.resolvedUrls.local[0] + "docs/learn/alpha-8", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Writing Ochre in alpha.8", level: 1 }).waitFor();
     await page.getByText("Experimental · alpha.8 preview", { exact: true }).first().waitFor({ state: "attached" });

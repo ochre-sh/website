@@ -370,6 +370,17 @@ export default function App() {
                   </div>
                 </div>
 
+                {activeId === "files" && (
+                  <div className="pg-lesson">
+                    <span>Files stay in memory for one run. Add another name and run again.</span>
+                    <a href="/docs/learn/alpha-8#import-a-module">Use modules and packages in the CLI →</a>
+                  </div>
+                )}
+                {activeId === "typo" && (
+                  <div className="pg-lesson">
+                    <span>Read the hint, fix the assignment on line 2 and run again. Expect 3.</span>
+                  </div>
+                )}
                 {activeId === "team" && (
                   <div className="pg-lesson">
                     <span>Change the default role to <code>"Designer"</code>. Which two people get the new role?</span>

@@ -154,5 +154,22 @@ for index, person in team {
     say("{index + 1}. {person.name} · {person.role}")
 }
 `,
+  }, {
+    id: "files",
+    label: "Roster file",
+    code: `append_file("team.txt", "Ama\\n")
+append_file("team.txt", "Kofi\\n")
+match read_lines("team.txt") {
+    Ok(names) => say(names),
+    Err(message) => say(message),
+}
+`,
+  }, {
+    id: "typo",
+    label: "Fix a typo",
+    code: `var count = 2
+conut = 3
+say(count)
+`,
   });
 }
