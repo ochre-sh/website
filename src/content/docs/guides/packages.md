@@ -85,10 +85,10 @@ Commit `ochre.toml` and `ochre.lock` together. The manifest records what you ask
 | When you want to | Run |
 | --- | --- |
 | Install dependencies after cloning a project | `ochre deps` |
-| Refresh compatible releases | `ochre update` |
+| Refresh compatible releases | `ochre update` or `ochre deps --update` |
 | Remove a dependency after deleting its imports | `ochre remove slug` |
 
-Review the lockfile changes and run your tests after an update. Ochre selects one version of each package for the whole project. If two libraries require incompatible versions, choose releases that agree on a version range. Renaming an import won't resolve a version conflict.
+Both update commands resolve compatible dependency versions within the version ranges in `ochre.toml` and refresh `ochre.lock`. Ordinary `ochre deps` installs and verifies locked dependencies when a valid lockfile is present. Review the lockfile changes and run your tests after an update. Ochre selects one version of each package for the whole project. If two libraries require incompatible versions, choose releases that agree on a version range. Renaming an import won't resolve a version conflict.
 
 ## Prepare a library for publication
 

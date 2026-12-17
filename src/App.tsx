@@ -267,8 +267,8 @@ export default function App() {
                     Recommended · v{release.version} ↗
                   </a>
                   <h1 className="hero-title">
-                    Write a script.
-                    <span className="hero-title-accent">See it run.</span>
+                    A language that{" "}
+                    <span className="hero-title-accent">forges fast.</span>
                   </h1>
                   <p className="hero-desc">
                     Ochre is an experimental, statically typed language built in Rust.

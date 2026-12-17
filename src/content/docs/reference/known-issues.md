@@ -12,6 +12,17 @@ These notes include behavior inherited from alpha.7. See the [migration guide](/
 
 Use `ochre --version` to identify your executable. Save each example as a separate `.och` file. Unless specified otherwise, run `ochre check repro.och` followed by `ochre run repro.och`.
 
+## Explicit Void bodies can expose a value
+
+In alpha.8, an explicit `Void` expression body can pass the checker but produce a value in the CLI VM and browser WASM ([compiler #18](https://github.com/ochre-sh/ochre/issues/18)). This example reproduces the current behavior, rather than recommended code:
+
+```ochre runnable {"stdout":"4\n"}
+fn f() -> Void => 4
+say(f())
+```
+
+The checker still treats the function result as `Void`; an assignment of the call to `Int` is rejected. The native compiler rejects printing the Void result. **Workaround:** declare or infer a value return type for a value-producing body, or write a genuinely Void body and do not observe its result.
+
 ## Dynamic JSON values require explicit checked extraction
 
 `json_parse` returns a dynamically typed JSON value wrapped in `Result`. Starting in `v0.1.0-alpha.7`, implicit conversions from dynamic values into concrete static types (such as `let n: Int = raw`, `send(ch_int, raw)`, or `List<Int>`) are rejected at compile time.
