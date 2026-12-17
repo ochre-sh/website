@@ -13,21 +13,17 @@ status: working-draft
 **Defined.** Parsing JSON establishes syntactic validity, not an application schema. A value extracted from dynamic data does not implicitly become a concrete type at a declaration, argument, return, or channel send. An annotation is not validation. Checked extractors such as `as_int` return a `Result`: the caller must handle a mismatch or explicitly use a fallback. They do not treat the JSON string `"4"` as the JSON number `4`.
 
 ```ochre runnable {"stdout":"4\n-1\n"}
-fn main() {
-    println(as_int(json_parse('4') ?? None) ?? -1)
-    println(as_int(json_parse('"4"') ?? None) ?? -1)
-}
+say(as_int(json_parse('4') ?? None) ?? -1)
+say(as_int(json_parse('"4"') ?? None) ?? -1)
 ```
 
 ```ochre error {"diagnostic":"type mismatch: expected `Int`, found `<dynamic>`"}
-fn main() {
-    let data = json_parse('"four"') ?? None
-    let quantity: Int = data
-    println(quantity)
-}
+let data = json_parse('"four"') ?? None
+let quantity: Int = data
+say(quantity)
 ```
 
-See [compiler issue #12](https://github.com/ochre-sh/ochre/issues/12) for the previously accepted unchecked conversion and its alpha.7 retest.
+See [compiler issue #12](https://github.com/ochre-sh/ochre/issues/12) for the historical unchecked conversion fix verified in alpha.7 and retained in alpha.8.
 
 ## SPEC-DYN-002 — Checked container extraction
 

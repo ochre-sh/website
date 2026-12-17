@@ -48,6 +48,6 @@ Implementation verification is separate. A product test can establish that an ex
 
 ## Decisions still open
 
-The draft does not settle [task ownership, cancellation or join semantics](/docs/specification/concurrency), all [expression evaluation-order exceptions](/docs/specification/expressions), [integer overflow policy](/docs/specification/numeric), or collision rules not yet specified in [declaration resolution](/docs/specification/modules). See [Conformance and implementation status](/docs/specification/conformance) for the release-evidence and target boundaries.
+The draft does not yet settle [general task ownership outside `ochre test`](/docs/specification/concurrency), all [expression evaluation-order exceptions](/docs/specification/expressions), [integer overflow policy](/docs/specification/numeric), or collision rules not yet specified in [declaration resolution](/docs/specification/modules). See [Conformance and implementation status](/docs/specification/conformance) for the release-evidence and target boundaries.
 
 The chapter organization takes inspiration from the [Go language specification](https://go.dev/ref/spec); Ochre's rules are its own.

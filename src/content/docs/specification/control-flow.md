@@ -17,24 +17,22 @@ fn choose(skip: Bool) -> Int {
     let value = if skip { return 0 } else { 9 }
     return value
 }
-fn main() { println(choose(false)) }
+say(choose(false))
 ```
 
 For example, `if true { 10 } else { "ten" }` is not a well-typed value expression.
 
 ## SPEC-FLOW-002 — Loops and exits
 
-**Defined.** `while` checks its Boolean condition before each iteration. `for item in list` visits the list's elements in order; for an ascending integer range `start..end`, the end is excluded. An unlabeled `break` exits the innermost enclosing loop; `continue` proceeds to its next iteration. Neither can target a loop outside the current spawned block.
+**Defined.** `while` checks its Boolean condition before each iteration. `for item in list` visits the list's elements in order; `for index, item in list` binds both the zero-based `Int` position and the element (both immutable and loop-scoped). For an ascending integer range `start..end`, the end is excluded and indexed iteration starts at `0`. An unlabeled `break` exits the innermost enclosing loop; `continue` proceeds to its next iteration. Neither can target a loop outside the current spawned block.
 
 ```ochre runnable {"stdout":"8\n"}
-fn main() {
-    var total = 0
-    for n in 1..5 {
-        if n == 2 { continue }
-        total += n
-    }
-    println(total)
+var total = 0
+for n in 1..5 {
+    if n == 2 { continue }
+    total += n
 }
+say(total)
 ```
 
-**Alpha.7 verification:** Both examples run on the published CLI. A literal-`true` loop containing an unconditional `return` was also verified on the VM and AOT for the reproduction in [compiler issue #2](https://github.com/ochre-sh/ochre/issues/2). This is not a claim that every form of control flow is supported by every target.
+**Alpha.8 verification:** Both examples run on the published CLI and WASM. A literal-`true` loop containing an unconditional `return`, as well as indexed integer ranges, were verified on the VM and AOT ([compiler issue #2](https://github.com/ochre-sh/ochre/issues/2)). This is not a claim that every form of control flow is supported by every target.

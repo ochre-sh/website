@@ -13,11 +13,9 @@ status: working-draft
 **Defined.** Parentheses group an expression. Multiplicative operators bind more tightly than additive operators; an unparenthesized chain of additive operators groups from the left. Grouping says which operands belong to an operator, not which operand is evaluated first. See the [operator precedence table](/docs/reference/operators-and-precedence) for other operators.
 
 ```ochre runnable {"stdout":"7\n9\n5\n"}
-fn main() {
-    println(1 + 2 * 3)
-    println((1 + 2) * 3)
-    println(10 - 4 - 1)
-}
+say(1 + 2 * 3)
+say((1 + 2) * 3)
+say(10 - 4 - 1)
 ```
 
 ## SPEC-EXPR-002 — Short-circuit expressions
@@ -26,23 +24,21 @@ fn main() {
 
 ```ochre runnable {"stdout":"false\ntrue\n7\n"}
 fn rhs() -> Bool {
-    println("Boolean right operand ran")
+    say("Boolean right operand ran")
     return true
 }
 
 fn fallback() -> Int {
-    println("fallback ran")
+    say("fallback ran")
     return 0
 }
 
-fn main() {
-    println(false && rhs())
-    println(true || rhs())
-    println(Some(7) ?? fallback())
-}
+say(false && rhs())
+say(true || rhs())
+say(Some(7) ?? fallback())
 ```
 
-**Alpha.7 verification.** The VM and deployed Playground WASM produce the output shown. Native AOT supports the Boolean short-circuit cases in isolation, but not the Option coalescing example.
+**Alpha.8 verification.** The VM and deployed Playground WASM produce the output shown. Native AOT supports the Boolean short-circuit cases in isolation, but not the Option coalescing example.
 
 ## SPEC-EXPR-003 — Ordering beyond short-circuit rules
 

@@ -17,19 +17,17 @@ status: working-draft
 **Defined.** `?` unwraps `Some` or `Ok` and continues evaluation. On `None` or `Err`, it exits the enclosing function with that unsuccessful result rather than evaluating later code. The function must return the corresponding optional or result type; a propagated error payload must match the function's error type, but the success types may differ.
 
 ```ochre runnable {"stdout":"missing\n"}
-fn lookup() -> Int!Str { return Err("missing") }
-fn describe() -> Str!Str {
+fn lookup() -> Int!String { return Err("missing") }
+fn describe() -> String!String {
     let n = lookup()?
     return Ok(str(n))
 }
-fn main() {
-    println(match describe() {
-        Ok(value) => value,
-        Err(reason) => reason,
-    })
-}
+say(match describe() {
+    Ok(value) => value,
+    Err(reason) => reason,
+})
 ```
 
 Calling `lookup()?` in a function returning plain `Int` is a type error even when a particular call would succeed.
 
-**Alpha.7 verification:** The published CLI runs the example and rejects incompatible propagation. See [Option and Result](/docs/learn/option-and-result). The native AOT subset does not provide general Option/Result parity.
+**Alpha.8 verification:** The published CLI and WASM run the example and reject incompatible propagation. See [Option and Result](/docs/learn/option-and-result). The native AOT subset does not provide general Option/Result parity.
