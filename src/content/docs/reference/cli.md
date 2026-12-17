@@ -12,7 +12,7 @@ All Ochre tools live inside a single executable (`ochre`). Check your installed 
 
 ## Project commands
 
-Run `ochre check` and `ochre run` inside a project to use its entry. Use `ochre deps` to install dependencies including registry dependencies of other packages and `ochre deps --update` to refresh compatible versions. Use `ochre add elorm/team --as staff`, `ochre update` and `ochre remove staff` to manage them. Publishers can use `ochre login`, `ochre publish --dry-run`, `ochre publish` and `ochre yank elorm/team@1.0.0`. See [remote packages](/docs/guides/packages).
+Run `ochre check` and `ochre run` inside a project to use its entry. Use `ochre deps` to install and verify dependencies, including registry dependencies of other packages. Both `ochre update` and `ochre deps --update` refresh compatible dependency versions within the ranges in `ochre.toml` and update `ochre.lock`. Use `ochre add elorm/team --as staff` and `ochre remove staff` to manage dependency declarations. Publishers can use `ochre login`, `ochre publish --dry-run`, `ochre publish` and `ochre yank elorm/team@1.0.0`. See [remote packages](/docs/guides/packages).
 
 ## Running Programs
 
@@ -25,7 +25,7 @@ ochre app.och -- arg1 arg2 --flag
 ochre run app.och -- arg1 arg2 --flag
 ```
 
-Use `--` after the file path when forwarding flags or negative numbers. The separator is not included in the script’s arguments.
+Use `--` after the file path when forwarding flags or negative numbers. The separator is not included in the script’s arguments. On alpha.8, `ochre run` with no file runs the nearest project's entry, but `ochre run -- arg1` can interpret the first argument as a source path. To pass arguments to a project, explicitly name its entry, for example `ochre run src/main.och -- arg1`.
 
 Save the following as `args.och`. Run `ochre run args.och -- -2 --verbose`. The output includes the two literal arguments on separate lines:
 
@@ -50,7 +50,8 @@ fn main() {
 | `ochre init [name]` | — | Scaffold an Edition 2026 project (`ochre.toml` + `src/main.och`; refuses to overwrite existing files) |
 | `ochre add <pkg>` | `--version <range>`, `--as <alias>` | Add a registry package dependency and update `ochre.lock` |
 | `ochre remove <name>` | — | Remove a dependency from `ochre.toml` and refresh `ochre.lock` |
-| `ochre deps` | `--update` | Resolve, verify SHA-256, and cache project dependencies without executing code |
+| `ochre deps` | `--update` | Install and verify locked dependencies; with `--update`, refresh compatible versions and update the lockfile |
+| `ochre update` | — | Refresh compatible dependency versions and update `ochre.lock` (equivalent to `ochre deps --update`) |
 | `ochre login` | — | Save a registry publishing token from stdin |
 | `ochre publish` | `--dry-run` | Pack and publish a deterministic package archive to the registry |
 | `ochre yank <pkg@ver>` | — | Withdraw a broken release from new resolution while preserving existing locks |

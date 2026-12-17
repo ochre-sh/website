@@ -85,7 +85,7 @@ say("{total} hours")
 
 ## Test a rule
 
-Save this as `team.och` and run `ochre test team.och` with the preview CLI. The runner also finds existing `fn test_*` functions. Running the script normally skips named tests.
+Save this as `team.och` and run `ochre test team.och` with the alpha.8 CLI. The runner also finds existing `fn test_*` functions. Running the script normally skips named tests.
 
 ```ochre test {"filename":"team.och","diagnostic":"test result: 1 passed, 0 failed"}
 fn clean(name: String) => name.trim().lower()
@@ -97,15 +97,15 @@ test "ignore spaces and case" {
 
 ## Choose a target
 
-Use the VM or this preview playground for lists and structs. The native compiler supports `String`, `say`, expression functions and indexed ranges within its primitive subset. Run named tests with the CLI.
+Use the VM or the browser playground for lists and structs. The native compiler supports `String`, `say`, expression functions and indexed ranges within its primitive subset. Run named tests with the CLI.
 
 ## Fix an assignment
 
-If you type `conut = 3` after declaring `var count = 2`, Ochre suggests `count`. If you meant to create a new variable, declare it with `var`. Try **Fix a typo** in the preview playground.
+If you type `conut = 3` after declaring `var count = 2`, Ochre suggests `count`. If you meant to create a new variable, declare it with `var`. Try **Fix a typo** in the playground.
 
 ## Save a roster
 
-The preview playground keeps files in memory for one run. The CLI uses real UTF-8 files relative to the working directory. Try this in an empty directory because `write_file` replaces any existing file of the same name.
+The playground keeps files in memory for one run. The CLI uses real UTF-8 files relative to the working directory. Try this in an empty directory because `write_file` replaces any existing file of the same name.
 
 ```ochre runnable {"stdout":"1. Ama\n2. Kofi\n"}
 write_file("roster-demo.txt", "Ama\n")
@@ -126,7 +126,7 @@ match read_lines("roster-demo.txt") {
 
 For new projects, follow [edition 2026 imports](/docs/learn/modules-and-imports). The examples below demonstrate alpha.7 compatibility without an edition.
 
-Run the remaining examples with the preview CLI. The playground runs a single source file. In a new directory, save this helper as `team.och`.
+Run the remaining examples with the alpha.8 CLI. The playground runs a single source file. In a new directory, save this helper as `team.och`.
 
 ```ochre check {}
 fn member_count() => 3
