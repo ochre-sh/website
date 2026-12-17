@@ -42,6 +42,19 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM_BIN ? { executa
 try {
   const desktop = await browser.newPage({ viewport: { width: 1366, height: 850 } });
   const wait = { timeout: 10000 };
+  for (const width of [320, 390, 1366]) {
+    const page = await browser.newPage({ viewport: { width, height: 850 } });
+    await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    const heading = page.getByRole("heading", { level: 1, name: "A language that forges fast.", exact: true });
+    await heading.waitFor(wait);
+    const fits = await heading.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return bounds.left >= -1 && bounds.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
+    });
+    assert.ok(fits, `Homepage headline overflows at ${width}px`);
+    await page.close();
+  }
+  console.log("PASS: canonical homepage headline fits at 320px, 390px and desktop");
   await desktop.goto(base + "/docs", { waitUntil: "domcontentloaded" });
   await desktop.getByRole("heading", { level: 1, name: "Ochre Documentation" }).waitFor(wait);
   for (const label of ["Learn", "Guides", "Reference", "Specification", "Internals"]) {
