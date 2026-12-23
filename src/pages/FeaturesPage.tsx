@@ -1,3 +1,4 @@
+import "./ecosystem.css";
 import { OchreCode } from "../ochreHighlight";
 
 interface FeatureBlock {
@@ -78,9 +79,9 @@ say(slug.make("Hello, Ochre 8!"))`,
   },
   {
     num: "05",
-    title: "One single Rust binary for everything",
+    title: "Integrated CLI tooling",
     summary:
-      "Skip configuring bundlers, linters, formatters, and test runners. Installing Ochre gives you the bytecode VM, Cranelift native AOT compiler, package manager, formatter, named test runner, REPL, and Language Server.",
+      "Installing Ochre gives you the bytecode VM, Cranelift native AOT compiler, package manager, formatter, named test runner, REPL, and Language Server.",
     code: `ochre init my-app             # Scaffold Edition 2026 project
 ochre add slug                # Install verified package from registry
 ochre run                     # Type-check and run on the Rust VM
@@ -93,7 +94,7 @@ ochre lsp                     # Language Server (IDE)`,
 
 export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   return (
-    <div className="subpage">
+    <div className="subpage ecosystem-page">
       <div className="subpage-hero">
         <div className="eyebrow">Features</div>
         <h1 className="subpage-title">
@@ -120,7 +121,7 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
       <div className="subpage-cta">
         <div>
           <h3>Try these features live right now</h3>
-          <p>Try the browser-compatible examples in WebAssembly. OS threads, file I/O, and HTTP serving require the native CLI.</p>
+          <p>Try the browser-compatible examples in WebAssembly. OS threads, persistent operating-system file I/O, and HTTP serving require the CLI VM. The browser supports temporary in-memory files.</p>
         </div>
         <button className="pill-white" onClick={() => onNavigate("/playground#playground")}>
           Open Playground →

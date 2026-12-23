@@ -44,10 +44,16 @@ export default function InteractiveCodeBlock({
     return lang.toUpperCase();
   })();
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(draft);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+  const [copyError, setCopyError] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopied(true);
+      setCopyError(false);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopyError(true);
+    }
   };
 
   return (
@@ -129,11 +135,12 @@ export default function InteractiveCodeBlock({
           aria-label="Editable Ochre code example"
         />
       ) : (
-        <pre className="doc-code-pre">
+        <pre className="doc-code-pre" tabIndex={0} aria-label="Code example">
           <code>{isOchre ? highlightOchre(draft) : draft}</code>
         </pre>
       )}
 
+      {copyError && <p className="doc-output-pre" role="status">Could not copy. Select the code to copy it manually.</p>}
       {notice && <p className="doc-output-pre" role="status">{notice}</p>}
       {runResult && (
         <div

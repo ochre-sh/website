@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
 import DocsSearch from "../components/DocsSearch";
+import "../docs/docs-redesign.css";
 import { type MdBlock, type ParsedDoc } from "../docs/markdown";
 import release from "../docs/release.json";
 import { SPECIFICATION_PATH, SPECIFICATION_VERSION } from "../docs/specification";

@@ -161,7 +161,7 @@ function writeRouteHtml(routePath, html) {
 }
 
 const template = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
-writeRouteHtml("/", injectBody(template, renderSiteNavigation("/")));
+
 
 const docs = walk(DOCS_DIR).map((file) => parseDoc(fs.readFileSync(file, "utf8"))).sort(compareDocs);
 const versionFor = (doc) => doc.meta.section === "specification" ? SPECIFICATION_VERSION : version;
@@ -253,7 +253,7 @@ async function buildAboutPage() {
       logLevel: "error",
       build: { ssr: "src/pages/about-server.tsx", outDir, copyPublicDir: false },
     });
-    const { aboutMeta, renderAboutPage } = await import(pathToFileURL(path.join(outDir, "about-server.js")).href);
+    const { aboutMeta, renderAboutPage, renderStaticPages, changelogMeta, packagesMeta } = await import(pathToFileURL(path.join(outDir, "about-server.js")).href);
     return {
       path: "/about",
       ...aboutMeta,
@@ -265,31 +265,39 @@ async function buildAboutPage() {
         url: `${SITE_URL}/about`,
       },
       bodyHtml: `<main class="container">${renderAboutPage()}</main>`,
+      other: renderStaticPages(), changelogMeta, packagesMeta,
     };
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
 }
 const about = await buildAboutPage();
+const rendered = about.other;
+writeRouteHtml("/", injectBody(template, renderSiteNavigation("/") + rendered.home + rendered.footer));
 const staticPages = [
   {
     path: "/playground",
     title: "Ochre Playground",
     description: "Try Ochre in the browser with the WebAssembly-powered playground.",
+    bodyHtml: rendered.playground,
   },
   {
     path: "/features",
     title: "Features — Ochre",
     description:
       "Explore optional values, explicit errors, immutable bindings, collection value semantics, tasks and Cranelift native builds.",
+    bodyHtml: `<main class="container">${rendered.features}</main>`,
   },
   {
     path: "/benchmarks",
     title: "Benchmarks — Ochre",
     description:
-      "Ochre Bytecode VM vs Cranelift Native AOT: 166x speedup on fib(35) (61.62s down to 0.37s) with a 173 KB gzipped WASM runtime.",
+      "Measured Ochre alpha.8 bytecode VM and experimental native AOT results for fib(35), with methodology and limitations.",
+    bodyHtml: `<main class="container">${rendered.benchmarks}</main>`,
   },
   about,
+  {path:"/changelog", ...about.changelogMeta, bodyHtml:`<main class="container">${rendered.changelog}</main>`},
+  {path:"/packages", ...about.packagesMeta, bodyHtml:`<main class="container">${rendered.packages}</main>`},
 ];
 
 for (const p of staticPages) {
@@ -298,7 +306,7 @@ for (const p of staticPages) {
     description: p.description,
     url: `${SITE_URL}${p.path}`,
     jsonLd: p.jsonLd,
-    bodyHtml: p.bodyHtml ?? `<main class="docs-shell"${p.path === "/playground" ? ' id="playground"' : ""}><h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
+    bodyHtml: (p.bodyHtml ? p.bodyHtml + rendered.footer : undefined) ?? `<main class="docs-shell"${p.path === "/playground" ? ' id="playground"' : ""}><h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p></main>`,
   });
   writeRouteHtml(p.path, html);
 }

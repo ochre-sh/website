@@ -104,7 +104,7 @@ export function highlightOchre(code: string): ReactNode[] {
 
 export function OchreCode({ code }: { code: string }) {
   return (
-    <pre className="feature-code-box">
+    <pre className="feature-code-box" tabIndex={0} aria-label="Code example">
       <code>{highlightOchre(code)}</code>
     </pre>
   );

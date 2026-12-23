@@ -14,12 +14,17 @@ interface RunResult {
 
 export function useOchreRun() {
   const active = useRef<Worker | null>(null);
+  const timeout = useRef<number | null>(null);
   const counter = useRef(0);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   const [notice, setNotice] = useState("");
 
   const dispose = useCallback(() => {
+    if (timeout.current !== null) {
+      window.clearTimeout(timeout.current);
+      timeout.current = null;
+    }
     active.current?.terminate();
     active.current = null;
   }, []);
@@ -39,6 +44,9 @@ export function useOchreRun() {
     try {
       const worker = new Worker(new URL("./run.worker.ts", import.meta.url), { type: "module" });
       active.current = worker;
+      timeout.current = window.setTimeout(() => {
+        if (active.current === worker) clear("Execution timed out after 15 seconds. Edit the code or run again.");
+      }, 15000);
       worker.onmessage = ({ data }) => {
         if (active.current !== worker) return;
         if (!data) return clear(failure);

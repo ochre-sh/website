@@ -10,6 +10,7 @@ interface CodeEditorProps {
 export default function CodeEditor({ value, onChange, onRun }: CodeEditorProps) {
   const preRef = useRef<HTMLPreElement | null>(null);
   const gutterRef = useRef<HTMLDivElement | null>(null);
+  const allowTab = useRef(false);
 
   const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
     const { scrollTop, scrollLeft } = e.currentTarget;
@@ -28,7 +29,10 @@ export default function CodeEditor({ value, onChange, onRun }: CodeEditorProps) 
       onRun();
       return;
     }
+    if (e.key === "Escape") { allowTab.current = true; return; }
     if (e.key === "Tab") {
+      // Escape then Tab moves focus, as does Shift+Tab; never trap keyboard users.
+      if (allowTab.current || e.shiftKey) { allowTab.current = false; return; }
       e.preventDefault();
       const target = e.currentTarget;
       const start = target.selectionStart;
@@ -56,6 +60,8 @@ export default function CodeEditor({ value, onChange, onRun }: CodeEditorProps) 
         </pre>
         <textarea
           className="editor-textarea"
+          aria-label="Ochre code editor; Control or Command Enter runs code. Escape then Tab leaves the editor."
+          onBlur={() => { allowTab.current = false; }}
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"

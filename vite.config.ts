@@ -6,7 +6,7 @@ import release from "./src/docs/release.json";
 export default defineConfig(({ mode, command }) => ({
   resolve: {
     alias: mode === "alpha8" && command === "serve" ? [{
-      find: /^\.\/wasm\/ochre_wasm$/,
+      find: /^\.\.?\/wasm\/ochre_wasm$/,
       replacement: fileURLToPath(new URL("./.alpha8/wasm/ochre_wasm.js", import.meta.url)),
     }] : [],
   },
