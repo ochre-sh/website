@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, type RefObject } from "react";
+import { DEFAULT_DOC_PATH } from "./docs/routes";
 import release from "./docs/release.json";
 import SiteNavigation from "./components/SiteNavigation";
 import SiteFooter from "./components/SiteFooter";
@@ -10,8 +10,9 @@ import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage, { aboutMeta } from "./pages/AboutPage";
 import ChangelogPage, { changelogMeta } from "./pages/ChangelogPage";
 import PackagesPage, { packagesMeta } from "./pages/PackagesPage";
-import DocsPage from "./pages/DocsPage";
-import DocsIndex from "./components/DocsIndex";
+// Defer the documentation components and their entire Markdown/search corpus.
+const DocsPage = lazy(() => import("./pages/DocsPage"));
+const DocsIndex = lazy(() => import("./components/DocsIndex"));
 
 type PageRoute =
   | { page: "home" }
@@ -44,6 +45,35 @@ function parseRoute(pathname: string): PageRoute {
   return { page: "not-found" };
 }
 
+function RouteFocus({ route, focusNextDestination }: { route: PageRoute; focusNextDestination: RefObject<boolean> }) {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const shouldFocus = focusNextDestination.current;
+      focusNextDestination.current = false;
+      const focusHeading = (heading: HTMLElement | null) => {
+        heading?.setAttribute("tabindex", "-1");
+        heading?.focus({ preventScroll: true });
+      };
+      const hash = window.location.hash.slice(1);
+      if (!hash) {
+        window.scrollTo(0, 0);
+        if (shouldFocus) focusHeading(document.querySelector("h1"));
+        return;
+      }
+      let id: string;
+      try { id = decodeURIComponent(hash); } catch { return; }
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView();
+      if (/^H[1-6]$/.test(target.tagName)) focusHeading(target);
+      else if (shouldFocus) focusHeading(target.querySelector("h1, h2"));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [route]);
+
+  return null;
+}
+
 export default function App() {
   const [route, setRoute] = useState<PageRoute>(() =>
     parseRoute(window.location.pathname)
@@ -72,33 +102,11 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const shouldFocus = focusNextDestination.current;
-      focusNextDestination.current = false;
-      const focusHeading = (heading: HTMLElement | null) => {
-        heading?.setAttribute("tabindex", "-1");
-        heading?.focus({ preventScroll: true });
-      };
-      const hash = window.location.hash.slice(1);
-      if (!hash) {
-        window.scrollTo(0, 0);
-        if (shouldFocus) focusHeading(document.querySelector("h1"));
-        return;
-      }
-      let id: string;
-      try { id = decodeURIComponent(hash); } catch { return; }
-      const target = document.getElementById(id);
-      if (!target) return;
-      target.scrollIntoView();
-      if (/^H[1-6]$/.test(target.tagName)) focusHeading(target);
-      else if (shouldFocus) focusHeading(target.querySelector("h1, h2"));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [route]);
 
   useEffect(() => {
-    const meta = (() => {
+    let cancelled = false;
+    async function updateMetadata() {
+    const meta = await (async () => {
       switch (route.page) {
         case "features":
           return {
@@ -124,6 +132,7 @@ export default function App() {
             desc: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
             canonical: "https://ochrelang.org/docs",
           };
+          const {resolveDocByPath} = await import("./docs/registry");
           const doc = resolveDocByPath(route.slug);
           if (!doc) return { title: "Documentation not found · Ochre", desc: "This documentation route does not exist." };
           return {
@@ -145,6 +154,7 @@ export default function App() {
           };
       }
     })();
+    if (cancelled) return;
     document.title = meta.title;
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) descEl.setAttribute("content", meta.desc);
@@ -158,6 +168,9 @@ export default function App() {
     }
     const robots = document.querySelector('meta[name="robots"]');
     robots?.setAttribute("content", "canonical" in meta ? "index, follow" : "noindex, follow");
+    }
+    void updateMetadata().catch(() => { /* Existing prerendered metadata remains if a chunk fails. */ });
+    return () => { cancelled = true; };
   }, [route]);
 
   const handleCopyInstall = async () => {
@@ -170,6 +183,7 @@ export default function App() {
       <SiteNavigation pathname={window.location.pathname} copied={copied} onCopyInstall={handleCopyInstall} onNavigate={navigate}/>
       {copyError && <p role="status" className="container">Could not copy. <a href="/docs/learn/installation-and-first-program">See installation instructions.</a></p>}
     </header>
+    <Suspense fallback={<main id="main-content" tabIndex={-1} className="container subpage"><p role="status">Loading documentation…</p></main>}>
     {route.page === "home" ? <HomePage editor={<Playground {...playground} compact onExpand={()=>navigate("/playground#playground", true)}/>}
       wasmReady={playground.wasmReady} onTryCode={playground.tryCode} onSelectExample={playground.selectExample} onCopyInstall={handleCopyInstall} copied={copied} installCommand={INSTALL_CMD}/>
     : <div id="main-content" tabIndex={-1}>
@@ -183,6 +197,8 @@ export default function App() {
       {route.page === "changelog" && <main className="container"><ChangelogPage/></main>}
       {route.page === "not-found" && <main className="container subpage"><h1>Page not found</h1><p>This Ochre page does not exist. <a href={DEFAULT_DOC_PATH}>Browse the documentation</a>.</p></main>}
     </div>}
+    <RouteFocus route={route} focusNextDestination={focusNextDestination}/>
+    </Suspense>
     <SiteFooter/>
   </div>;
 }

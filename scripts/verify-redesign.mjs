@@ -24,6 +24,20 @@ try{
    await page.evaluate(()=>document.fonts.ready);
    const result=await page.evaluate(()=>({body:document.documentElement.scrollWidth,view:innerWidth,theme:document.documentElement.dataset.theme,
     h1:document.querySelector("h1")?.textContent, overflow:[...document.querySelectorAll("body *")].filter(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return r.width>1&&r.right>innerWidth+3&&s.position!=="absolute"&&s.position!=="fixed"&&!e.closest("pre,.editor-pane,.output-content,.doc-table-wrap,.editor-stage")}).slice(0,4).map(e=>e.className?.baseVal??e.className)}));
+   if(route==="/"){
+     const heading=await page.locator(".forge-intro h1").evaluate(h=>{
+       const first=h.querySelector(".hero-title-line"), second=h.querySelector("em");
+       const f=first.getBoundingClientRect(), e=second.getBoundingClientRect();
+       const range=document.createRange(); range.selectNodeContents(first);
+       return {lineRects:range.getClientRects().length,firstText:first.textContent,second:f.bottom<=e.top+2,italic:getComputedStyle(second).fontStyle,visibleCodeTop:document.querySelector(".hero-live .editor-pane").getBoundingClientRect().top,firstFits:first.scrollWidth<=first.clientWidth+1};
+     });
+     assert.equal(heading.firstText,"A language that");
+     assert.equal(heading.lineRects,1);
+     assert.equal(heading.second,true);
+     assert.equal(heading.italic,"italic");
+     assert.equal(heading.firstFits,true,`Heading line overflow at ${width}`);
+     result.hero=heading;
+   }
    findings.push({theme,width,route,...result,errors:[...errors]});
    assert.equal(result.theme,theme);
    assert.ok(result.body<=width+1,`overflow ${theme} ${width} ${route}: ${JSON.stringify(result)}`);
@@ -35,10 +49,15 @@ try{
  }}
  const page=await browser.newPage({viewport:{width:390,height:844},colorScheme:"dark",reducedMotion:"reduce"});
  await page.goto(base+"/");
- const theme=page.getByRole("combobox",{name:"Color theme"});
- await theme.selectOption("light");await page.waitForFunction(()=>document.documentElement.dataset.theme==="light");
+ const theme=page.getByRole("button",{name:/Color theme:/});
+ await theme.focus(); await page.keyboard.press("Enter");
+ await page.getByRole("menuitemradio",{name:"System"}).waitFor();
+ await page.keyboard.press("ArrowDown"); assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),"Light");
+ await page.keyboard.press("Escape"); assert.equal(await theme.getAttribute("aria-expanded"),"false");
+ assert.equal(await theme.evaluate(el=>el===document.activeElement),true);
+ await theme.click(); await page.getByRole("menuitemradio",{name:"Light"}).click();await page.waitForFunction(()=>document.documentElement.dataset.theme==="light");
  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==="light");
- await theme.selectOption("system");await page.waitForFunction(()=>document.documentElement.dataset.theme==="dark");
+ await theme.click(); await page.getByRole("menuitemradio",{name:"System"}).click();await page.waitForFunction(()=>document.documentElement.dataset.theme==="dark");
  await page.getByRole("button",{name:"Site menu"}).click();
  await page.getByRole("navigation",{name:"Primary"}).getByRole("link",{name:"Packages"}).click();
  await page.waitForURL("**/packages");await page.waitForFunction(()=>document.querySelector(".mobile-nav-toggle")?.getAttribute("aria-expanded")==="false");

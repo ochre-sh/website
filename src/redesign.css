@@ -125,3 +125,24 @@ body{overflow-x:clip;line-height:1.65}
 /* Keep the prerendered header the same height as the interactive header. */
 .static-site-navigation{min-height:67px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--border)}
 .hero-live .pipeline-card{min-height:0}
+/* The second-pass hero: editorial contrast, two deliberate lines, fewer decisions. */
+@font-face{font-family:"Instrument Serif";src:url('/fonts/InstrumentSerif_Italic.woff') format('woff');font-style:italic;font-weight:400;font-display:swap}
+.forge-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(28px,4vw,54px);padding-block:clamp(62px,7vw,106px)}
+.forge-intro h1{font-size:clamp(2.9rem,4.4vw,4.45rem);letter-spacing:-.058em;line-height:1.04;margin:20px 0 21px;max-width:none}
+.forge-intro .hero-title-line{display:block;white-space:nowrap}
+.forge-intro h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:1.23em;letter-spacing:-.025em;line-height:.96;margin-top:3px;padding-right:.12em}
+.forge-intro>p{max-width:45ch;font-size:clamp(.99rem,1.3vw,1.13rem)}
+.hero-ctas{margin-top:24px}
+.hero-secondary{margin-top:10px}
+.hero-live{position:relative;min-width:0}
+.hero-live::before{content:"";position:absolute;z-index:-1;left:-12px;top:16px;bottom:16px;width:5px;border-left:1px solid var(--border);pointer-events:none}
+.release-indicator{border-bottom:0;padding-bottom:0}
+.theme-control{position:relative;display:flex;align-items:center}
+.theme-trigger{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:7px;color:var(--text);background:transparent;cursor:pointer}
+.theme-trigger:hover,.theme-trigger[aria-expanded="true"]{border-color:var(--ochre);color:var(--ochre-bright);background:var(--surface)}
+.theme-menu{position:absolute;z-index:70;top:calc(100% + 8px);right:0;min-width:155px;background:var(--surface-2);border:1px solid var(--border);box-shadow:0 10px 26px #0002;border-radius:8px;padding:5px}
+.theme-menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;font:400 .88rem var(--sans);color:var(--text);background:transparent;border:0;padding:7px 10px;border-radius:5px;text-align:left;cursor:pointer}
+.theme-menu button:hover,.theme-menu button[aria-checked="true"]{background:var(--surface);color:var(--ochre-bright)}
+.theme-check{margin-left:auto}
+@media(max-width:1050px){.forge-hero{grid-template-columns:minmax(0,1fr);max-width:850px;padding-block:clamp(38px,6vw,70px);gap:26px}.forge-intro h1{font-size:clamp(2.75rem,6vw,4.45rem)}.forge-intro>p{max-width:54ch}}
+@media(max-width:600px){.forge-hero{padding-block:32px 40px;gap:22px}.forge-intro h1{font-size:clamp(2.05rem,7.2vw,3rem);margin:14px 0 14px;letter-spacing:-.055em}.forge-intro h1 em{font-size:1.42em}.forge-intro>p{font-size:.96rem;line-height:1.5}.hero-ctas{margin-top:18px}.hero-secondary{margin-top:8px}.hero-live::before{display:none}.release-indicator{font-size:.72rem}.site-navigation .nav{min-height:60px;padding-block:7px}}
