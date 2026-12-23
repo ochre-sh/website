@@ -13,7 +13,7 @@ body{overflow-x:clip;line-height:1.65}
 .site-navigation .nav-links{gap:clamp(10px,1.7vw,24px);font-size:.86rem}
 .site-navigation .nav-right{gap:12px}
 .brand{font:700 1.55rem/1 var(--display);letter-spacing:-.07em;color:var(--text);font-style:normal}
-.site-navigation .nav-active,.site-navigation .nav-links a:hover,.nav-ghost:hover{color:var(--ochre-bright)}
+.site-navigation .nav-links a.nav-active,.site-navigation .nav-links a:hover,.nav-ghost:hover{color:var(--ochre-bright)}
 .site-navigation .nav-active{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
 .site-navigation button,.theme-control select{min-height:44px}
 .theme-control select{font:inherit;font-size:.79rem;color:var(--text);border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 5px;max-width:95px;cursor:pointer}
