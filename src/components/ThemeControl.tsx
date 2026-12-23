@@ -55,7 +55,7 @@ export default function ThemeControl({onOpen}:{onOpen?:()=>void}) {
     {open&&<div id={id} className="theme-menu" role="menu" aria-label="Color theme" onKeyDown={e=>{
       if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return;}
       const i=items.current.findIndex(node=>node===document.activeElement);
-      let next=-1;if(e.key==="ArrowDown")next=(i+1)%options.length;else if(e.key==="ArrowUp")next=(i+options.length-1)%options.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=options.length-1;
+      let next=-1;if(e.key==="ArrowDown"||e.key==="ArrowRight")next=(i+1)%options.length;else if(e.key==="ArrowUp"||e.key==="ArrowLeft")next=(i+options.length-1)%options.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=options.length-1;
       if(next>=0){e.preventDefault();items.current[next]?.focus();}
     }}>
       {options.map(({value,label},i)=><button key={value} type="button" role="menuitemradio" aria-checked={choice===value} ref={node=>{items.current[i]=node}} onClick={()=>{setChoice(value);dismiss()}}><ThemeIcon theme={value}/><span>{label}</span>{choice===value&&<span aria-hidden="true" className="theme-check">✓</span>}</button>)}
