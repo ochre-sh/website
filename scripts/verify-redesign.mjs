@@ -40,6 +40,15 @@ try{
    }
    findings.push({theme,width,route,...result,errors:[...errors]});
    assert.equal(result.theme,theme);
+   // The legacy navigation rule used white text, overriding the theme token.
+   // Check the rendered contrast of active desktop links in both themes.
+   if(width>820){
+     const contrast=await page.locator(".site-navigation .nav-links a.nav-active").evaluateAll(links=>{
+       const luminance=(color)=>{const [r,g,b]=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+       return links.map(a=>{const fg=luminance(getComputedStyle(a).color),bg=luminance(getComputedStyle(a.closest(".site-header")).backgroundColor);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)});
+     });
+     assert.ok(contrast.every(r=>r>=4.5),`Active navigation contrast ${theme} ${width} ${route}: ${contrast}`);
+   }
    assert.ok(result.body<=width+1,`overflow ${theme} ${width} ${route}: ${JSON.stringify(result)}`);
    if(shots && [390,1440].includes(width)){await page.waitForTimeout(150);await page.screenshot({path:join(shots,`${theme}-${width}-${route==="/"?"home":route.slice(1).replaceAll("/","-")}.png`),fullPage:route==="/",animations:"disabled"});}
   }
