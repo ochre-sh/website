@@ -1,3 +1,4 @@
+import BrandMark from "./BrandMark";
 const groups = [
   ["Language", [["Features", "/features"], ["Playground", "/playground"], ["Benchmarks", "/benchmarks"], ["Specification", "/docs/specification"]]],
   ["Learn", [["Documentation", "/docs"], ["Getting started", "/docs/learn/five-minute-tour"], ["Project guides", "/docs/guides/build-a-cli"], ["Installation", "/docs/learn/installation-and-first-program"]]],
@@ -6,7 +7,7 @@ const groups = [
 ] as const;
 export default function SiteFooter() {
   return <footer className="site-footer"><div className="container footer-grid">
-    <div className="footer-brand"><a className="brand" href="/">ochre</a><p>Forged in Rust.<br/>Built in the open.</p><small>MIT license · Experimental</small></div>
+    <div className="footer-brand"><a className="brand" href="/"><BrandMark/></a><p>Forged in Rust.<br/>Built in the open.</p><small>MIT license · Experimental</small></div>
     {groups.map(([heading, links]) => <div key={heading}><h2>{heading}</h2><ul>{links.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></div>)}
   </div></footer>;
 }

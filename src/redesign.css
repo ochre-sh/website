@@ -146,3 +146,12 @@ body{overflow-x:clip;line-height:1.65}
 .theme-check{margin-left:auto}
 @media(max-width:1050px){.forge-hero{grid-template-columns:minmax(0,1fr);max-width:850px;padding-block:clamp(38px,6vw,70px);gap:26px}.forge-intro h1{font-size:clamp(2.75rem,6vw,4.45rem)}.forge-intro>p{max-width:54ch}}
 @media(max-width:600px){.forge-hero{padding-block:32px 40px;gap:22px}.forge-intro h1{font-size:clamp(2.05rem,7.2vw,3rem);margin:14px 0 14px;letter-spacing:-.055em}.forge-intro h1 em{font-size:1.42em}.forge-intro>p{font-size:.96rem;line-height:1.5}.hero-ctas{margin-top:18px}.hero-secondary{margin-top:8px}.hero-live::before{display:none}.release-indicator{font-size:.72rem}.site-navigation .nav{min-height:60px;padding-block:7px}}
+/* Desktop menu lives in the breathing room above the hero: avoid obscuring Run. */
+@media(min-width:821px){.theme-menu{display:flex;width:max-content;min-width:0}.theme-menu button{width:auto;white-space:nowrap}}
+.brand{display:inline-flex;align-items:center;gap:7px;flex:none;position:relative;min-width:0}
+.brand .brand-symbol{width:32px;height:32px;object-fit:contain;flex:none}
+.brand-wordmark{display:block;flex:none;width:80px;aspect-ratio:300/88;background:currentColor;mask:url('/brand/ochre-wordmark-mask.png') center/contain no-repeat;-webkit-mask:url('/brand/ochre-wordmark-mask.png') center/contain no-repeat}
+.footer-brand .brand-symbol{width:40px;height:40px}.footer-brand .brand-wordmark{width:100px}
+.release-indicator>span:first-child{border-radius:1.5px;transform:rotate(45deg)}
+@media(max-width:820px){.site-navigation .brand{gap:5px}.site-navigation .brand-symbol{width:29px;height:29px}.site-navigation .brand-wordmark{width:70px}}
+@media(max-width:400px){.site-navigation .brand-symbol{width:25px;height:25px}.site-navigation .brand-wordmark{width:61px}}

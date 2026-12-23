@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import ThemeControl from "./ThemeControl";
+import BrandMark from "./BrandMark";
 import release from "../docs/release.json";
 import { currentSiteLink, mobileSiteLinks, siteLinks } from "../site-links";
 
@@ -82,7 +83,7 @@ export default function SiteNavigation({ pathname, copied, onCopyInstall, onNavi
               onNavigate("/");
             }}
           >
-            ochre
+            <BrandMark/>
           </a>
           <div className="nav-links">
             {desktopLinks.map(({ href, label }) => {

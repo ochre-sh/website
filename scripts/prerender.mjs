@@ -80,7 +80,7 @@ function renderBlocksHtml(blocks) {
 function renderSiteNavigation(pathname) {
   const link = ({ href, label, brand = false }) => {
     const current = currentSiteLink(href, pathname);
-    return `<a href="${escapeHtml(href)}"${brand ? ' class="brand"' : ""}${current ? ` aria-current="${current}"` : ""}>${escapeHtml(label)}</a>`;
+    return `<a href="${escapeHtml(href)}"${brand ? ' class="brand"' : ""}${current ? ` aria-current="${current}"` : ""}>${brand ? '<img class="brand-symbol" src="/brand/ochre-mark.png" alt="" width="32" height="32" decoding="async"/><span class="brand-wordmark" aria-hidden="true"></span><span class="sr-only">ochre</span>' : escapeHtml(label)}</a>`;
   };
   return `<nav class="container static-site-navigation" aria-label="Primary">${[
     { href: "/", label: "ochre", brand: true }, ...mobileSiteLinks,
