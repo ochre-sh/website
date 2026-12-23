@@ -106,7 +106,7 @@ export default function SiteNavigation({ pathname, copied, onCopyInstall, onNavi
           </div>
         </div>
         <div className="nav-right">
-          <ThemeControl />
+          <ThemeControl onOpen={()=>setOpen(false)} />
           <a href={siteLinks.github.href} target="_blank" rel="noreferrer" className="nav-ghost nav-desktop-github">
             GitHub
           </a>

@@ -67,3 +67,75 @@
 @media (prefers-reduced-motion: reduce) {
   .playground *, .playground { animation: none !important; transition: none !important; }
 }
+
+/* Hero preview: four controls, one short code editor, one output. The
+   dedicated playground keeps the full toolbar and diagnostic pipeline. */
+.playground-compact .compact-pg-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--pg-border);
+  background: var(--pg-toolbar);
+}
+.playground-compact .compact-pg-filename {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.playground-compact .compact-pg-examples {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 1px solid var(--pg-border);
+  border-radius: 4px;
+  color: var(--pg-text);
+  background: var(--pg-canvas);
+  color-scheme: dark;
+  padding: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+.playground-compact .compact-pg-examples:focus-visible,
+.playground-compact .compact-pg-output .output-content:focus-visible {
+  outline: 2px solid var(--pg-gold);
+  outline-offset: -2px;
+}
+.playground-compact .compact-pg-expand { white-space: nowrap; min-height: 36px; }
+.playground-compact .compact-pg-run { white-space: nowrap; }
+.playground-compact .editor-pane {
+  height: clamp(230px, 34vh, 300px);
+}
+.playground-compact .editor-highlight,
+.playground-compact .editor-textarea { font-size: 13px; line-height: 1.6; }
+.playground-compact .line-gutter { font-size: 13px; line-height: 1.6; }
+.playground-compact .output-header { padding-block: 8px; }
+.playground-compact .output-content { font-size: 13px; min-height: 50px; max-height: 130px; padding: 10px 12px; }
+.playground-compact .output-content:focus { outline: 2px solid var(--pg-gold); outline-offset: -2px; }
+@media(max-width: 1120px) {
+  .playground-compact .compact-pg-toolbar {
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+  .playground-compact .compact-pg-filename { grid-column: 1; grid-row: 1; }
+  .playground-compact .compact-pg-expand { grid-column: 2; grid-row: 1; }
+  .playground-compact .compact-pg-examples { grid-column: 1; grid-row: 2; }
+  .playground-compact .compact-pg-run { grid-column: 2; grid-row: 2; }
+}
+@media(max-width: 540px) {
+  .playground-compact .compact-pg-toolbar { gap: 6px; }
+  .playground-compact .compact-pg-examples,
+  .playground-compact .compact-pg-expand,
+  .playground-compact .compact-pg-run { min-height: 44px; }
+  .playground-compact .editor-pane { height: 230px; }
+}
+.playground-compact .compact-pg-run,
+.playground-compact .compact-pg-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}

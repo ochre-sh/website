@@ -93,6 +93,12 @@ function injectBody(template, body) {
 
 function injectMeta(template, { title, description, url, bodyHtml, jsonLd, noIndex = false }) {
   let html = template;
+  // Route-level CSS is code split for interactive navigation. Static/no-JS
+  // documentation receives the same scoped stylesheet without loading it on home.
+  if (new URL(url).pathname.startsWith("/docs")) {
+    const docsCss = fs.readdirSync(path.join(DIST_DIR, "assets")).filter(name => /^docs-redesign-.*\.css$/.test(name));
+    if (docsCss.length === 1) html = html.replace("</head>", `<link rel="stylesheet" href="/assets/${docsCss[0]}">\n</head>`);
+  }
   const escTitle = escapeHtml(title);
   const escDesc = escapeHtml(description);
   const escUrl = escapeHtml(url);

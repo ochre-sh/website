@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0D0D0B" />
+    <!-- The mobile LCP is usually hero text; request its body and display fonts without a stylesheet discovery waterfall. -->
+    <link rel="preload" href="/fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="/fonts/Inter_700Bold.woff" as="font" type="font/woff" crossorigin />
 
     <!-- Primary SEO -->
     <title>Ochre — A language that forges fast</title>

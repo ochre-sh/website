@@ -113,7 +113,7 @@ export function usePlayground(onNavigate: (path: string, focusDestination?: bool
     setCode(next);
     setFormatError(null);
     clear();
-    if (id !== "custom" && next === ex.code) execute(next);
+    if (autoplay && id !== "custom" && next === ex.code) execute(next);
   };
   const tryCode = useCallback((snippet: string) => {
     revision.current++;
@@ -166,7 +166,46 @@ export function usePlayground(onNavigate: (path: string, focusDestination?: bool
 
 type PlaygroundProps = ReturnType<typeof usePlayground> & { compact?: boolean; onExpand?: () => void };
 export default function Playground({compact, onExpand, wasmReady, formatReady, activeId, code, setCode, examples, original, result, isStriking, stop, clear, notice, formatError, setFormatError, execute, handleSelectExample, handleFormat, actionNotice, clipboard, download, share}: PlaygroundProps) {
-  return <div className={`playground ${compact ? "playground-compact" : "playground-full"} ${isStriking ? "striking" : ""}`}>
+  if (compact) return (
+    <div className={`playground playground-compact ${isStriking ? "striking" : ""}`}>
+      <div className="compact-pg-toolbar">
+        <span className="compact-pg-filename file-pill" title={`${activeId}.och`}>{activeId}.och</span>
+        <select
+          className="compact-pg-examples"
+          aria-label="Example"
+          value={activeId}
+          onChange={event => handleSelectExample(event.target.value)}
+        >
+          {examples.map(example => <option key={example.id} value={example.id}>{example.label}</option>)}
+        </select>
+        <button className="compact-pg-run btn-run" aria-label={isStriking ? "Stop" : "▶ Run"} onClick={() => isStriking ? stop() : execute(code)} disabled={!wasmReady}>
+          {isStriking ? <><svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1" fill="currentColor"/></svg> Stop</> : <><svg aria-hidden="true" width="11" height="12" viewBox="0 0 12 12"><path d="m2 1 9 5-9 5z" fill="currentColor"/></svg> Run</>}
+        </button>
+        {onExpand && <button className="compact-pg-expand btn-ghost" aria-label="Open playground ↗" onClick={onExpand}>Open playground <svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M3 9 9 3M3 3h6v6"/></svg></button>}
+      </div>
+      <CodeEditor value={code} onChange={setCode} onRun={() => { if (!isStriking) execute(code); }} />
+      <div className="output-pane compact-pg-output">
+        <div className="output-header" role="status">
+          <span>OUTPUT{result ? ` · Run #${result.runId}` : isStriking ? " · Running…" : ""}</span>
+          {result && <span className={result.ok ? "status-ok" : "status-err"}>
+            {result.outcome === "exit" ? "Exited" : result.ok ? "✓ OK" : "✗ ERROR"}
+          </span>}
+        </div>
+        <div className="output-content" aria-live="polite" tabIndex={0} aria-label="Program output">
+          {notice && <p role="alert">{notice}</p>}
+          {!notice && isStriking && "Executing in the browser runtime…"}
+          {!notice && !isStriking && !result && "Run the code to see its output."}
+          {result && <>
+            {result.output && <section className="output-block" aria-label="Standard output"><pre>{result.output}</pre></section>}
+            {result.stderr && <section className="output-block output-stderr" aria-label="Standard error"><pre>{result.stderr}</pre></section>}
+            {result.error && <section className="output-block output-err" aria-label="Run diagnostic"><pre>{result.error}</pre></section>}
+            {!result.output && !result.stderr && !result.error && "(no output)"}
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+  return <div className={`playground playground-full ${isStriking ? "striking" : ""}`}>
 
                 <div className="pg-chrome">
                   <span className="pg-runtime">WASM · v{release.version}</span>
