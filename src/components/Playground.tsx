@@ -1,3 +1,4 @@
+import ControlIcon from "./ControlIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOchreRun } from "../useOchreRun";
 import { EXAMPLES, type PlaygroundExample } from "../examples";
@@ -181,7 +182,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
         <button className="compact-pg-run btn-run" aria-label={isStriking ? "Stop" : "▶ Run"} onClick={() => isStriking ? stop() : execute(code)} disabled={!wasmReady}>
           {isStriking ? <><svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1" fill="currentColor"/></svg> Stop</> : <><svg aria-hidden="true" width="11" height="12" viewBox="0 0 12 12"><path d="m2 1 9 5-9 5z" fill="currentColor"/></svg> Run</>}
         </button>
-        {onExpand && <button className="compact-pg-expand btn-ghost" aria-label="Open playground ↗" onClick={onExpand}>Open playground <svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M3 9 9 3M3 3h6v6"/></svg></button>}
+        {onExpand && <button className="compact-pg-expand btn-ghost" aria-label="Open playground" title="Open playground" onClick={onExpand}><ControlIcon name="expand"/></button>}
       </div>
       <CodeEditor value={code} onChange={setCode} onRun={() => { if (!isStriking) execute(code); }} />
       <div className="output-pane compact-pg-output">
@@ -210,7 +211,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                 <div className="pg-chrome">
                   <span className="pg-runtime">WASM · v{release.version}</span>
                   <span className="file-pill">{activeId}.och</span>
-                  {onExpand ? <button type="button" className="btn-ghost" onClick={onExpand}>Open playground ↗</button> : <span className="shortcut-hint">Ctrl+Enter to run · Esc then Tab to leave editor</span>}
+                  {onExpand ? <button type="button" className="pg-expand-icon btn-ghost" aria-label="Open playground" title="Open playground" onClick={onExpand}><ControlIcon name="expand"/></button> : <span className="shortcut-hint">Ctrl+Enter to run · Esc then Tab to leave editor</span>}
                 </div>
 
                 <div className="pg-toolbar">

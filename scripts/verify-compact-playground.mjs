@@ -47,7 +47,7 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       const toolbar = compact.locator(".compact-pg-toolbar");
       assert.equal(await toolbar.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
-      await compact.getByRole("button", { name: "Open playground ↗", exact: true }).click(wait);
+      await compact.getByRole("button", { name: "Open playground", exact: true }).click(wait);
       const full = page.locator(".playground-full");
       await full.waitFor(wait);
       assert.equal(await compact.count(), 0);

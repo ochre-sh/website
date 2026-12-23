@@ -46,6 +46,11 @@ export default function ThemeControl({onOpen}:{onOpen?:()=>void}) {
   },[open,choice]);
   function dismiss(){setOpen(false);trigger.current?.focus();}
   function show(){onOpen?.();setOpen(true);}
+  function choose(value:Theme){
+    // Commit the preference before returning to the caller (including an immediate reload).
+    try { localStorage.setItem(key,value); } catch {}
+    setChoice(value);dismiss();
+  }
   return <div ref={root} className="theme-control" onBlur={e=>{if(e.relatedTarget instanceof Node && !root.current?.contains(e.relatedTarget))setOpen(false);}}>
     <button type="button" ref={trigger} className="theme-trigger" aria-label={`Color theme: ${label}`} title={`Color theme: ${label}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id}
       onClick={()=>open?dismiss():show()}
@@ -58,7 +63,7 @@ export default function ThemeControl({onOpen}:{onOpen?:()=>void}) {
       let next=-1;if(e.key==="ArrowDown"||e.key==="ArrowRight")next=(i+1)%options.length;else if(e.key==="ArrowUp"||e.key==="ArrowLeft")next=(i+options.length-1)%options.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=options.length-1;
       if(next>=0){e.preventDefault();items.current[next]?.focus();}
     }}>
-      {options.map(({value,label},i)=><button key={value} type="button" role="menuitemradio" aria-checked={choice===value} ref={node=>{items.current[i]=node}} onClick={()=>{setChoice(value);dismiss()}}><ThemeIcon theme={value}/><span>{label}</span>{choice===value&&<span aria-hidden="true" className="theme-check">✓</span>}</button>)}
+      {options.map(({value,label},i)=><button key={value} type="button" role="menuitemradio" aria-checked={choice===value} ref={node=>{items.current[i]=node}} onClick={()=>choose(value)}><ThemeIcon theme={value}/><span>{label}</span>{choice===value&&<span aria-hidden="true" className="theme-check">✓</span>}</button>)}
     </div>}
   </div>;
 }

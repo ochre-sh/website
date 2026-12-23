@@ -3,6 +3,7 @@ import release from "../docs/release.json";
 import { EXAMPLES } from "../examples";
 import { highlightOchre } from "../ochreHighlight";
 import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
+import ControlIcon from "../components/ControlIcon";
 import { benchmarkRows } from "./BenchmarksPage";
 
 const docs = "/docs/learn/";
@@ -30,12 +31,12 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
         <a className="release-indicator" href="/changelog"><span aria-hidden="true"/> v{release.version} <span>·</span> Experimental</a>
         <h1 id="home-title"><span className="hero-title-line">A language that</span>{" "}<em>forges fast.</em></h1>
         <p>Ochre is an experimental programming language built in Rust, exploring how readable syntax, static typing and predictable behavior can work together.</p>
-        <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <span aria-hidden="true">↓</span></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <span aria-hidden="true">↗</span></a></div>
+        <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <ControlIcon name="diagonal"/></a></div>
         <div className="inline-links hero-secondary"><a href="https://github.com/ochre-sh/ochre">GitHub ↗</a></div>
       </div>
       <div id="playground" className="hero-live" aria-label="Try Ochre">{editor}</div>
     </section>
-    <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline" onClick={onCopyInstall}>{copied?"Copied!":"Copy install"}</button><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>
+    <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline install-copy" onClick={onCopyInstall}><ControlIcon name={copied?"check":"copy"}/>{copied?"Copied!":"Copy install"}</button><span className="sr-only" role="status">{copied?"Installation command copied.":""}</span><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>
     <section className="home-section container value-section"><div className="editorial-lead"><span className="section-label">01 / Philosophy</span><h2>Clarity is a <em>design choice.</em></h2><p>Readable code is not just about syntax. Ochre explores how everyday operations can be predictable without hiding the important details.</p><a className="text-link" href="/docs/learn/why-ochre">Why Ochre exists ↗</a></div>
       <div className="value-demo"><h3>Change a copy. Keep the original.</h3><p>Lists use copy-on-write value semantics. Mutating one binding preserves the other. Edit the second number and run the program to see for yourself.</p><InteractiveCodeBlock lang="ochre" meta={["runnable"]} code={EXAMPLES.find(e=>e.id==="lists")!.code} wasmReady={wasmReady} onTryCode={onTryCode}/><a className="text-link" href="/docs/learn/copy-on-write">Read about value semantics ↗</a></div>
     </section>

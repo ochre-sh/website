@@ -43,3 +43,4 @@ jobs:
       - run: npm run verify:ui
       - run: node scripts/verify-redesign.mjs
       - run: node scripts/verify-compact-playground.mjs
+      - run: node scripts/verify-polish.mjs
