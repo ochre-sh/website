@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import ThemeControl from "./ThemeControl";
 import release from "../docs/release.json";
 import { currentSiteLink, mobileSiteLinks, siteLinks } from "../site-links";
 
-const desktopLinks = [siteLinks.features, siteLinks.benchmarks, siteLinks.documentation, siteLinks.about];
+const desktopLinks = [siteLinks.documentation, siteLinks.playground, siteLinks.packages, siteLinks.benchmarks, siteLinks.about];
 const menuId = "mobile-site-navigation";
 
 interface Props {
@@ -95,7 +96,7 @@ export default function SiteNavigation({ pathname, copied, onCopyInstall, onNavi
                   onClick={(event) => {
                     if (!isPlainClick(event)) return;
                     event.preventDefault();
-                    onNavigate(href);
+                    onNavigate(href, true);
                   }}
                 >
                   {href === "/docs" ? "Docs" : label}
@@ -105,6 +106,7 @@ export default function SiteNavigation({ pathname, copied, onCopyInstall, onNavi
           </div>
         </div>
         <div className="nav-right">
+          <ThemeControl />
           <a href={siteLinks.github.href} target="_blank" rel="noreferrer" className="nav-ghost nav-desktop-github">
             GitHub
           </a>

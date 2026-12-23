@@ -1,3 +1,4 @@
+import "./ecosystem.css";
 import release from "../docs/release.json";
 
 const repository = "https://github.com/ochre-sh/ochre";
@@ -26,7 +27,7 @@ const roadmap = [
 
 export default function AboutPage() {
   return (
-    <article className="subpage about-page">
+    <article className="subpage ecosystem-page about-page">
       <header className="subpage-hero">
         <div className="eyebrow">About Ochre</div>
         <h1 className="subpage-title">A language that forges fast.</h1>
@@ -92,7 +93,7 @@ export default function AboutPage() {
         <div className="about-grid">
           <div className="about-card">
             <h3>Implemented</h3>
-            <p>The CLI VM runs the full alpha.8 language: <code>say</code>, <code>String</code>, method chains, struct defaults, indexed loops, Option and Result, Edition 2026 modules, tasks, channels, and verified packages via <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>. The CLI includes checking, formatting, named tests, package management, and LSP.</p>
+            <p>The CLI VM supports alpha.8 features including <code>say</code>, <code>String</code>, method chains, struct defaults, indexed loops, Option and Result, Edition 2026 modules, tasks, channels, and verified packages via <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>. The CLI includes checking, formatting, named tests, package management, and LSP.</p>
           </div>
           <div className="about-card">
             <h3>Experimental</h3>
@@ -107,7 +108,7 @@ export default function AboutPage() {
           </div>
           <div className="about-card">
             <h3>Still a goal</h3>
-            <p>Broader native AOT coverage, generics, an expanded standard library (including OS-backed randomness), and growing the verified package catalog at <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>.</p>
+            <p>Broader native AOT coverage, generics, an expanded standard library (including OS-backed randomness), and growing the package catalog at <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>.</p>
           </div>
         </div>
       </section>

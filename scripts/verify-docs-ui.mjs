@@ -58,7 +58,7 @@ try {
   await desktop.goto(base + "/docs", { waitUntil: "domcontentloaded" });
   await desktop.getByRole("heading", { level: 1, name: "Ochre Documentation" }).waitFor(wait);
   for (const label of ["Learn", "Guides", "Reference", "Specification", "Internals"]) {
-    await desktop.getByRole("heading", { level: 2, name: label, exact: true }).waitFor(wait);
+    await desktop.getByRole("main").getByRole("heading", { level: 2, name: label, exact: true }).waitFor(wait);
   }
   await desktop.getByRole("link", { name: "Five-minute interactive tour" }).click(wait);
   await desktop.waitForURL(new RegExp(tour + "$"), wait);
@@ -184,7 +184,7 @@ try {
   await cta.getByRole("link", { name: "Playground" }).focus();
   await desktop.keyboard.press("Enter");
   await desktop.waitForURL(base + "/playground", wait);
-  await desktop.getByRole("heading", { level: 2, name: "Run Ochre in your browser" }).waitFor(wait);
+  await desktop.getByRole("heading", { level: 1, name: "Run Ochre in your browser" }).waitFor(wait);
   console.log("PASS: desktop About diagram, matching static/client content, and keyboard-accessible links");
 
   for (const width of [320, 390]) {
@@ -232,7 +232,7 @@ try {
     const items = panel(page).getByRole("link");
     await items.first().waitFor(wait);
     assert.deepEqual(await items.allTextContents(), destinations);
-    assert.equal(await items.nth(4).getAttribute("aria-current"), "page");
+    assert.equal(await panel(page).getByRole("link", {name:"About"}).getAttribute("aria-current"), "page");
     assert.equal(await items.last().getAttribute("href"), "https://github.com/ochre-sh/ochre");
     await panel(page).getByText(`Ochre v${release.version}`, { exact: true }).waitFor(wait);
     // Wait for the full animation before measuring the available space.
@@ -261,7 +261,7 @@ try {
   await primary(navPage).getByRole("button", { name: "Install" }).click(wait);
   await primary(navPage).getByRole("button", { name: "✓ Copied" }).waitFor(wait);
   assert.equal(await navPage.evaluate(() => navigator.clipboard.readText()),
-    "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh");
+    `curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/v${release.version}/install.sh | OCHRE_VERSION=v${release.version} sh`);
   const chapterToggle = navPage.locator("button[aria-controls='docs-chapters']");
   await toggle(navPage).focus();
   await navPage.keyboard.press("Space");
@@ -322,11 +322,11 @@ try {
     await desktop.goto(base + "/about", { waitUntil: "domcontentloaded" });
     const desktopNav = primary(desktop);
     await desktopNav.getByRole("button", { name: "Install" }).waitFor(wait);
-    assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["ochre", "Features", "Benchmarks", "Docs", "About", "GitHub"]);
+    assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["ochre", "Docs", "Playground", "Packages", "Benchmarks", "About", "GitHub"]);
     assert.equal(await desktopNav.getByRole("link", { name: "About" }).getAttribute("aria-current"), "page");
     assert.equal(await toggle(desktop).count(), 0);
   }
-  console.log("PASS: desktop header retains its existing links and actions at 821, 1024 and 1366px");
+  console.log("PASS: desktop header exposes refreshed ecosystem links and actions at 821, 1024 and 1366px");
 
 
   const specDesktop = await browser.newPage({ viewport: { width: 1366, height: 960 } });

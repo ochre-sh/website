@@ -29,7 +29,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
 const docs = walk(path.join(root, "src/content/docs")).filter((file) => file.endsWith(".md"))
   .map((file) => parseDoc(fs.readFileSync(file, "utf8")));
-const pages = ["/", "/docs", "/about", "/benchmarks", "/features", "/playground", ...docs.map((doc) => doc.path)];
+const pages = ["/", "/docs", "/about", "/benchmarks", "/features", "/playground", "/packages", "/changelog", ...docs.map((doc) => doc.path)];
 const assets = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"];
 const errors = [];
 const check = (ok, error) => { if (!ok) errors.push(error); };

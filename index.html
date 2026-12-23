@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0D0D0B" />
 
     <!-- Primary SEO -->
     <title>Ochre — A language that forges fast</title>
@@ -34,7 +34,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Ochre — A language that forges fast. Statically typed, forged in Rust with Cranelift native AOT."
+      content="Ochre — A language that forges fast. Statically typed, forged in Rust with an experimental native compiler."
     />
 
     <!-- Twitter / X Card -->
@@ -68,12 +68,9 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      (() => { try { const saved = localStorage.getItem("ochre-theme"); document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch { document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

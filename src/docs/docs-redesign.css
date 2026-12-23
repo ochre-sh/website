@@ -1,0 +1,181 @@
+/* The Manuscript: documentation uses the same semantic palette as the site.
+   Deliberately scoped so editor/landing page elements keep their own layout. */
+.docs-shell {
+  max-width: 1392px;
+  padding: clamp(24px, 3vw, 44px) clamp(16px, 3vw, 42px) 96px;
+}
+.docs-shell .docs-grid {
+  grid-template-columns: 220px minmax(0, 760px) minmax(150px, 200px);
+  justify-content: center;
+  gap: clamp(24px, 3vw, 44px);
+}
+.docs-shell .docs-left-sidebar, .docs-shell .docs-toc-rail {
+  top: 88px;
+  max-height: calc(100dvh - 106px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.docs-shell .docs-left-sidebar { padding: 4px 16px 18px 0; border-right: 1px solid var(--border); }
+.docs-shell .docs-search-trigger { border-radius: 7px; min-height: 44px; padding-inline: 9px; margin-bottom: 28px; }
+.docs-shell .docs-nav-groups { gap: 25px; }
+.docs-shell .docs-nav-group-title {
+  font: 650 .85rem var(--sans);
+  color: var(--text);
+  letter-spacing: normal;
+  text-transform: none;
+  padding-left: 10px;
+  margin-bottom: 8px;
+}
+.docs-shell .docs-nav-link {
+  font-size: .875rem;
+  line-height: 1.45;
+  border-radius: 0 4px 4px 0;
+  padding-block: 7px;
+  overflow-wrap: anywhere;
+}
+.docs-shell .docs-nav-link.active {
+  color: var(--ochre-bright);
+  background: color-mix(in srgb, var(--ochre) 12%, transparent);
+  border-left-color: var(--ochre);
+}
+.docs-shell .docs-nav-link:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.docs-shell .docs-article-pane { max-width: 760px; }
+.docs-shell .docs-breadcrumb { font: 500 .78rem var(--sans); margin-bottom: 28px; }
+.docs-shell .docs-article-header { margin-bottom: 24px; padding-bottom: 30px; }
+.docs-shell .docs-status-pill {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--border);
+  border-radius: 4px;
+}
+.docs-shell .docs-status-pill.status-exp { color: var(--ochre-bright); }
+.docs-shell .docs-article-title {
+  color: var(--text);
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.docs-shell .docs-article-lead { font-size: clamp(1.02rem, 1.8vw, 1.19rem); line-height: 1.65; max-width: 68ch; }
+.docs-shell .docs-prose { gap: 20px; }
+.docs-shell .docs-prose :is(.doc-p, .doc-list, .doc-callout-body) {
+  color: var(--text);
+  font: 400 1rem/1.78 var(--sans);
+  max-width: 76ch;
+}
+.docs-shell .docs-prose :is(.doc-p, .doc-list) { overflow-wrap: anywhere; }
+.docs-shell .docs-prose.large-text :is(.doc-p, .doc-list, .doc-callout-body) { font-size: 1.14rem; }
+.docs-shell .doc-h2, .docs-shell .doc-h3, .docs-shell .docs-prose > section h2 {
+  color: var(--text);
+  font: 650 clamp(1.55rem, 2.4vw, 2rem)/1.3 var(--display);
+  letter-spacing: -.025em;
+  scroll-margin-top: 92px;
+}
+.docs-shell .doc-h2 { margin-top: 35px; padding-top: 23px; border-top: 1px solid var(--border); }
+.docs-shell .doc-h3 { font-size: 1.25rem; margin-top: 17px; }
+.docs-shell .doc-inline-code { background: var(--surface); color: var(--ochre-bright); border-color: var(--border); border-radius: 4px; padding: .09em .3em; }
+.docs-shell .doc-link { color: var(--ochre-bright); text-decoration-color: currentColor; text-underline-offset: .18em; }
+.docs-shell .doc-link:hover { color: var(--text); }
+.docs-shell .doc-anchor-link { color: var(--ochre-bright); opacity: .65; }
+.docs-shell .doc-anchor-link:hover, .docs-shell .doc-anchor-link:focus { opacity: 1; }
+.docs-shell .doc-callout { border-radius: 6px; background: var(--surface); padding: 16px 19px; }
+.docs-shell .doc-callout-title { text-transform: none; letter-spacing: normal; font: 650 .9rem var(--sans); }
+.docs-shell .doc-callout-body { font-size: .96rem; }
+.docs-shell .reading-tools { gap: 8px; }
+.docs-shell .reading-tools :is(select, button) {
+  border-color: var(--border); color: var(--text); min-height: 40px; background: var(--surface); border-radius: 6px;
+}
+.docs-shell .reading-tools select { width: min(100%, 14rem); }
+.docs-shell .reading-tools :is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--ochre-bright); border-color: var(--ochre); }
+/* Code remains a deliberately dark Forge surface in both themes, preserving a
+   single legible syntax palette independent of the document appearance. */
+.docs-shell .doc-code-card { background: #161613; border: 1px solid #3c3b32; border-radius: 8px; min-width: 0; color: #f5f3ed; }
+.docs-shell .doc-code-card.doc-code-runnable { border-color: #72603b; }
+.docs-shell .doc-code-card.doc-code-error { border-color: #794c43; }
+.docs-shell .doc-code-header { background: #1c1c18; border-color: #3c3b32; padding: 10px 14px; }
+.docs-shell .doc-code-badge { color: #b7b5ab; font-size: .76rem; }
+.docs-shell .doc-code-badge.badge-run { color: #ffd580; }
+.docs-shell .doc-code-badge.badge-err { color: #ffada1; }
+.docs-shell .doc-code-btn {
+  color: #f5f3ed; background: #282820; border-color: #535246; border-radius: 5px;
+  min-height: 32px; padding: 5px 11px; font-size: .76rem;
+}
+.docs-shell .doc-code-btn-run { background: #e9a832; color: #191914; border-color: #e9a832; }
+.docs-shell .doc-code-btn-run:hover:not(:disabled) { color: #191914; background: #ffd580; border-color: #ffd580; }
+.docs-shell .doc-code-pre, .docs-shell .doc-code-editor {
+  background: #161613; color: #f5f3ed; font-size: clamp(.83rem, 1.25vw, .925rem);
+  line-height: 1.7; min-width: 0; tab-size: 4;
+}
+.docs-shell .doc-code-pre .tok-comment { color: #a6a59d; }
+.docs-shell .doc-code-editor:focus-visible { outline: 2px solid #ffd580; outline-offset: -3px; }
+.docs-shell .doc-code-pre:focus-visible { outline: 2px solid #ffd580; outline-offset: -3px; }
+.docs-shell .doc-code-card :is(a, button):focus-visible { outline-color: #ffd580; }
+.docs-shell .doc-code-output { background: #0d0d0b; border-color: #3c3b32; }
+.docs-shell .doc-output-pre { color: #f5f3ed; }
+.docs-shell .doc-output-ms { color: #b7b5ab; }
+.docs-shell .doc-code-output.output-ok .doc-output-bar { color: #86efac; }
+.docs-shell .doc-code-output.output-err .doc-output-bar { color: #ffada1; }
+.docs-shell .doc-exercise-details, .docs-shell .doc-table-wrap, .docs-shell .docs-pager-card { border-radius: 7px; border-color: var(--border); }
+.docs-shell .doc-exercise-summary { background: var(--surface); padding: 15px 17px; }
+.docs-shell .doc-table-wrap { scrollbar-color: var(--muted) var(--surface); }
+.docs-shell .doc-table-wrap table { color: var(--text); }
+.docs-shell .doc-table-wrap :is(th,td) { border-color: var(--border); }
+.docs-shell .doc-table-wrap th { background: var(--surface-2); }
+.docs-shell .doc-table-wrap tbody tr + tr { border-color: var(--border); }
+.docs-shell .doc-table-wrap tbody tr:nth-child(even) { background: var(--surface-2); }
+.docs-shell .doc-table-wrap tbody tr:hover, .docs-shell .doc-table-wrap tbody tr:focus-within { background: var(--surface); }
+.docs-shell .docs-pager-title { color: var(--text); overflow-wrap: anywhere; }
+.docs-shell .docs-pager-card { padding: 20px; min-width: 0; }
+.docs-shell .docs-toc-title {
+  font: 650 .86rem var(--sans);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+}
+.docs-shell .docs-toc-link { font-size: .84rem; padding-block: 5px; overflow-wrap: anywhere; }
+.docs-shell .docs-toc-link.active { color: var(--ochre-bright); font-weight: 600; }
+.docs-shell .docs-toc-meta { overflow-wrap: anywhere; }
+.docs-shell .docs-search-backdrop { backdrop-filter: none; background: rgb(13 13 11 / .65); }
+.docs-shell .docs-search-modal { border-radius: 9px; background: var(--surface); box-shadow: 0 18px 48px rgb(0 0 0 / .24); }
+.docs-shell .docs-search-input, .docs-shell .docs-search-title { color: var(--text); }
+.docs-shell .docs-search-item { border-radius: 5px; }
+.docs-shell .docs-search-item-top { flex-wrap: wrap; }
+.docs-shell .docs-search-section { border-radius: 3px; text-transform: none; color: var(--ochre-bright); }
+.docs-shell .docs-search-close { min-height: 35px; }
+.docs-shell :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid var(--ochre-bright); outline-offset: 3px; }
+.docs-shell :is(h1,h2,h3)[id] { scroll-margin-top: 92px; }
+/* Editorial index; each existing chapter remains a real, crawlable link. */
+.docs-shell.docs-index-shell .docs-article-pane { max-width: 1080px; margin: auto; }
+.docs-index-shell .docs-index-intro { padding-block: 24px 34px; border-bottom: 1px solid var(--border); }
+.docs-index-shell .docs-index-intro .docs-search-trigger { width: min(100%, 330px); margin: 24px 0 0; }
+.docs-index-shell .docs-index-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 46px; margin-top: 38px; }
+.docs-index-shell .docs-index-section { border-top: 1px solid var(--border); padding-top: 16px; min-width: 0; }
+.docs-index-shell .docs-index-section > p { color: var(--muted); margin: 10px 0 14px; max-width: 55ch; }
+.docs-index-shell .docs-index-section ul { padding: 0; list-style: none; }
+.docs-index-shell .docs-index-section li { border-bottom: 1px solid var(--border); }
+.docs-index-shell .docs-index-section li a { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; text-decoration: none; font-size: .94rem; color: var(--text); min-height: 44px; }
+.docs-index-shell .docs-index-section li a:hover { color: var(--ochre-bright); }
+.docs-index-shell .docs-index-section li a span[aria-hidden] { color: var(--ochre-bright); }
+@media (max-width:1120px) {
+  .docs-shell .docs-grid { grid-template-columns: 206px minmax(0, 760px); }
+}
+@media (max-width:820px) {
+  .docs-shell .docs-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .docs-shell .docs-left-sidebar { position: static; max-height: 65vh; border: 1px solid var(--border); padding: 14px; border-radius: 7px; }
+  .docs-shell .docs-mobile-bar { gap: 8px; }
+  .docs-shell .docs-mobile-btn { min-width: 0; min-height: 44px; border-radius: 6px; padding-inline: 11px; }
+  .docs-shell .docs-mobile-btn:last-child { flex: none; }
+  .docs-shell .doc-code-btn { min-height: 44px; }
+  .docs-shell .docs-prev-next { margin-top: 36px; }
+  .docs-shell .docs-search-backdrop { padding: 7vh 12px 12px; }
+  .docs-shell .docs-search-item { padding: 12px; }
+  .docs-index-shell .docs-index-sections { grid-template-columns: 1fr; gap: 30px; }
+  .docs-shell .doc-h2 { font-size: 1.55rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .docs-shell *, .docs-shell *::before, .docs-shell *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

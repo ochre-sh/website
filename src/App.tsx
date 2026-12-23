@@ -1,18 +1,17 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useOchreRun } from "./useOchreRun";
-import initWasm, { format_ochre } from "./wasm/ochre_wasm";
-import { highlightOchre } from "./ochreHighlight";
-import { EXAMPLES } from "./examples";
-import forgeHeroImg from "./assets/forge-hero.jpg";
-import CodeEditor from "./CodeEditor";
+import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
+import release from "./docs/release.json";
 import SiteNavigation from "./components/SiteNavigation";
+import SiteFooter from "./components/SiteFooter";
+import Playground, { usePlayground } from "./components/Playground";
+import HomePage from "./pages/HomePage";
 import FeaturesPage from "./pages/FeaturesPage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import AboutPage, { aboutMeta } from "./pages/AboutPage";
+import ChangelogPage, { changelogMeta } from "./pages/ChangelogPage";
+import PackagesPage, { packagesMeta } from "./pages/PackagesPage";
 import DocsPage from "./pages/DocsPage";
 import DocsIndex from "./components/DocsIndex";
-import { resolveDocByPath, DEFAULT_DOC_PATH } from "./docs/registry";
-import release from "./docs/release.json";
 
 type PageRoute =
   | { page: "home" }
@@ -20,10 +19,13 @@ type PageRoute =
   | { page: "benchmarks" }
   | { page: "docs"; slug?: string }
   | { page: "about" }
+  | { page: "playground" }
+  | { page: "packages" }
+  | { page: "changelog" }
   | { page: "not-found" };
 
 const INSTALL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/main/install.sh | sh";
+  `curl -fsSL https://raw.githubusercontent.com/ochre-sh/ochre/v${release.version}/install.sh | OCHRE_VERSION=v${release.version} sh`;
 
 function parseRoute(pathname: string): PageRoute {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -35,7 +37,10 @@ function parseRoute(pathname: string): PageRoute {
     const slug = clean.slice("/docs/".length);
     return { page: "docs", slug };
   }
-  if (clean === "/" || clean === "/playground") return { page: "home" };
+  if (clean === "/playground") return { page: "playground" };
+  if (clean === "/packages") return { page: "packages" };
+  if (clean === "/changelog") return { page: "changelog" };
+  if (clean === "/") return { page: "home" };
   return { page: "not-found" };
 }
 
@@ -43,22 +48,8 @@ export default function App() {
   const [route, setRoute] = useState<PageRoute>(() =>
     parseRoute(window.location.pathname)
   );
-  const [wasmReady, setWasmReady] = useState(false);
-  const initialExample = window.location.pathname === "/playground"
-    ? EXAMPLES.find((ex) => ex.id === "team")!
-    : EXAMPLES[0];
-  const [activeId, setActiveId] = useState(initialExample.id);
-  const [code, setCode] = useState(initialExample.code);
-  const drafts = useRef(new Map<string, string>());
-  const [custom, setCustom] = useState<string | null>(null);
-  const examples = custom === null ? EXAMPLES : [...EXAMPLES, { id: "custom", label: "From docs", code: custom }];
-  const original = examples.find((example) => example.id === activeId)!.code;
-  const { run, result, running: isStriking, stop, clear, notice } = useOchreRun();
   const [copied, setCopied] = useState(false);
-  const [strikeCount, setStrikeCount] = useState(0);
-
-  const [formatError, setFormatError] = useState<string | null>(null);
-
+  const [copyError, setCopyError] = useState(false);
   const focusNextDestination = useRef(false);
   const navigate = useCallback((path: string, focusDestination = false) => {
     const target = new URL(path, window.location.href);
@@ -69,6 +60,8 @@ export default function App() {
     focusNextDestination.current = focusDestination;
     setRoute(parseRoute(target.pathname));
   }, []);
+
+  const playground = usePlayground(navigate, route.page === "home" || route.page === "playground", route.page === "playground");
 
   useEffect(() => {
     const onPop = () => {
@@ -139,6 +132,9 @@ export default function App() {
             canonical: `https://ochrelang.org${doc.path}`,
           };
         }
+        case "playground": return {title:"Ochre Playground", desc:"Write and run Ochre with the official browser WebAssembly runtime.", canonical:"https://ochrelang.org/playground"};
+        case "packages": return {title:packagesMeta.title, desc:packagesMeta.description, canonical:"https://ochrelang.org/packages"};
+        case "changelog": return {title:changelogMeta.title, desc:changelogMeta.description, canonical:"https://ochrelang.org/changelog"};
         case "not-found":
           return { title: "Page not found · Ochre", desc: "This Ochre page does not exist." };
         default:
@@ -164,491 +160,29 @@ export default function App() {
     robots?.setAttribute("content", "canonical" in meta ? "index, follow" : "noindex, follow");
   }, [route]);
 
-  const execute = useCallback((src: string, triggerStrike: boolean) => {
-    setFormatError(null);
-    if (triggerStrike) setStrikeCount((c) => c + 1);
-    run(src);
-  }, [run]);
-
-  useEffect(() => {
-    let cancelled = false;
-    initWasm().then(() => {
-      if (cancelled) return;
-      setWasmReady(true);
-    }).catch(() => {
-      if (!cancelled) clear("Could not load Ochre. Reload the page to retry.");
-    });
-    return () => { cancelled = true; };
-  }, [clear]);
-
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (route.page !== "home") {
-      clear();
-    } else if (wasmReady && !initialized.current) {
-      initialized.current = true;
-      if (code === initialExample.code) execute(code, false);
-    }
-  }, [wasmReady, route.page, clear, execute, code, initialExample]);
-
-  const handleSelectExample = (id: string) => {
-    const ex = examples.find((e) => e.id === id);
-    if (!ex || activeId === id) return;
-    drafts.current.set(activeId, code);
-    const next = drafts.current.get(id) ?? ex.code;
-    setActiveId(id);
-    setCode(next);
-    setFormatError(null);
-    clear();
-    if (wasmReady && next === ex.code) execute(next, true);
+  const handleCopyInstall = async () => {
+    try { await navigator.clipboard.writeText(INSTALL_CMD); setCopied(true); setCopyError(false); setTimeout(() => setCopied(false), 1800); }
+    catch { setCopyError(true); }
   };
-
-  const handleFormat = () => {
-    if (!wasmReady) return;
-    const parsed = JSON.parse(format_ochre(code)) as {
-      ok: boolean;
-      code: string;
-      error: string | null;
-    };
-    if (parsed.ok) {
-      setCode(parsed.code);
-      setFormatError(null);
-    } else if (parsed.error) {
-      // Keep formatter diagnostics separate from execution history and Run counter.
-      setFormatError(parsed.error);
-    }
-  };
-
-  const handleCopyInstall = () => {
-    navigator.clipboard.writeText(INSTALL_CMD);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-
-  const handleTryInPlayground = useCallback(
-    (snippet: string) => {
-      drafts.current.set(activeId, code);
-      setCustom(snippet);
-      setActiveId("custom");
-      setCode(snippet);
-      navigate("/playground#playground");
-      if (wasmReady) {
-        execute(snippet, true);
-      }
-    },
-    [navigate, wasmReady, execute, activeId, code]
-  );
-
-  return (
-    <div>
-        <div className="preview-notice">
-          <strong>alpha.8 · Recommended</strong> <a href="/docs/learn/alpha-8">Learn the new syntax →</a> · <a href="/docs/learn/migrate">Moving from alpha.7?</a>
-        </div>
-      <SiteNavigation
-        pathname={window.location.pathname}
-        copied={copied}
-        onCopyInstall={handleCopyInstall}
-        onNavigate={navigate}
-      />
-
-      {/* Home Page */}
-      {route.page === "home" && (
-        <>
-          <header className="hero-section">
-            <div className="container">
-              <div className="hero-grid">
-                <div className="hero-left">
-                  <a
-                    href="/docs/learn/installation-and-first-program"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="announce-pill"
-                  >
-                    Recommended · v{release.version} ↗
-                  </a>
-                  <h1 className="hero-title">
-                    A language that{" "}
-                    <span className="hero-title-accent">forges fast.</span>
-                  </h1>
-                  <p className="hero-desc">
-                    Ochre is an experimental, statically typed language built in Rust.
-                    Start in your browser, then run scripts locally with the Ochre CLI.
-                  </p>
-                  <div className="hero-ctas">
-                    <a href="#playground" className="pill-white">Open playground ↓</a>
-                    <a className="pill-dark" href="/docs/learn/five-minute-tour">Five-minute tour</a>
-                  </div>
-                </div>
-                <div className="hero-demo">
-                  <img src={forgeHeroImg} alt="" className="hero-art-img" />
-                  <a className="script-preview" href="#playground" onClick={() => handleSelectExample("hello")}>
-                    <span>First script <span aria-hidden="true">↘</span></span>
-                    <code>{highlightOchre(EXAMPLES[0].code)}</code>
-                    <samp>Team size: 12</samp>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </header>
-
-          <main className="container">
-            <section id="playground" className="section-block">
-              <div className="section-header">
-                <div>
-                  <div className="eyebrow">Interactive Playground</div>
-                  <h2 className="section-title">Run Ochre in your browser</h2>
-                </div>
-                <span className="shortcut-hint">
-                  Runs locally in WebAssembly
-                </span>
-              </div>
-
-              <div className={`playground ${isStriking ? "striking" : ""}`}>
-                <div className="pg-chrome">
-                  <div className="window-dots">
-                    <span className="dot active" />
-                    <span className="dot" />
-                    <span className="dot" />
-                  </div>
-                  <span className="file-pill">{activeId}.och</span>
-                  <span className="shortcut-hint">Ctrl+Enter to run</span>
-                </div>
-
-                <div className="pg-toolbar">
-                  <div className="pg-tabs">
-                    {examples.map((ex) => (
-                      <button
-                        key={ex.id}
-                        aria-pressed={activeId === ex.id}
-                        className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
-                        onClick={() => handleSelectExample(ex.id)}
-                      >
-                        {ex.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="pg-actions">
-                    <button
-                      className="btn-ghost"
-                      disabled={code === original}
-                      onClick={() => {
-                        setCode(original);
-                        setFormatError(null);
-                        clear();
-                      }}
-                    >
-                      Reset
-                    </button>
-                    <button
-                      className="btn-ghost"
-                      onClick={handleFormat}
-                      disabled={!wasmReady}
-                    >
-                      Format
-                    </button>
-                    <button
-                      className="btn-ghost"
-                      onClick={() => clear()}
-                      disabled={!result}
-                    >
-                      Clear
-                    </button>
-                    <button
-                      className="btn-run"
-                      onClick={() => isStriking ? stop() : execute(code, true)}
-                      disabled={!wasmReady}
-                    >
-                      {!wasmReady
-                        ? "Loading..."
-                        : isStriking
-                        ? "Stop"
-                        : "▶ Run"}
-                    </button>
-                  </div>
-                </div>
-
-                {activeId === "files" && (
-                  <div className="pg-lesson">
-                    <span>Files stay in memory for one run. Add another name and run again.</span>
-                    <a href="/docs/learn/alpha-8#import-a-module">Use modules and packages in the CLI →</a>
-                  </div>
-                )}
-                {activeId === "typo" && (
-                  <div className="pg-lesson">
-                    <span>Read the hint, fix the assignment on line 2 and run again. Expect 3.</span>
-                  </div>
-                )}
-                {activeId === "team" && (
-                  <div className="pg-lesson">
-                    <span>Change the default role to <code>"Designer"</code>. Which two people get the new role?</span>
-                  </div>
-                )}
-                {activeId === "hello" && (
-                  <div className="pg-lesson">
-                    <span>Change <code>12</code> to <code>15</code> and run the script again.</span>
-                    <a href="/docs/learn/five-minute-tour">Count new members →</a>
-                  </div>
-                )}
-                <div className="pg-grid">
-                  <CodeEditor
-                    value={code}
-                    onChange={setCode}
-                    onRun={() => {
-                      if (wasmReady) execute(code, true);
-                    }}
-                  />
-
-                  <div className="output-pane">
-                    <div className="forge-bar-track">
-                      <div
-                        key={strikeCount}
-                        className={`forge-bar-fill ${strikeCount > 0 ? "running" : ""}`}
-                      />
-                    </div>
-
-                    <div className="output-header" role="status">
-                      <span>
-                        OUTPUT{result ? ` · Run #${result.runId}` : ""}
-                      </span>
-                      {result && (
-                        <span className="output-run-meta">
-                          <span
-                            className={
-                              result.outcome === "exit"
-                                ? "status-exit"
-                                : result.ok
-                                ? "status-ok"
-                                : "status-err"
-                            }
-                          >
-                            {result.outcome === "exit"
-                              ? "Exited"
-                              : result.ok
-                              ? "✓ OK"
-                              : "✗ ERROR"}
-                          </span>
-                          {typeof result.exit_code === "number" && (
-                            <span className="output-exit-status">
-                              Exit status {result.exit_code}
-                            </span>
-                          )}
-                          <span>{result.ms.toFixed(2)}ms</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="pipeline-steps">
-                      <span
-                        className={`step-pill ${
-                          isStriking
-                            ? "active"
-                            : !result
-                            ? ""
-                            : result.phase === "parse"
-                            ? "fail"
-                            : "done"
-                        }`}
-                      >
-                        1. Parse
-                      </span>
-                      <span>→</span>
-                      <span
-                        className={`step-pill ${
-                          isStriking
-                            ? "active"
-                            : !result || result.phase === "parse"
-                            ? ""
-                            : result.phase === "typecheck"
-                            ? "fail"
-                            : "done"
-                        }`}
-                      >
-                        2. Typecheck
-                      </span>
-                      <span>→</span>
-                      <span
-                        className={`step-pill ${
-                          isStriking
-                            ? "active"
-                            : !result || result.phase !== "execute"
-                            ? ""
-                            : result.outcome === "exit" && !result.ok
-                            ? "terminated"
-                            : result.ok
-                            ? "done"
-                            : "fail"
-                        }`}
-                      >
-                        3. Execute
-                      </span>
-                    </div>
-
-                    {formatError && (
-                      <div
-                        className="output-err format-diagnostic"
-                        role="alert"
-                        aria-live="polite"
-                        style={{
-                          padding: "8px 14px",
-                          borderBottom: "1px solid var(--border)",
-                          fontFamily: "var(--mono)",
-                          fontSize: "0.82rem",
-                          whiteSpace: "pre-wrap",
-                        }}
-                      >
-                        <strong>Format error:</strong> {formatError}
-                      </div>
-                    )}
-
-                    <div key={result?.runId ?? 0} className="output-content">
-                      {notice && <p role="alert">{notice}</p>}
-                      {!notice && !wasmReady && "Loading Ochre WebAssembly VM..."}
-                      {wasmReady && !notice && !isStriking &&
-                        !result &&
-                        "Click ▶ Run (or press Ctrl+Enter) to execute."}
-                      {wasmReady && result && (
-                        <>
-                          {result.output && (
-                            <section
-                              aria-label="Standard output"
-                              className="output-block"
-                            >
-                              <p className="output-stream-label" aria-hidden="true">
-                                stdout
-                              </p>
-                              <pre>{result.output}</pre>
-                            </section>
-                          )}
-                          {result.stderr && (
-                            <section
-                              aria-label="Standard error"
-                              className="output-block output-stderr"
-                            >
-                              <p className="output-stream-label" aria-hidden="true">
-                                stderr
-                              </p>
-                              <pre>{result.stderr}</pre>
-                            </section>
-                          )}
-                          {result.error && (
-                            <section
-                              aria-label="Run diagnostic"
-                              className="output-block output-err"
-                            >
-                              <p className="output-stream-label" aria-hidden="true">
-                                diagnostic
-                              </p>
-                              <pre>{result.error}</pre>
-                            </section>
-                          )}
-                          {!result.output &&
-                            !result.stderr &&
-                            !result.error &&
-                            "(no output)"}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="install-strip">
-                <code>$ {INSTALL_CMD}</code>
-                <button className="pill-white" onClick={handleCopyInstall}>
-                  {copied ? "Copied!" : "Copy"}
-                </button>
-              </div>
-            </section>
-          </main>
-        </>
-      )}
-
-      {route.page === "not-found" && (
-        <main className="container subpage">
-          <h1>Page not found</h1>
-          <p>This Ochre page does not exist. <a href={DEFAULT_DOC_PATH}>Browse the documentation</a>.</p>
-        </main>
-      )}
-
-      {/* Dedicated Subpages */}
-      {route.page === "features" && (
-        <main className="container">
-          <FeaturesPage onNavigate={navigate} />
-        </main>
-      )}
-
-      {route.page === "benchmarks" && (
-        <main className="container">
-          <BenchmarksPage onNavigate={navigate} />
-        </main>
-      )}
-
-      {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate} />}
-      {route.page === "docs" && route.slug && (
-        <DocsPage
-          slug={route.slug}
-          wasmReady={wasmReady}
-          onNavigate={navigate}
-          onTryCode={handleTryInPlayground}
-        />
-      )}
-
-      {route.page === "about" && (
-        <main className="container">
-          <AboutPage />
-        </main>
-      )}
-
-      <div className="container">
-        <footer className="footer">
-          <span>ochre · forged in rust · mit license</span>
-          <div className="footer-links">
-            <a
-              href="/features"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/features");
-              }}
-            >
-              Features
-            </a>
-            <a
-              href="/benchmarks"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/benchmarks");
-              }}
-            >
-              Benchmarks
-            </a>
-            <a
-              href="/docs"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/docs");
-              }}
-            >
-              Docs
-            </a>
-            <a
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/about");
-              }}
-            >
-              About
-            </a>
-            <a
-              href="https://github.com/ochre-sh/ochre"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-          </div>
-        </footer>
-      </div>
-    </div>
-  );
+  return <div className="site-shell">
+    <a href="#main-content" className="site-skip">Skip to content</a>
+    <header className="site-header">
+      <SiteNavigation pathname={window.location.pathname} copied={copied} onCopyInstall={handleCopyInstall} onNavigate={navigate}/>
+      {copyError && <p role="status" className="container">Could not copy. <a href="/docs/learn/installation-and-first-program">See installation instructions.</a></p>}
+    </header>
+    {route.page === "home" ? <HomePage editor={<Playground {...playground} compact onExpand={()=>navigate("/playground#playground", true)}/>}
+      wasmReady={playground.wasmReady} onTryCode={playground.tryCode} onSelectExample={playground.selectExample} onCopyInstall={handleCopyInstall} copied={copied} installCommand={INSTALL_CMD}/>
+    : <div id="main-content" tabIndex={-1}>
+      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Workbench · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Edit, format and execute programs in WebAssembly. Local CLI-only features are not available here.</p></div><Playground {...playground}/></main>}
+      {route.page === "features" && <main className="container"><FeaturesPage onNavigate={navigate}/></main>}
+      {route.page === "benchmarks" && <main className="container"><BenchmarksPage onNavigate={navigate}/></main>}
+      {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate}/>}
+      {route.page === "docs" && route.slug && <DocsPage slug={route.slug} wasmReady={playground.wasmReady} onNavigate={navigate} onTryCode={playground.tryCode}/>}
+      {route.page === "about" && <main className="container"><AboutPage/></main>}
+      {route.page === "packages" && <main className="container"><PackagesPage/></main>}
+      {route.page === "changelog" && <main className="container"><ChangelogPage/></main>}
+      {route.page === "not-found" && <main className="container subpage"><h1>Page not found</h1><p>This Ochre page does not exist. <a href={DEFAULT_DOC_PATH}>Browse the documentation</a>.</p></main>}
+    </div>}
+    <SiteFooter/>
+  </div>;
 }

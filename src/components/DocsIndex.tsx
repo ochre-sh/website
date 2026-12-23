@@ -1,18 +1,41 @@
+import { useEffect, useRef, useState } from "react";
 import { DOCS_BY_SECTION, DOC_SECTIONS_META } from "../docs/registry";
 import release from "../docs/release.json";
+import DocsSearch from "./DocsSearch";
+import "../docs/docs-redesign.css";
 
 export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) => void }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const priorFocus = useRef<HTMLElement | null>(null);
+  const openSearch = () => {
+    priorFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : trigger.current;
+    setSearchOpen(true);
+  };
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!searchOpen) openSearch();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [searchOpen]);
   return (
-    <main className="docs-shell">
+    <main className="docs-shell docs-index-shell">
       <article className="docs-article-pane">
-        <div className="docs-article-head">
+        <div className="docs-article-head docs-index-intro">
           <div className="eyebrow">Documentation · v{release.version}</div>
           <h1 className="docs-article-title">Ochre Documentation</h1>
           <p className="docs-article-lead">Learn the language, work through a project, look up a language rule, or explore how Ochre works.</p>
+          <button type="button" className="docs-search-trigger" aria-haspopup="dialog" onClick={openSearch} ref={trigger}>
+            <span>Search documentation…</span><kbd className="docs-kbd" aria-hidden="true">⌘ / Ctrl K</kbd>
+          </button>
         </div>
-        <div className="docs-prose">
+        <div className="docs-prose docs-index-sections">
           {DOC_SECTIONS_META.map((section) => (
-            <section key={section.id} aria-labelledby={section.id}>
+            <section key={section.id} className="docs-index-section" aria-labelledby={section.id}>
               <h2 id={section.id}>{section.label}</h2>
               <p>{section.tagline}</p>
               <ul>
@@ -22,7 +45,7 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
                       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                       e.preventDefault();
                       onNavigate(doc.path);
-                    }}>{doc.meta.title}</a>
+                    }}>{doc.meta.title} <span aria-hidden="true">↗</span></a>
                   </li>
                 ))}
               </ul>
@@ -30,6 +53,17 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
           ))}
         </div>
       </article>
+      <DocsSearch
+        open={searchOpen}
+        onClose={() => {
+          setSearchOpen(false);
+          window.requestAnimationFrame(() => priorFocus.current?.focus());
+        }}
+        onSelect={(path) => {
+          setSearchOpen(false);
+          onNavigate(path);
+        }}
+      />
     </main>
   );
 }

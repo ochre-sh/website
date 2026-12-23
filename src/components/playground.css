@@ -1,0 +1,69 @@
+/* The editor is an intentionally dark technical surface in both site themes. */
+.playground {
+  --pg-canvas: #141411;
+  --pg-toolbar: #1c1c18;
+  --pg-border: #35342e;
+  --pg-text: #f5f3ed;
+  --pg-muted: #b9b5aa;
+  --pg-gold: #f3bd62;
+  --border: var(--pg-border);
+  --muted: var(--pg-muted);
+  --green: #8fe2ac;
+  --red: #ff9999;
+  --ochre-bright: var(--pg-gold);
+  color: var(--pg-text);
+  background: var(--pg-canvas);
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  min-width: 0;
+  box-shadow: none;
+}
+.playground.striking { box-shadow: none; border-color: var(--pg-gold); }
+.playground .pg-chrome { background: var(--pg-toolbar); gap: 8px; flex-wrap: wrap; padding: 10px 12px; }
+.playground .pg-runtime { font-family: var(--mono); font-size: 12px; color: var(--pg-muted); }
+.playground .file-pill, .playground .shortcut-hint { color: var(--pg-muted); }
+.playground .pg-toolbar { background: var(--pg-toolbar); padding: 10px 12px; gap: 8px; }
+.playground .pg-tabs { gap: 3px; }
+.playground .tab-btn, .playground .btn-ghost { color: var(--pg-muted); min-height: 32px; border-radius: 4px; font-size: 12px; padding: 5px 8px; }
+.playground .tab-btn.active { background: #30271a; border-color: #674d28; color: var(--pg-gold); }
+.playground .tab-btn:hover, .playground .btn-ghost:hover { color: var(--pg-text); border-color: #82785e; }
+.playground .pg-actions { gap: 5px; }
+.playground .btn-run { background: var(--pg-gold); color: #21170c; min-height: 36px; border-radius: 4px; }
+.playground button:focus-visible, .playground .editor-pane:focus-within { outline: 2px solid var(--pg-gold); outline-offset: -2px; }
+.playground .editor-pane { background: var(--pg-canvas); min-width: 0; height: clamp(320px, 50vh, 520px); }
+.playground .editor-highlight { color: var(--pg-text); }
+.playground .line-gutter { color: var(--pg-muted); min-width: 32px; border-color: var(--pg-border); padding-inline: 8px; }
+.playground .editor-textarea { caret-color: var(--pg-gold); }
+.playground .editor-highlight, .playground .editor-textarea { padding-inline: 10px; }
+.playground .editor-highlight .tok-comment { color: #a7a398; }
+.playground .output-pane { background: #11110e; min-width: 0; }
+.playground .pipeline-steps { color: var(--pg-muted); flex-wrap: wrap; border-color: var(--pg-border); }
+.playground .step-pill { background: #201f1a; }
+.playground .output-content { color: var(--pg-text); overflow: auto; }
+.playground .output-content pre { color: inherit; }
+.playground .pg-feedback { font-size: 12px; color: var(--pg-gold); padding: 6px 12px; margin: 0; }
+.playground .pg-feedback:empty { display: none; }
+.playground .pg-lesson { background: #201d17; color: var(--pg-muted); font-size: 12px; padding: 8px 12px; }
+.playground .pg-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); min-height: 0; }
+.playground .output-header, .playground .pipeline-steps { padding-inline: 12px; }
+.playground-compact .pg-grid { grid-template-columns: minmax(0, 1fr); }
+.playground-compact .editor-pane { height: 300px; border-right: 0; }
+.playground-compact .output-content { min-height: 70px; max-height: 130px; }
+.playground-compact .output-pane { border-top: 1px solid var(--pg-border); }
+@media (max-width: 1050px) {
+  .playground .pg-grid { grid-template-columns: minmax(0, 1fr); }
+  .playground .editor-pane { border-right: 0; }
+  .playground .output-pane { border-top: 1px solid var(--pg-border); }
+}
+@media (max-width: 540px) {
+  .playground .tab-btn, .playground .btn-ghost { min-height: 40px; }
+  .playground .btn-run { min-height: 44px; }
+  .playground .editor-highlight, .playground .editor-textarea { font-size: 13px; }
+  .playground .editor-pane { height: 310px; }
+  .playground .pg-actions { flex-wrap: wrap; }
+  .playground .pg-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+  .playground .pg-tabs button { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playground *, .playground { animation: none !important; transition: none !important; }
+}
