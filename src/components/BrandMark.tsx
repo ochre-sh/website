@@ -4,7 +4,7 @@
  */
 export default function BrandMark() {
   return <>
-    <img className="brand-symbol" src="/brand/ochre-mark.png" alt="" width="32" height="32" decoding="async"/>
+    <img className="brand-symbol" src="/brand/ochre-mark.png" alt="" width="24" height="24" decoding="async"/>
     <span className="brand-wordmark" aria-hidden="true"/>
     <span className="sr-only">ochre</span>
   </>;
