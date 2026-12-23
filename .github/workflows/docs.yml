@@ -44,3 +44,4 @@ jobs:
       - run: node scripts/verify-redesign.mjs
       - run: node scripts/verify-compact-playground.mjs
       - run: node scripts/verify-polish.mjs
+      - run: node scripts/verify-premerge.mjs

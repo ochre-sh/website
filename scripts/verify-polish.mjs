@@ -21,7 +21,7 @@ try{
    await page.locator(".site-shell").waitFor();await page.evaluate(()=>document.fonts.ready);
    const values=await page.evaluate(()=>{
      const box=(sel)=>{const e=document.querySelector(sel),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,top:r.top,right:r.right,bottom:r.bottom,left:r.left,font:s.fontSize,weight:s.fontWeight,radius:s.borderRadius,gap:s.gap,visible:s.display!=="none"}};
-     const sels=[".hero-ctas .button-gold",".hero-ctas .button-outline",".site-navigation .nav-install",".site-navigation .theme-trigger",".site-navigation .brand-symbol",".site-navigation .brand-wordmark",".footer-brand .brand-symbol",".footer-brand .brand-wordmark",".compact-pg-examples",".compact-pg-run",".compact-pg-expand",".install-copy",".hero-secondary"];
+     const sels=[".hero-ctas .button-gold",".hero-ctas .button-outline",".site-navigation .nav-install",".site-navigation .theme-trigger",".site-navigation .brand-symbol",".site-navigation .brand-wordmark",".footer-brand .brand-symbol",".footer-brand .brand-wordmark",".compact-pg-examples",".compact-pg-run",".compact-pg-expand",".install-copy"];
      return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,theme:document.documentElement.dataset.theme,boxes:Object.fromEntries(sels.map(x=>[x,box(x)])),brandGap:getComputedStyle(document.querySelector(".site-navigation .brand")).gap,footerGap:getComputedStyle(document.querySelector(".footer-brand .brand")).gap};
    });
    assert.equal(values.theme,theme);assert.ok(values.scrollWidth<=width+1,`page overflow at ${width}`);
@@ -40,7 +40,15 @@ try{
    assert.equal(values.brandGap,"6px");assert.equal(values.footerGap,"6px");
    for(const selector of [".compact-pg-examples",".compact-pg-run",".compact-pg-expand"])near(a[selector].height,mobile?44:32,selector);
    near(a[".install-copy"].height,mobile?44:36,"copy install");
-   assert.equal(a[".hero-secondary"].visible,mobile,"only mobile hero GitHub secondary");
+   assert.equal(await page.locator(".forge-intro a[href*=github]").count(),0,"no duplicate hero GitHub link");
+   if(mobile){
+     const menu=page.getByRole("button",{name:"Site menu"});
+     await menu.click();
+     const github=page.locator("#mobile-site-navigation").getByRole("link",{name:"GitHub",exact:true});
+     assert.equal(await github.getAttribute("href"),"https://github.com/ochre-sh/ochre");
+     assert.equal(await github.isVisible(),true);
+     await menu.click();
+   }
    const expand=page.getByRole("button",{name:"Open playground",exact:true});
    assert.equal(await expand.getAttribute("title"),"Open playground");
    assert.equal((await expand.textContent()).trim(),"","icon-only expansion");

@@ -32,7 +32,6 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
         <h1 id="home-title"><span className="hero-title-line">A language that</span>{" "}<em>forges fast.</em></h1>
         <p>Ochre is an experimental programming language built in Rust, exploring how readable syntax, static typing and predictable behavior can work together.</p>
         <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <ControlIcon name="diagonal"/></a></div>
-        <div className="inline-links hero-secondary"><a href="https://github.com/ochre-sh/ochre">GitHub ↗</a></div>
       </div>
       <div id="playground" className="hero-live" aria-label="Try Ochre">{editor}</div>
     </section>
