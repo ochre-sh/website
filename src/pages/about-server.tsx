@@ -1,3 +1,4 @@
+import NotFound from "./NotFound";
 import { renderToStaticMarkup } from "react-dom/server";
 import AboutPage, { aboutMeta } from "./AboutPage";
 import FeaturesPage from "./FeaturesPage";
@@ -18,6 +19,8 @@ export function renderStaticPages(){
  const editor=<><noscript><p>Interactive execution requires JavaScript. The official CLI can also run this example. <a href="/docs/learn/five-minute-tour">Read the tour</a>.</p></noscript><Playground compact onExpand={noop} wasmReady={false} formatReady={false} activeId="team" code={stock} setCode={noop} examples={EXAMPLES} original={stock} result={null} isStriking={false} stop={noop} clear={noop} notice="" formatError={null} setFormatError={noop} execute={noop} handleSelectExample={noop} selectExample={noop} handleFormat={async()=>{}} tryCode={noop} actionNotice="" clipboard={async()=>{}} download={noop} share={noop}/></>;
  const home=<HomePage editor={editor} wasmReady={false} onTryCode={noop} onSelectExample={noop} onCopyInstall={noop} copied={false} installCommand={install}/>;
  return {
+  missingPage:renderToStaticMarkup(<NotFound/>),
+  missingDoc:renderToStaticMarkup(<NotFound docs/>),
   home:renderToStaticMarkup(home),
   features:renderToStaticMarkup(<FeaturesPage onNavigate={noop}/>),
   benchmarks:renderToStaticMarkup(<BenchmarksPage onNavigate={noop}/>),

@@ -26,14 +26,20 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
   const topic=topics[topicId];
   const example=topic.id ? EXAMPLES.find(e=>e.id===topic.id) : undefined;
   return <main id="main-content" className="home-redesign">
-    <section className="forge-hero container" aria-labelledby="home-title">
-      <div className="forge-intro">
+    <section className="forge-hero" aria-labelledby="home-title">
+      <div className="forge-intro container">
         <a className="release-indicator" href="/changelog"><span aria-hidden="true"/> v{release.version} <span>·</span> Experimental</a>
         <h1 id="home-title"><span className="hero-title-line">A language that</span>{" "}<em>forges fast.</em></h1>
         <p>Ochre is an experimental programming language built in Rust, exploring how readable syntax, static typing and predictable behavior can work together.</p>
         <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <ControlIcon name="diagonal"/></a></div>
       </div>
-      <div id="playground" className="hero-live" aria-label="Try Ochre">{editor}</div>
+    </section>
+    <section id="playground" className="hero-live container">
+      <div className="workbench-title">
+        <h2>Playground</h2>
+        <span>Ctrl + Enter to run</span>
+      </div>
+      {editor}
     </section>
     <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline install-copy" onClick={onCopyInstall}><ControlIcon name={copied?"check":"copy"}/>{copied?"Copied!":"Copy install"}</button><span className="sr-only" role="status">{copied?"Installation command copied.":""}</span><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>
     <section className="home-section container value-section"><div className="editorial-lead"><span className="section-label">01 / Philosophy</span><h2>Clarity is a <em>design choice.</em></h2><p>Readable code is not just about syntax. Ochre explores how everyday operations can be predictable without hiding the important details.</p><a className="text-link" href="/docs/learn/why-ochre">Why Ochre exists ↗</a></div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DOCS_BY_SECTION, DOC_SECTIONS_META } from "../docs/registry";
 import release from "../docs/release.json";
 import DocsSearch from "./DocsSearch";
+import DocsSearchLabel from "./DocsSearchLabel";
 import "../docs/docs-redesign.css";
 
 export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -27,12 +28,17 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
       <article className="docs-article-pane">
         <div className="docs-article-head docs-index-intro">
           <div className="eyebrow">Documentation · v{release.version}</div>
-          <h1 className="docs-article-title">Ochre Documentation</h1>
+          <h1 className="docs-article-title">Ochre <em>Documentation</em></h1>
           <p className="docs-article-lead">Learn the language, work through a project, look up a language rule, or explore how Ochre works.</p>
           <button type="button" className="docs-search-trigger" aria-haspopup="dialog" onClick={openSearch} ref={trigger}>
-            <span>Search documentation…</span><kbd className="docs-kbd" aria-hidden="true">⌘ / Ctrl K</kbd>
+            <DocsSearchLabel />
           </button>
         </div>
+        <nav className="chapter-shortcuts" aria-label="Documentation sections">
+          {DOC_SECTIONS_META.map(({ id, label }) => (
+            <a key={id} href={`#${id}`}>{label} <span>{DOCS_BY_SECTION[id].length}</span></a>
+          ))}
+        </nav>
         <div className="docs-prose docs-index-sections">
           {DOC_SECTIONS_META.map((section) => (
             <section key={section.id} className="docs-index-section" aria-labelledby={section.id}>

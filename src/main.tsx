@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./redesign.css";
+import "./landscape.css";
+import "./code-light.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(

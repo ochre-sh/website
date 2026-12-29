@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, type RefObject } from "react";
-import { DEFAULT_DOC_PATH } from "./docs/routes";
+import NotFound from "./pages/NotFound";
+import "./page-states.css";
 import release from "./docs/release.json";
 import SiteNavigation from "./components/SiteNavigation";
 import SiteFooter from "./components/SiteFooter";
@@ -183,11 +184,18 @@ export default function App() {
       <SiteNavigation pathname={window.location.pathname} copied={copied} onCopyInstall={handleCopyInstall} onNavigate={navigate}/>
       {copyError && <p role="status" className="container">Could not copy. <a href="/docs/learn/installation-and-first-program">See installation instructions.</a></p>}
     </header>
-    <Suspense fallback={<main id="main-content" tabIndex={-1} className="container subpage"><p role="status">Loading documentation…</p></main>}>
+    <Suspense fallback={
+      <main id="main-content" tabIndex={-1} className="page-loading">
+        <div role="status">
+          <img src="/brand/ochre-mark.png" width="44" height="44" alt="" />
+          Loading documentation…
+        </div>
+      </main>
+    }>
     {route.page === "home" ? <HomePage editor={<Playground {...playground} compact onExpand={()=>navigate("/playground#playground", true)}/>}
       wasmReady={playground.wasmReady} onTryCode={playground.tryCode} onSelectExample={playground.selectExample} onCopyInstall={handleCopyInstall} copied={copied} installCommand={INSTALL_CMD}/>
     : <div id="main-content" tabIndex={-1}>
-      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Workbench · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Edit, format and execute programs in WebAssembly. Local CLI-only features are not available here.</p></div><Playground {...playground}/></main>}
+      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Playground · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Choose an example or write your own. CLI-only features require a local installation.</p></div><Playground {...playground}/></main>}
       {route.page === "features" && <main className="container"><FeaturesPage onNavigate={navigate}/></main>}
       {route.page === "benchmarks" && <main className="container"><BenchmarksPage onNavigate={navigate}/></main>}
       {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate}/>}
@@ -195,7 +203,7 @@ export default function App() {
       {route.page === "about" && <main className="container"><AboutPage/></main>}
       {route.page === "packages" && <main className="container"><PackagesPage/></main>}
       {route.page === "changelog" && <main className="container"><ChangelogPage/></main>}
-      {route.page === "not-found" && <main className="container subpage"><h1>Page not found</h1><p>This Ochre page does not exist. <a href={DEFAULT_DOC_PATH}>Browse the documentation</a>.</p></main>}
+      {route.page === "not-found" && <NotFound />}
     </div>}
     <RouteFocus route={route} focusNextDestination={focusNextDestination}/>
     </Suspense>

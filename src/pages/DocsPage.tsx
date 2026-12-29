@@ -1,6 +1,8 @@
+import NotFound from "./NotFound";
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
 import DocsSearch from "../components/DocsSearch";
+import DocsSearchLabel from "../components/DocsSearchLabel";
 import "../docs/docs-redesign.css";
 import { type MdBlock, type ParsedDoc } from "../docs/markdown";
 import release from "../docs/release.json";
@@ -213,15 +215,7 @@ function renderBlocks(
 
 export default function DocsPage(props: DocsPageProps) {
   const doc = resolveDocByPath(props.slug);
-  if (!doc) return (
-    <main className="docs-shell">
-      <article className="docs-article-pane">
-        <h1 className="docs-article-title">Documentation page not found</h1>
-        <p className="docs-article-lead">That chapter may have moved or the address may be incomplete.</p>
-        <a className="doc-link" href="/docs" onClick={(e) => navigateLink(e, "/docs", props.onNavigate)}>Browse Ochre documentation</a>
-      </article>
-    </main>
-  );
+  if (!doc) return <NotFound docs />;
   return <DocArticle {...props} doc={doc} />;
 }
 
@@ -355,7 +349,7 @@ function DocArticle({
           aria-haspopup="dialog"
           onClick={openSearch}
         >
-          ⌕ Search
+          <DocsSearchLabel mobile />
         </button>
       </div>
 
@@ -370,12 +364,9 @@ function DocArticle({
             type="button"
             className="docs-search-trigger"
             aria-haspopup="dialog"
-          onClick={openSearch}
+            onClick={openSearch}
           >
-            <span className="docs-search-trigger-left">
-              <span aria-hidden="true">⌕</span> Search docs…
-            </span>
-            <kbd className="docs-kbd" aria-hidden="true">⌘ / Ctrl K</kbd>
+            <DocsSearchLabel />
           </button>
 
           <nav className="docs-nav-groups">

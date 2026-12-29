@@ -1,11 +1,11 @@
-/* The editor is an intentionally dark technical surface in both site themes. */
+/* Shared editor layout and default dark palette. */
 .playground {
-  --pg-canvas: #141411;
-  --pg-toolbar: #1c1c18;
-  --pg-border: #35342e;
+  --pg-canvas: #14141e;
+  --pg-toolbar: #1c1c29;
+  --pg-border: #343442;
   --pg-text: #f5f3ed;
-  --pg-muted: #b9b5aa;
-  --pg-gold: #f3bd62;
+  --pg-muted: #bdbdce;
+  --pg-gold: #ffb952;
   --border: var(--pg-border);
   --muted: var(--pg-muted);
   --green: #8fe2ac;
@@ -14,7 +14,7 @@
   color: var(--pg-text);
   background: var(--pg-canvas);
   border: 1px solid var(--pg-border);
-  border-radius: 8px;
+  border-radius: 14px;
   min-width: 0;
   box-shadow: none;
 }
@@ -36,7 +36,7 @@
 .playground .editor-textarea { caret-color: var(--pg-gold); }
 .playground .editor-highlight, .playground .editor-textarea { padding-inline: 10px; }
 .playground .editor-highlight .tok-comment { color: #a7a398; }
-.playground .output-pane { background: #11110e; min-width: 0; }
+.playground .output-pane { background: #101018; min-width: 0; }
 .playground .pipeline-steps { color: var(--pg-muted); flex-wrap: wrap; border-color: var(--pg-border); }
 .playground .step-pill { background: #201f1a; }
 .playground .output-content { color: var(--pg-text); overflow: auto; }
@@ -138,4 +138,27 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
+}
+
+.playground .pg-chrome { padding: 13px 16px; }
+.playground .pg-chrome .file-pill { color:var(--pg-text); font-size:14px; }
+.playground .file-pill::before { content:"◆"; color:var(--pg-gold); padding-right:9px; }
+.playground .pg-example-bar { background:var(--pg-canvas); padding-block:7px; }
+.playground .pg-tabs { max-width:100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+.playground .pg-tabs .tab-btn { flex:none; }
+.playground .pg-actions .btn-run { padding-inline:20px; }
+.playground .pg-lesson { background:#27211e; color:#efcf9e; padding:10px 16px; }
+.playground .pg-lesson a { color:var(--pg-gold); }
+@media(min-width:1121px) {
+  .hero-live .playground-compact { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+  .hero-live .compact-pg-toolbar { grid-column:1/-1; grid-template-columns:auto 220px 1fr auto; padding:12px 16px; }
+  .hero-live .compact-pg-run { justify-self:end; }
+  .hero-live .compact-pg-output { border-left:1px solid var(--pg-border); border-top:0; }
+  .hero-live .playground-compact .editor-pane { height:260px; }
+}
+@media(max-width:820px) {
+  .playground .pg-chrome .shortcut-hint { display:none; }
+  .playground .pg-chrome { padding:10px; }
+  .playground .pg-actions { width:100%; }
+  .playground .pg-actions .btn-run { margin-left:auto; }
 }

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useOchreRun } from "../useOchreRun";
 import { EXAMPLES, type PlaygroundExample } from "../examples";
 import CodeEditor from "../CodeEditor";
-import release from "../docs/release.json";
 import "./playground.css";
 
 const DRAFT_KEY = "ochre-playground-v1";
@@ -208,25 +207,9 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
   );
   return <div className={`playground playground-full ${isStriking ? "striking" : ""}`}>
 
-                <div className="pg-chrome">
-                  <span className="pg-runtime">WASM · v{release.version}</span>
+                <div className="pg-chrome pg-toolbar">
                   <span className="file-pill">{activeId}.och</span>
                   {onExpand ? <button type="button" className="pg-expand-icon btn-ghost" aria-label="Open playground" title="Open playground" onClick={onExpand}><ControlIcon name="expand"/></button> : <span className="shortcut-hint">Ctrl+Enter to run · Esc then Tab to leave editor</span>}
-                </div>
-
-                <div className="pg-toolbar">
-                  <div className="pg-tabs" role="group" aria-label="Examples">
-                    {examples.map((ex) => (
-                      <button
-                        key={ex.id}
-                        aria-pressed={activeId === ex.id}
-                        className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
-                        onClick={() => handleSelectExample(ex.id)}
-                      >
-                        {ex.label}
-                      </button>
-                    ))}
-                  </div>
                   <div className="pg-actions">
                     <button className="btn-ghost" onClick={() => clipboard(code, "Code copied")}>Copy code</button>
                     <button className="btn-ghost" onClick={download}>Download .och</button>
@@ -268,6 +251,22 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                         : "▶ Run"}
                     </button>
                   </div>
+                </div>
+
+                <div className="pg-toolbar pg-example-bar">
+                  <div className="pg-tabs" role="group" aria-label="Examples">
+                    {examples.map((ex) => (
+                      <button
+                        key={ex.id}
+                        aria-pressed={activeId === ex.id}
+                        className={`tab-btn ${activeId === ex.id ? "active" : ""}`}
+                        onClick={() => handleSelectExample(ex.id)}
+                      >
+                        {ex.label}
+                      </button>
+                    ))}
+                  </div>
+
                 </div>
 
                 {activeId === "files" && (

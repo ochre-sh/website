@@ -1,3 +1,4 @@
+import { documentationFiles } from "./llms.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -237,15 +238,7 @@ const redirects = Object.entries(docRedirects(docs)).flatMap(([slug, canonical])
   return [`/docs/${slug} ${canonical} 301`, `/docs/${slug}/ ${canonical} 301`];
 });
 fs.writeFileSync(path.join(DIST_DIR, "_redirects"), `${redirects.join("\n")}\n`);
-const notFoundHtml = (docsOnly) => injectMeta(template, {
-  title: docsOnly ? "Documentation page not found — Ochre" : "Page not found — Ochre",
-  description: "This page does not exist. Browse the Ochre documentation to find the current chapter.",
-  url: `${SITE_URL}/docs`,
-  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>${docsOnly ? "Documentation page not found" : "Page not found"}</h1><p><a href="/docs">Browse Ochre documentation</a></p></article></main>`,
-  noIndex: true,
-});
-fs.writeFileSync(path.join(DIST_DIR, "404.html"), notFoundHtml(false));
-fs.writeFileSync(path.join(DIST_DIR, "docs", "404.html"), notFoundHtml(true));
+
 
 // 3. Pre-render top-level marketing pages. Render the About article from the
 // same React component as the client, so JS-free visitors get the full page.
@@ -279,6 +272,16 @@ async function buildAboutPage() {
 }
 const about = await buildAboutPage();
 const rendered = about.other;
+const notFoundHtml = (docsOnly) => injectMeta(template, {
+  title: docsOnly ? "Documentation page not found — Ochre" : "Page not found — Ochre",
+  description: "This page does not exist. Browse the Ochre documentation to find the current chapter.",
+  url: `${SITE_URL}/docs`,
+  bodyHtml: (docsOnly ? rendered.missingDoc : rendered.missingPage) + rendered.footer,
+  noIndex: true,
+});
+fs.writeFileSync(path.join(DIST_DIR, "404.html"), notFoundHtml(false));
+fs.writeFileSync(path.join(DIST_DIR, "docs", "404.html"), notFoundHtml(true));
+
 writeRouteHtml("/", injectBody(template, renderSiteNavigation("/") + rendered.home + rendered.footer));
 const staticPages = [
   {
@@ -352,37 +355,9 @@ Sitemap: ${SITE_URL}/sitemap.xml
 fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), robotsTxt, "utf8");
 
 // 6. Generate llms.txt & llms-full.txt
-const llmsLines = [
-  `# Ochre Programming Language Documentation (v${version})`,
-  "",
-  "> Ochre (.och) is an alpha-stage, statically typed programming language implemented in Rust. It has explicit optional values and errors, Copy-on-Write collection semantics, VM tasks, a WebAssembly playground, and a subset that compiles ahead of time with Cranelift. See the compatibility matrix and known issues before relying on a capability.",
-  "",
-  `- Website: ${SITE_URL}`,
-  `- [About Ochre](${SITE_URL}${about.path}): ${about.description}`,
-  `- Repository: https://github.com/ochre-sh/ochre`,
-  `- Full Markdown Corpus: ${SITE_URL}/llms-full.txt`,
-  "",
-];
-
-for (const { id: sec } of DOC_SECTIONS_META) {
-  llmsLines.push(`## ${sectionNames[sec]}`);
-  llmsLines.push("");
-  for (const d of docs.filter((x) => x.meta.section === sec)) {
-    llmsLines.push(
-      `- [${d.meta.title}](${SITE_URL}${d.path}): ${d.meta.description}`
-    );
-  }
-  llmsLines.push("");
+for (const [name, content] of Object.entries(documentationFiles(docs, version, about.description, SITE_URL))) {
+  fs.writeFileSync(path.join(DIST_DIR, name), content, "utf8");
 }
-fs.writeFileSync(path.join(DIST_DIR, "llms.txt"), llmsLines.join("\n"), "utf8");
-
-const llmsFull = docs
-  .map(
-    (d) =>
-      `# ${d.meta.title}\n\nURL: ${SITE_URL}${d.path}\nSection: ${d.meta.eyebrow}\nRelease: v${versionFor(d)}\nSummary: ${d.meta.description}\n\n${d.rawBody}\n`
-  )
-  .join("\n---\n\n");
-fs.writeFileSync(path.join(DIST_DIR, "llms-full.txt"), llmsFull, "utf8");
 
 console.log(
   `✓ Pre-rendered ${docs.length + staticPages.length + 1} routes + generated sitemap.xml, robots.txt, llms.txt, llms-full.txt`

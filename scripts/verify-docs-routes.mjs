@@ -154,6 +154,7 @@ for (const [route, html] of htmlByPath) {
 const sitemap = read(path.join(dist, "sitemap.xml"));
 const robots = read(path.join(dist, "robots.txt"));
 const llms = read(path.join(dist, "llms.txt"));
+check(read(path.join(dist, "llm.txt")) === llms, "llm.txt must match the llms.txt index");
 const llmsFull = read(path.join(dist, "llms-full.txt"));
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 check(new Set(sitemapUrls).size === sitemapUrls.length, "Sitemap contains duplicate URLs");

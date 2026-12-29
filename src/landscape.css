@@ -1,0 +1,126 @@
+/* Shared landscape artwork. Keep the text side opaque in both themes. */
+:root {
+  --sunset: url("./assets/lookout.png");
+  --moonlight: url("./assets/night.png");
+  --sunrise: url("./assets/dawn.png");
+  --code-bg: #13131c;
+}
+:root[data-theme=dark] {
+  --bg: #0d0d12;
+  --surface: #16161e;
+  --surface-2: #1e1e29;
+  --border: #343440;
+  --border-subtle: #272730;
+  --text: #faf9f7;
+  --muted: #b3b2c1;
+  --ochre: #ffb54b;
+  --ochre-bright: #ffc677;
+}
+.forge-hero, .dedicated-playground .section-intro, .ecosystem-page .subpage-hero,
+.docs-shell .docs-index-intro, .docs-shell .docs-article-header {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+}
+.forge-hero::before, .dedicated-playground .section-intro::before,
+.ecosystem-page .subpage-hero::before, .docs-shell .docs-index-intro::before,
+.docs-shell .docs-article-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--scene,var(--sunset)) right center / auto 100% no-repeat;
+  image-rendering: pixelated;
+  mask-image: linear-gradient(90deg,transparent var(--fade,35%),black var(--end,65%));
+}
+.forge-hero {
+  display: block;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  --fade: 36%;
+}
+.forge-hero::before { background-size: 100% auto; }
+.forge-intro { padding-block: clamp(56px,5vw,82px); }
+.forge-intro h1 { font-size: clamp(45px,5.1vw,80px); }
+.forge-intro h1 em, .home-section h2 em, .docs-index-intro em {
+  font-family: "Instrument Serif",Georgia,serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ochre);
+}
+.forge-intro > p { max-width: min(46%,480px); color: var(--text); }
+.forge-intro .hero-ctas a { min-height: 46px; padding-inline: 18px; font-size: 14px; border-radius: 9px; }
+.release-indicator {
+  color: var(--ochre-bright);
+  padding: 6px 13px;
+  border-radius: 30px;
+  border: 1px solid color-mix(in srgb,var(--ochre) 36%,transparent);
+}
+.home-redesign .hero-live { padding-block: 32px 46px; scroll-margin-top: 64px; }
+.hero-live::before { display: none; }
+.workbench-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.workbench-title h2 { letter-spacing:-.05em; font-size:1.8rem; }
+.workbench-title h2::before { content: ">_ "; color:var(--ochre); font: 1.3rem var(--mono); }
+.workbench-title span { color:var(--muted); font:12px var(--mono); }
+.dedicated-playground { padding-top: 24px; }
+.dedicated-playground .section-intro, .docs-shell.docs-index-shell .docs-index-intro,
+.ecosystem-page .subpage-hero {
+  padding-block: clamp(26px,3vw,46px);
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  --fade: 49%;
+  --end: 70%;
+}
+.dedicated-playground .section-intro { --scene: var(--sunrise); }
+.dedicated-playground .section-intro::before, .ecosystem-page .subpage-hero::before,
+.docs-shell .docs-index-intro::before {
+  border-radius: 16px;
+}
+.dedicated-playground .section-intro > *, .ecosystem-page .subpage-hero > *,
+.docs-shell .docs-index-intro > * { max-width: 55%; }
+.dedicated-playground h1 { font-size: clamp(32px,3.6vw,54px); text-wrap: balance; }
+.ecosystem-page.subpage { padding-top: 22px; }
+.ecosystem-page .subpage-title { text-wrap: balance; }
+.packages-page, .ecosystem-page:has(.feature-showcase-list) { --scene: var(--sunrise); }
+.changelog-page, .docs-shell { --scene: var(--moonlight); }
+.ecosystem-page :is(.about-card,.feature-showcase,.eco-note) { border-radius:14px; background:var(--surface); }
+@media (max-width: 1300px) {
+  .forge-hero::before { background-size: 102% 100%; }
+}
+@media (min-width:821px) {
+  .docs-shell.docs-index-shell .docs-index-intro .docs-article-lead { max-width:52%; }
+  .dedicated-playground .section-intro::before, .ecosystem-page .subpage-hero::before,
+  .docs-shell .docs-index-intro::before { background-size:max(65%, 700px) auto; }
+}
+@media (max-width: 820px) {
+  .forge-hero::before { background-size: 147% auto; background-position:right bottom; mask-image:linear-gradient(transparent calc(100% - 63vw),black calc(100% - 43vw)); }
+  .forge-intro { padding: 36px 5vw 53vw; }
+  .forge-intro h1 { font-size:clamp(34px,10.8vw,70px); }
+  .forge-intro > p { max-width: 52ch; }
+  .forge-intro .hero-ctas a { padding-inline:12px; font-size:13px; }
+  .workbench-title span { display:none; }
+  .dedicated-playground .section-intro > *, .ecosystem-page .subpage-hero > *,
+  .docs-shell .docs-index-intro > * { max-width:100%; }
+  .dedicated-playground .section-intro, .docs-shell.docs-index-shell .docs-index-intro,
+  .ecosystem-page .subpage-hero { padding-block: 4px min(39vw,210px); }
+  .dedicated-playground .section-intro::before, .ecosystem-page .subpage-hero::before,
+  .docs-shell .docs-index-intro::before {
+    top:auto; height:min(40vw,215px); background-size:100% 100%;
+    mask-image: linear-gradient(transparent,black 36%);
+  }
+}
+
+/* Daylight scenes retain the terrain and landmarks of the evening views. */
+:root[data-theme=light] {
+  --sunset: url("./assets/morning.png");
+  --moonlight: url("./assets/alpine.png");
+  --sunrise: url("./assets/flight.png");
+}
+@media (min-width:821px) {
+  [data-theme=light] .forge-hero::before {
+    mask-image: linear-gradient(82deg, transparent 22%, #0000000a 34%, #0002 42%, #0005 49%, #000a 56%, #000e 63%, black 73%);
+  }
+  [data-theme=light] :is(.dedicated-playground .section-intro,.ecosystem-page .subpage-hero,.docs-shell .docs-index-intro)::before {
+    mask-image: linear-gradient(84deg, transparent 39%, #0001 49%, #0004 56%, #000b 64%, black 76%);
+  }
+}
