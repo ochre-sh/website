@@ -30,7 +30,7 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
       <div className="forge-intro container">
         <a className="release-indicator" href="/changelog"><span aria-hidden="true"/> v{release.version} <span>·</span> Experimental</a>
         <h1 id="home-title"><span className="hero-title-line">A language that</span>{" "}<em>forges fast.</em></h1>
-        <p>Ochre is an experimental programming language built in Rust, exploring how readable syntax, static typing and predictable behavior can work together.</p>
+        <p>Ochre is a statically typed language built in Rust for people and coding agents. Read the code, explore a project offline and check changes together.</p>
         <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <ControlIcon name="diagonal"/></a></div>
       </div>
     </section>
@@ -41,6 +41,19 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
       </div>
       {editor}
     </section>
+    <section className="section-wash"><div className="container home-section two-column">
+      <div>
+        <span className="section-label">Alpha.9 · Release candidate</span>
+        <h2>One project. <em>Shared tools.</em></h2>
+        <p>Trace a function, find a method offline and check the change. You and your coding agent can follow the same steps from the terminal.</p>
+        <a className="text-link" href="/docs/learn/alpha-9">Walk through a change ↗</a>
+      </div>
+      <div className="pipeline-card">
+        <span>CLI / ALPHA.9</span>
+        <pre><code>{"ochre map\nochre context greet --budget 800\nochre guide --search trim\nochre verify"}</code></pre>
+        <small>Run from a project that defines <code>greet</code>. The public installer still provides alpha.8.</small>
+      </div>
+    </div></section>
     <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline install-copy" onClick={onCopyInstall}><ControlIcon name={copied?"check":"copy"}/>{copied?"Copied!":"Copy install"}</button><span className="sr-only" role="status">{copied?"Installation command copied.":""}</span><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>
     <section className="home-section container value-section"><div className="editorial-lead"><span className="section-label">01 / Philosophy</span><h2>Clarity is a <em>design choice.</em></h2><p>Readable code is not just about syntax. Ochre explores how everyday operations can be predictable without hiding the important details.</p><a className="text-link" href="/docs/learn/why-ochre">Why Ochre exists ↗</a></div>
       <div className="value-demo"><h3>Change a copy. Keep the original.</h3><p>Lists use copy-on-write value semantics. Mutating one binding preserves the other. Edit the second number and run the program to see for yourself.</p><InteractiveCodeBlock lang="ochre" meta={["runnable"]} code={EXAMPLES.find(e=>e.id==="lists")!.code} wasmReady={wasmReady} onTryCode={onTryCode}/><a className="text-link" href="/docs/learn/copy-on-write">Read about value semantics ↗</a></div>

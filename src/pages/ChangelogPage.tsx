@@ -40,6 +40,7 @@ export default function ChangelogPage() {
       <h1 className="subpage-title">Progress, in public.</h1>
       <p className="subpage-lead">Ochre is experimental. Follow what changed, what needs migration, and what is actually published. Dates below use UTC.</p>
       <p className="eco-meta"><a href={repo + "/releases/tag/v" + release.version}>Current official release · v{release.version} ↗</a></p>
+      <p className="eco-meta"><a href="/docs/learn/alpha-9">Preview alpha.9 · Offline tools for people and agents ↗</a></p>
     </header>
     <section className="release-timeline" aria-label="Published releases">
       {releases.map(({version,date,title,sections}) => <article key={version} className="release-entry" id={"v"+version}>
