@@ -14,7 +14,8 @@ const releases = [
     ["Explore", "Use guide for offline examples, map for project structure, show for definitions and context for a focused view of a symbol."],
     ["Verify", "Check target compatibility, collect independent errors in one pass and run project verification. Use agent init to preview project instructions."],
     ["Strings", "Split once, strip prefixes and suffixes, slice Unicode text and join lists of strings."],
-    ["Migration", "Explicit Void functions can no longer return values. Give the function a result type or remove the returned value."],
+    ["Projects", "Refer to exported types and enum variants through module names. Use editor navigation across cached packages and inspect the cache with ochre cache verify."],
+    ["Migration", "Splitting on an empty string now returns Unicode scalars without extra empty elements. Explicit Void functions can no longer return values. Give the function a result type or remove the returned value."],
   ] },
   { version: "0.1.0-alpha.8", date: "2026-12-16", title: "A language with a package ecosystem", sections: [
     ["Language", "Expression-bodied functions, String alias, say(), struct defaults and shorthand, indexed loops, typed collection methods and leading-dot chains."],

@@ -19,6 +19,8 @@ status: stable-alpha
 | `ochre agent init` | Preview the Agent Kit before adding `--write` |
 | `ochre check --target native --json` | Identify native compatibility problems |
 | `ochre verify --json` | Inspect verification results by stage |
+| `ochre cache verify` | Check cached packages against the lockfile without modifying them |
+| `ochre cache repair --offline` | Attempt to restore locked packages from local files |
 | `ochre bench --json` | Run local benchmark controls |
 
 Follow the [guided project change](/docs/learn/alpha-9) for an end-to-end example.
@@ -40,7 +42,7 @@ ochre app.och -- arg1 arg2 --flag
 ochre run app.och -- arg1 arg2 --flag
 ```
 
-Use `--` after the file path when forwarding flags or negative numbers. The separator is not included in the script’s arguments. On alpha.8, `ochre run` with no file runs the nearest project's entry, but `ochre run -- arg1` can interpret the first argument as a source path. To pass arguments to a project, explicitly name its entry, for example `ochre run src/main.och -- arg1`.
+Use `--` after the file path when forwarding flags or negative numbers. The separator is not included in the script’s arguments. In alpha.9, `ochre run -- arg1` forwards arguments to the project entry. On alpha.8, `ochre run` with no file runs the nearest project's entry, but `ochre run -- arg1` can interpret the first argument as a source path. To pass arguments to a project, explicitly name its entry, for example `ochre run src/main.och -- arg1`.
 
 Save the following as `args.och`. Run `ochre run args.och -- -2 --verbose`. The output includes the two literal arguments on separate lines:
 

@@ -1,5 +1,5 @@
 ---
-title: Migrate from alpha.7 to alpha.8
+title: Migrating to alpha.9
 section: learn
 slug: migrate
 order: 1.7
@@ -7,6 +7,16 @@ eyebrow: Learn · Migration
 description: Upgrade existing scripts one change at a time.
 status: experimental
 ---
+
+## From alpha.8 to alpha.9
+
+Run `ochre check` after upgrading. If a function declares `-> Void` but returns a value, give it the intended return type or remove the returned value. Check callers that relied on the old behavior.
+
+If your parser uses `split("")`, remove code that discards leading or trailing empty elements. Alpha.9 splits on Unicode scalar boundaries. Splitting an empty string this way produces an empty list.
+
+Project scripts can now use `ochre run -- arg1` without spelling out the entry file. Run `ochre verify` and check the target you intend to deploy.
+
+## From alpha.7 to alpha.8
 
 For the latest tools, follow the [alpha.9 guide](/docs/learn/alpha-9). Support for the alpha.7 release is planned for deprecation. There is no removal date. Your existing scripts can still use the older syntax in alpha.8.
 
