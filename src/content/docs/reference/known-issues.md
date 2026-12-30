@@ -14,14 +14,16 @@ Use `ochre --version` to identify your executable. Save each example as a separa
 
 ## Explicit Void bodies can expose a value
 
-In alpha.8, an explicit `Void` expression body can pass the checker but produce a value in the CLI VM and browser WASM ([compiler #18](https://github.com/ochre-sh/ochre/issues/18)). This example reproduces the current behavior, rather than recommended code:
+In alpha.8, `fn f() -> Void => 4` can pass the checker and expose a value in the CLI VM and browser WASM ([compiler #18](https://github.com/ochre-sh/ochre/issues/18)). The checker still treats the call as `Void`. The alpha.9 candidate rejects that definition.
+
+Declare the result type your callers need, or let the expression body infer it.
 
 ```ochre runnable {"stdout":"4\n"}
-fn f() -> Void => 4
+fn f() -> Int => 4
 say(f())
 ```
 
-The checker still treats the function result as `Void`; an assignment of the call to `Int` is rejected. The native compiler rejects printing the Void result. **Workaround:** declare or infer a value return type for a value-producing body, or write a genuinely Void body and do not observe its result.
+Use `Void` for functions that perform an action without returning a value.
 
 ## Dynamic JSON values require explicit checked extraction
 

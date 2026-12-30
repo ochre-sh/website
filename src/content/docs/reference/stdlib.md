@@ -169,7 +169,10 @@ fn handle(req: Map<String, String>) -> Map<String, String> {
     return #{"status": "404", "body": "Not found"}
 }
 fn main() {
-    http_serve(18776, handle)
+    match http_serve(18776, handle) {
+        Ok(_) => say("server stopped"),
+        Err(err) => say("server failed: {err}"),
+    }
 }
 ```
 
