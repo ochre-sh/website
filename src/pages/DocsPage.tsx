@@ -302,8 +302,8 @@ function DocArticle({
 
   const isSpecification = doc.meta.section === "specification";
   const docVersion = isSpecification ? SPECIFICATION_VERSION : release.version;
-  const isPreviewGuide = doc.path === "/docs/learn/alpha-8";
-  const statusLabel = isPreviewGuide ? "Recommended · alpha.8" : `${({
+  const isPreviewGuide = doc.path === "/docs/learn/alpha-9";
+  const statusLabel = isPreviewGuide ? "Recommended · alpha.9" : `${({
     "experimental": "Experimental",
     "vm-only": "VM Only",
     "planned": "Planned",

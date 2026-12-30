@@ -32,4 +32,4 @@ fn main() {
 
 Expected output: `Listening on 127.0.0.1:8080`. Use a [match](/docs/learn/pattern-matching) instead when missing and present values need different actions, or when you want to keep a Result's error message rather than replace it with a fallback.
 
-These choices reduce some common surprises, but they do not make every operation statically safe. A conversion like `int("not a number")`, a bad list index, or a failed assertion can still stop a program at runtime. See [Current limitations](/docs/reference/limitations) for alpha.8 caveats and [Internals](/docs/internals/architecture) for implementation details.
+These choices reduce some common surprises, but they do not make every operation statically safe. A conversion like `int("not a number")`, a bad list index, or a failed assertion can still stop a program at runtime. See [Current limitations](/docs/reference/limitations) for current caveats and [Internals](/docs/internals/architecture) for implementation details.

@@ -4,7 +4,7 @@ section: reference
 slug: known-issues
 order: 9
 eyebrow: Reference · 09
-description: Documented boundaries and unresolved behavior in Ochre v0.1.0-alpha.8.
+description: Documented boundaries and unresolved behavior in Ochre v0.1.0-alpha.9.
 status: experimental
 ---
 
@@ -12,9 +12,9 @@ These notes include behavior inherited from alpha.7. See the [migration guide](/
 
 Use `ochre --version` to identify your executable. Save each example as a separate `.och` file. Unless specified otherwise, run `ochre check repro.och` followed by `ochre run repro.och`.
 
-## Explicit Void bodies can expose a value
+## Fixed in alpha.9 — explicit Void returns
 
-In alpha.8, `fn f() -> Void => 4` can pass the checker and expose a value in the CLI VM and browser WASM ([compiler #18](https://github.com/ochre-sh/ochre/issues/18)). The checker still treats the call as `Void`. The alpha.9 candidate rejects that definition.
+In alpha.8, `fn f() -> Void => 4` can pass the checker and expose a value in the CLI VM and browser WASM ([compiler #18](https://github.com/ochre-sh/ochre/issues/18)). The checker still treats the call as `Void`. Alpha.9 rejects that definition.
 
 Declare the result type your callers need, or let the expression body infer it.
 

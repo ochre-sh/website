@@ -4,11 +4,11 @@ section: learn
 slug: migrate
 order: 1.7
 eyebrow: Learn · Migration
-description: Choose alpha.8 for new projects and upgrade existing scripts one change at a time.
+description: Upgrade existing scripts one change at a time.
 status: experimental
 ---
 
-**We recommend alpha.8 for new projects.** Support for the alpha.7 release is planned for deprecation. There is no removal date. Your existing scripts can still use the older syntax in alpha.8.
+For the latest tools, follow the [alpha.9 guide](/docs/learn/alpha-9). Support for the alpha.7 release is planned for deprecation. There is no removal date. Your existing scripts can still use the older syntax in alpha.8.
 
 ## Compare the same program
 

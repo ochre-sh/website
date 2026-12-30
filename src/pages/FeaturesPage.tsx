@@ -59,7 +59,7 @@ say("{status}: {msg}")`,
   },
   {
     num: "04",
-    title: "Approachable alpha.8 ergonomics & Edition 2026 packages",
+    title: "Approachable alpha.9 ergonomics & Edition 2026 packages",
     summary:
       "Write expression functions, struct defaults, leading-dot method chains with single-parameter callbacks, single-quoted raw strings, and explicit Edition 2026 imports from local modules or packages.ochrelang.org.",
     code: `import "@slug"

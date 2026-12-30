@@ -8,7 +8,7 @@ description: Explore an Ochre project offline, narrow a change to one function a
 status: experimental
 ---
 
-**Alpha.9 release candidate.** The public installer and playground still use alpha.8. These terminal commands require the [candidate source](https://github.com/ochre-sh/ochre/tree/7be48da9c69eb7c45fb48ddd970293080a617e72).
+[Install alpha.9](/docs/learn/installation-and-first-program) to follow along in your terminal. The browser can run the greeting below. Project inspection and verification use the CLI.
 
 ## Give the agent a small task
 
@@ -36,6 +36,13 @@ ochre guide methods
 ```
 
 The guide includes examples you can run locally. Use `name.trim()` when you need a cleaned copy. For a route like `/go/blue?next=a?b`, `split_once("?")` preserves the second question mark. Check the list length before reading the second element. A missing separator returns a one-element list.
+
+Try a name with two words. Only the surrounding spaces should disappear.
+
+```ochre runnable {"stdout":"Hello, Ama Mensah!\n"}
+fn greet(name: Str) => "Hello, " + name.trim() + "!"
+say(greet("  Ama Mensah  "))
+```
 
 ## Check the change
 

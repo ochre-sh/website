@@ -4,11 +4,11 @@ section: learn
 slug: installation-and-first-program
 order: 3
 eyebrow: Learn · 03
-description: Install the Ochre v0.1.0-alpha.8 CLI and run your first script or project.
+description: Install the Ochre v0.1.0-alpha.9 CLI and run your first script or project.
 status: stable-alpha
 ---
 
-**Start with alpha.8.** Try the [tour](/docs/learn/five-minute-tour) without installing anything. Already using an earlier version? Read the [migration guide](/docs/learn/migrate).
+**Start with alpha.9.** Try the [tour](/docs/learn/five-minute-tour) without installing anything. Already using an earlier version? Read the [migration guide](/docs/learn/migrate).
 
 ## Install the CLI (SHA-256 verified)
 
@@ -31,7 +31,7 @@ ochre --version
 Expected output
 
 ```text
-ochre 0.1.0-alpha.8
+ochre 0.1.0-alpha.9
 ```
 
 To build from source instead (requires Rust and Cargo), run `cargo install --git https://github.com/ochre-sh/ochre ochre-cli`. If you see another version, check `command -v ochre` or `Get-Command ochre` in PowerShell, or run `ochre upgrade`.

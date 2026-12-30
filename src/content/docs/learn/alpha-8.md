@@ -8,7 +8,7 @@ description: Build a team roster with say, String, field defaults, indexed loops
 status: experimental
 ---
 
-Use alpha.8 for new code. [Migrate from alpha.7](/docs/learn/migrate) at your own pace.
+These examples also work in [alpha.9](/docs/learn/alpha-9). [Migrate from alpha.7](/docs/learn/migrate) at your own pace.
 
 ## Print a line
 

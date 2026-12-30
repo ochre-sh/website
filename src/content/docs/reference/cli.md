@@ -8,6 +8,21 @@ description: Complete command-line reference for the ochre binary — run, build
 status: stable-alpha
 ---
 
+## Project tools in alpha.9
+
+| Command | Purpose |
+| --- | --- |
+| `ochre guide --search trim` | Find offline examples and signatures |
+| `ochre map --json` | List project declarations, including partial results on errors |
+| `ochre show greet` | Inspect a definition |
+| `ochre context greet --budget 800` | Collect nearby code with an estimated token limit |
+| `ochre agent init` | Preview the Agent Kit before adding `--write` |
+| `ochre check --target native --json` | Identify native compatibility problems |
+| `ochre verify --json` | Inspect verification results by stage |
+| `ochre bench --json` | Run local benchmark controls |
+
+Follow the [guided project change](/docs/learn/alpha-9) for an end-to-end example.
+
 All Ochre tools live inside a single executable (`ochre`). Check your installed version with `ochre --version`.
 
 ## Project commands
@@ -67,7 +82,7 @@ Both `install.sh` and `install.ps1` honor these environment variables:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.8`) |
+| `OCHRE_VERSION` | `latest` | Pin an exact release tag (e.g., `v0.1.0-alpha.9`) |
 | `OCHRE_INSTALL_DIR` | `~/.local/bin` (Unix) / `%USERPROFILE%\.ochre\bin` (Win) | Override installation directory |
 | `OCHRE_REPO` | `ochre-sh/ochre` | Override GitHub repository |
 | `OCHRE_RELEASE_BASE_URL` | GitHub Releases URL | Override download mirror (still verifies `SHA256SUMS.txt`) |

@@ -93,11 +93,11 @@ export default function AboutPage() {
         <div className="about-grid">
           <div className="about-card">
             <h3>Implemented</h3>
-            <p>The CLI VM supports alpha.8 features including <code>say</code>, <code>String</code>, method chains, struct defaults, indexed loops, Option and Result, Edition 2026 modules, tasks, channels, and verified packages via <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>. The CLI includes checking, formatting, named tests, package management, and LSP.</p>
+            <p>The CLI VM supports alpha.9 features including <code>say</code>, <code>String</code>, method chains, struct defaults, indexed loops, Option and Result, Edition 2026 modules, tasks, channels, and verified packages via <a href="https://packages.ochrelang.org">packages.ochrelang.org</a>. The CLI includes checking, formatting, named tests, package management, and LSP.</p>
           </div>
           <div className="about-card">
             <h3>Experimental</h3>
-            <p>Native compilation covers a tested subset including primitive values, expression functions, and basic control flow. The browser playground runs single-file alpha.8 programs with temporary in-memory files, without OS threads or HTTP serving.</p>
+            <p>Native compilation covers a tested subset including primitive values, expression functions, and basic control flow. The browser playground runs single-file alpha.9 programs with temporary in-memory files, without OS threads or HTTP serving.</p>
           </div>
           <div className="about-card">
             <h3>Known limitations</h3>

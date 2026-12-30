@@ -14,6 +14,18 @@ say("Team size: {team_size}")
 `,
   },
   {
+    id: "route",
+    label: "Split a URL · alpha.9",
+    code: `let route = "/go/blue?next=a?b"
+let parts = route.split_once("?")
+say(parts[0].strip_prefix("/go/") ?? "unknown")
+if parts.len() == 2 {
+    say(parts[1])
+}
+say(parts.join("?"))
+`,
+  },
+  {
     id: "lists",
     label: "List copies",
     code: `// Welcome to Ochre! Press Ctrl+Enter (or Run) to execute in WebAssembly.

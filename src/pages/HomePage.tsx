@@ -43,7 +43,7 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
     </section>
     <section className="section-wash"><div className="container home-section two-column">
       <div>
-        <span className="section-label">Alpha.9 · Release candidate</span>
+        <span className="section-label">Alpha.9 · Developer tools</span>
         <h2>One project. <em>Shared tools.</em></h2>
         <p>Trace a function, find a method offline and check the change. You and your coding agent can follow the same steps from the terminal.</p>
         <a className="text-link" href="/docs/learn/alpha-9">Walk through a change ↗</a>
@@ -51,7 +51,7 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
       <div className="pipeline-card">
         <span>CLI / ALPHA.9</span>
         <pre><code>{"ochre map\nochre context greet --budget 800\nochre guide --search trim\nochre verify"}</code></pre>
-        <small>Run from a project that defines <code>greet</code>. The public installer still provides alpha.8.</small>
+        <small>Run from a project that defines <code>greet</code>.</small>
       </div>
     </div></section>
     <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline install-copy" onClick={onCopyInstall}><ControlIcon name={copied?"check":"copy"}/>{copied?"Copied!":"Copy install"}</button><span className="sr-only" role="status">{copied?"Installation command copied.":""}</span><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>

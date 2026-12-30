@@ -8,8 +8,14 @@ export const changelogMeta = {
 };
 
 // Official published release dates (UTC): GitHub Releases API, retrieved 2026-12-23.
-// Summaries based on the pinned alpha.8 CHANGELOG.md and published release descriptions.
+
 const releases = [
+  { version: "0.1.0-alpha.9", date: "2026-12-30", title: "Shared tools for people and coding agents", sections: [
+    ["Explore", "Use guide for offline examples, map for project structure, show for definitions and context for a focused view of a symbol."],
+    ["Verify", "Check target compatibility, collect independent errors in one pass and run project verification. Use agent init to preview project instructions."],
+    ["Strings", "Split once, strip prefixes and suffixes, slice Unicode text and join lists of strings."],
+    ["Migration", "Explicit Void functions can no longer return values. Give the function a result type or remove the returned value."],
+  ] },
   { version: "0.1.0-alpha.8", date: "2026-12-16", title: "A language with a package ecosystem", sections: [
     ["Language", "Expression-bodied functions, String alias, say(), struct defaults and shorthand, indexed loops, typed collection methods and leading-dot chains."],
     ["Packages", "Edition 2026 introduces private-by-default modules and explicit imports. Registry packages use SHA-256 validation, SemVer resolution and lockfiles."],
@@ -40,7 +46,7 @@ export default function ChangelogPage() {
       <h1 className="subpage-title">Progress, in public.</h1>
       <p className="subpage-lead">Ochre is experimental. Follow what changed, what needs migration, and what is actually published. Dates below use UTC.</p>
       <p className="eco-meta"><a href={repo + "/releases/tag/v" + release.version}>Current official release · v{release.version} ↗</a></p>
-      <p className="eco-meta"><a href="/docs/learn/alpha-9">Preview alpha.9 · Offline tools for people and agents ↗</a></p>
+      <p className="eco-meta"><a href="/docs/learn/alpha-9">Alpha.9 · Offline tools for people and agents ↗</a></p>
     </header>
     <section className="release-timeline" aria-label="Published releases">
       {releases.map(({version,date,title,sections}) => <article key={version} className="release-entry" id={"v"+version}>

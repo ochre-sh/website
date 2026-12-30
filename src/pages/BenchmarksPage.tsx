@@ -15,7 +15,7 @@ export default function BenchmarksPage({ onNavigate }: { onNavigate: (path: stri
       <p className="eyebrow">Benchmarks / Measured December 23, 2026</p>
       <h1 className="subpage-title">Measure the workload, not the promise.</h1>
       <p className="subpage-lead">Ochre has a bytecode VM and an experimental native AOT compiler. Here is a reproducible comparison on one deliberately narrow recursive workload.</p>
-      <p className="eco-meta">Official release {benchmarkVersion} · Linux x86-64</p>
+      <p className="eco-meta">Measured on {benchmarkVersion} · Linux x86-64</p>
     </header>
     <section className="eco-split">
       <div><p className="eyebrow">Recursive Fibonacci</p><h2>fib(35)</h2><p>Both targets compute 9,227,465 with the same official benchmark source. Lower elapsed wall-clock time is better. Native compilation time is measured separately from running the executable.</p><p><a href={source}>View exact benchmark source ↗</a></p></div>

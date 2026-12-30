@@ -75,7 +75,7 @@ try{
    await page.locator(".hero-live").getByText("1. Ama · Lead",{exact:false}).waitFor();
    await page.evaluate(()=>window.scrollTo(0,0));
    if(screenshots && [320,390,430,1440].includes(width))await page.screenshot({path:join(screenshots,`${theme}-${width}-home.png`),animations:"disabled",fullPage:false});
-   await page.locator(".install-copy").click();await page.getByRole("button",{name:"Copied!",exact:true}).waitFor();assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/OCHRE_VERSION=v0.1.0-alpha.8/);
+   await page.locator(".install-copy").click();await page.getByRole("button",{name:"Copied!",exact:true}).waitFor();assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/OCHRE_VERSION=v0.1.0-alpha.9/);
    await page.getByRole("button",{name:"Install",exact:true}).waitFor();
    await expand.click();await page.locator(".playground-full").waitFor();
    await page.locator(".playground-full").getByText("1. Ama · Lead",{exact:false}).waitFor();

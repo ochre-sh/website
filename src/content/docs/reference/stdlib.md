@@ -10,6 +10,28 @@ status: stable-alpha
 
 These functions need no imports. The Runtime column indicates where they execute; see the [compatibility matrix](/docs/reference/compatibility-matrix) for restrictions.
 
+## String methods in alpha.9
+
+Use these on the CLI VM or in the playground. The native compiler does not yet support these methods.
+
+```ochre runnable {"stdout":"blue\nnext=a?b\n/go/blue?next=a?b\n"}
+let route = "/go/blue?next=a?b"
+let parts = route.split_once("?")
+say(parts[0].strip_prefix("/go/") ?? "unknown")
+if parts.len() == 2 {
+    say(parts[1])
+}
+say(parts.join("?"))
+```
+
+| Operation | Result |
+| --- | --- |
+| `text.starts_with(prefix)`, `text.ends_with(suffix)` | Case-sensitive Boolean test |
+| `text.strip_prefix(prefix)`, `text.strip_suffix(suffix)` | Remove one match and return `Some(rest)`, or `None` if absent |
+| `text.split_once(sep)` | A list with two parts, including empty parts, or just the original text if absent. An empty separator matches at the start. |
+| `text.slice(start, end)` | Unicode scalars from start inclusive to end exclusive, counting from zero. Bounds clamp to the text. Reversed ranges return empty text. |
+| `parts.join(sep)` | Combine a list of strings with the given separator. An empty list produces empty text. |
+
 ## I/O, Terminal & Environment
 
 | Function | Return Type | Runtime | Description |
