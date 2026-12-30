@@ -10,6 +10,24 @@ status: experimental
 
 [Install alpha.9](/docs/learn/installation-and-first-program) to follow along in your terminal. The browser can run the greeting below. Project inspection and verification use the CLI.
 
+## Run the starting program
+
+In a terminal, create a new project and enter its directory.
+
+```sh
+ochre init welcome
+cd welcome
+```
+
+Replace the contents of `src/main.och` with these two lines and save the file.
+
+```ochre runnable {"stdout":"Hello,   Ama  !\n"}
+fn greet(name: Str) => "Hello, " + name + "!"
+say(greet("  Ama  "))
+```
+
+Run `ochre run` in the directory containing `ochre.toml`. The first line defines the function. The second calls it and prints the result, including the extra spaces. After each edit, save the file and run the same command again.
+
 ## Give the agent a small task
 
 Imagine a directory that prints a greeting for each member. A name arrives with extra spaces. Give your agent a concrete example and a boundary.
@@ -37,7 +55,7 @@ ochre guide methods
 
 The guide includes examples you can run locally. Use `name.trim()` when you need a cleaned copy. For a route like `/go/blue?next=a?b`, `split_once("?")` preserves the second question mark. Check the list length before reading the second element. A missing separator returns a one-element list.
 
-Try a name with two words. Only the surrounding spaces should disappear.
+Replace the starting program with this version and run `ochre run` again. Try a name with two words. Only the surrounding spaces should disappear.
 
 ```ochre runnable {"stdout":"Hello, Ama Mensah!\n"}
 fn greet(name: Str) => "Hello, " + name.trim() + "!"
