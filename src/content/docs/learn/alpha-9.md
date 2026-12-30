@@ -64,6 +64,21 @@ say(greet("  Ama Mensah  "))
 
 ## Check the change
 
+If verification reports `Skip tests`, it has no test for the greeting. Code that prints `HelloAma` can still pass type checking. Replace the file with this complete version to check the exact output on the CLI.
+
+```ochre test {"filename":"main.och","diagnostic":"test result: 1 passed, 0 failed"}
+fn greet(name: Str) => "Hello, " + name.trim() + "!"
+
+say(greet("  Ama  "))
+
+test "trim surrounding spaces and preserve internal spaces" {
+    assert(greet("  Ama  ") == "Hello, Ama!")
+    assert(greet("  Ama Mensah  ") == "Hello, Ama Mensah!")
+}
+```
+
+Run these commands from the project directory. The native check is expected to reject this use of strings.
+
 ```sh
 ochre check --json
 ochre fmt --write src/main.och
