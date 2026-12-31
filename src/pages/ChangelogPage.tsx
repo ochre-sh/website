@@ -10,7 +10,7 @@ export const changelogMeta = {
 // Official published release dates (UTC): GitHub Releases API, retrieved 2026-12-23.
 
 const releases = [
-  { version: "0.1.0-alpha.9", date: "2026-12-30", title: "Shared tools for people and coding agents", sections: [
+  { version: "0.1.0-alpha.9", date: "2026-12-31", title: "Shared tools for people and coding agents", sections: [
     ["Explore", "Use guide for offline examples, map for project structure, show for definitions and context for a focused view of a symbol."],
     ["Verify", "Check target compatibility, collect independent errors in one pass and run project verification. Use agent init to preview project instructions."],
     ["Strings", "Split once, strip prefixes and suffixes, slice Unicode text and join lists of strings."],
