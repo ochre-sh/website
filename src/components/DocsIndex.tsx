@@ -29,7 +29,7 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
         <div className="docs-article-head docs-index-intro">
           <div className="eyebrow">Documentation · v{release.version}</div>
           <h1 className="docs-article-title">Ochre <em>Documentation</em></h1>
-          <p className="docs-article-lead">Learn the language, work through a project, look up a language rule, or explore how Ochre works.</p>
+          <p className="docs-article-lead">Start with the <a className="text-link" href="/docs/learn/five-minute-tour">five-minute tour</a>, <a className="text-link" href="/docs/learn/alpha-9">pair with a coding agent</a> or <a className="text-link" href="/docs/learn/alpha-9#delegate-the-task">delegate a task</a> without learning the syntax first.</p>
           <button type="button" className="docs-search-trigger" aria-haspopup="dialog" onClick={openSearch} ref={trigger}>
             <DocsSearchLabel />
           </button>

@@ -10,6 +10,14 @@ status: experimental
 
 [Install alpha.9](/docs/learn/installation-and-first-program) to follow along in your terminal. The browser can run the greeting below. Project inspection and verification use the CLI.
 
+## Delegate the task
+
+You can start without reading Ochre syntax. Open a project in your own coding agent with the Ochre CLI installed. Give it the following request.
+
+> Build a greeting in Ochre. A name with extra spaces around it should print “Hello, Ama!” for Ama. Preserve spaces inside “Ama Mensah”. Use the offline guide, add tests for both examples and run ochre verify. Show me the outputs and any skipped checks. Ask before installing a dependency.
+
+Review the examples it returns. If the tests were skipped, ask the agent to add them and rerun verification. For ongoing work, ask it to preview `ochre agent init` and show you the proposed project instructions. Ochre supplies the tools. Your coding agent handles the request.
+
 ## Run the starting program
 
 In a terminal, create a new project and enter its directory.

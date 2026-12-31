@@ -31,7 +31,7 @@ try{
        const range=document.createRange(); range.selectNodeContents(first);
        return {lineRects:range.getClientRects().length,firstText:first.textContent,second:f.bottom<=e.top+2,italic:getComputedStyle(second).fontStyle,visibleCodeTop:document.querySelector(".hero-live .editor-pane").getBoundingClientRect().top,firstFits:first.scrollWidth<=first.clientWidth+1};
      });
-     assert.equal(heading.firstText,"A language that");
+     assert.equal(heading.firstText,"Write it");
      assert.equal(heading.lineRects,1);
      assert.equal(heading.second,true);
      assert.equal(heading.italic,"italic");

@@ -8,6 +8,8 @@ description: See where Ochre fits, run a tiny program, and choose what to learn 
 status: stable-alpha
 ---
 
+You can write Ochre yourself or [give your coding agent a task](/docs/learn/alpha-9#delegate-the-task). Either way, start with an example of the result you expect.
+
 Suppose you want to write a small command-line tool. A missing setting should have a sensible default, a typo should be caught before you ship, and changing the current settings shouldn't rewrite a saved copy. Ochre gives you tools to express those choices in the program rather than relying on conventions.
 
 Ochre is a statically typed language written in Rust. Its source files end in `.och`. Use the browser playground to try small programs, or use the `ochre` CLI to check and run files on the virtual machine (VM).

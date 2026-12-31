@@ -22,6 +22,7 @@ const workflows = [
   ["Compile supported code", "ochre build src/main.och -o app", "Experimental native AOT covers a subset, not every VM program.", "/docs/guides/compile-to-native"],
 ] as const;
 export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample, onCopyInstall, copied, installCommand }: { editor:ReactNode; wasmReady:boolean; onTryCode:(s:string)=>void; onSelectExample:(id:string)=>void; onCopyInstall:()=>void; copied:boolean; installCommand:string }) {
+  const [step, setStep] = useState(0);
   const [topicId, setTopicId]=useState(0);
   const topic=topics[topicId];
   const example=topic.id ? EXAMPLES.find(e=>e.id===topic.id) : undefined;
@@ -29,9 +30,9 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
     <section className="forge-hero" aria-labelledby="home-title">
       <div className="forge-intro container">
         <a className="release-indicator" href="/changelog"><span aria-hidden="true"/> v{release.version} <span>·</span> Experimental</a>
-        <h1 id="home-title"><span className="hero-title-line">A language that</span>{" "}<em>forges fast.</em></h1>
-        <p>Ochre is a statically typed language built in Rust for people and coding agents. Read the code, explore a project offline and check changes together.</p>
-        <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/five-minute-tour">Get started <ControlIcon name="diagonal"/></a></div>
+        <h1 id="home-title"><span className="hero-title-line">Write it</span>{" "}<em>together.</em></h1>
+        <p>Ochre is a statically typed language for people and coding agents. Write it yourself, pair with an agent, or describe the result and let your agent write the code.</p>
+        <div className="hero-ctas"><a className="button-gold" href="#playground">Try Ochre <ControlIcon name="down"/></a><a className="button-outline" href="/docs/learn/alpha-9">Use an agent <ControlIcon name="diagonal"/></a></div>
       </div>
     </section>
     <section id="playground" className="hero-live container">
@@ -43,15 +44,23 @@ export default function HomePage({ editor, wasmReady, onTryCode, onSelectExample
     </section>
     <section className="section-wash"><div className="container home-section two-column">
       <div>
-        <span className="section-label">Alpha.9 · Developer tools</span>
-        <h2>One project. <em>Shared tools.</em></h2>
-        <p>Trace a function, find a method offline and check the change. You and your coding agent can follow the same steps from the terminal.</p>
-        <a className="text-link" href="/docs/learn/alpha-9">Walk through a change ↗</a>
+        <span className="section-label">One task · Three ways to start</span>
+        <h2>You choose <em>how much to write.</em></h2>
+        <p>Start with a request in plain language. You can leave the syntax to your coding agent and review the examples it returns.</p>
+        <div className="inline-links">
+          <a className="text-link" href="/docs/learn/five-minute-tour">Write it yourself ↗</a>
+          <a className="text-link" href="/docs/learn/alpha-9">Pair on a change ↗</a>
+          <a className="text-link" href="/docs/learn/alpha-9#delegate-the-task">Hand off the task ↗</a>
+        </div>
       </div>
       <div className="pipeline-card">
-        <span>CLI / ALPHA.9</span>
-        <pre><code>{"ochre map\nochre context greet --budget 800\nochre guide --search trim\nochre verify"}</code></pre>
-        <small>Run from a project that defines <code>greet</code>.</small>
+        <span>Example · A greeting</span>
+        <p>“Trim extra spaces around names. Keep spaces between words.”</p>
+        <section className="agent-steps" key={step}>
+          <pre><code>{highlightOchre('fn greet(name: Str) => "Hello, " + name.trim() + "!"')}</code></pre>
+          <strong>✓ “  Ama Mensah  ” → “Hello, Ama Mensah!”</strong>
+        </section>
+        <button type="button" className="text-link" onClick={() => setStep(step + 1)}>Replay example ↻</button>
       </div>
     </div></section>
     <section className="install-band"><div className="container install-band-inner"><div><strong>Take it to your terminal.</strong><small>macOS / Linux · pinned official release</small></div><code>{installCommand}</code><button className="button-outline install-copy" onClick={onCopyInstall}><ControlIcon name={copied?"check":"copy"}/>{copied?"Copied!":"Copy install"}</button><span className="sr-only" role="status">{copied?"Installation command copied.":""}</span><a href="/docs/learn/installation-and-first-program">All platforms ↗</a></div></section>

@@ -30,7 +30,7 @@ try {
       em { display: block; color: #ffb54b; font: italic 124px/1.06 Instrument; letter-spacing: -.025em; }
     </style>
     <header><img width="62" height="62" src="${asset("public/brand/ochre-mark.png")}"></header>
-    <h1>A language that<em>forges fast.</em></h1>`);
+    <h1>Write it<em>together.</em></h1><p style="font: 500 26px Inter;color:#fff">A language for people and coding agents.</p>`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "public/og-image.jpg", quality: 96 });
 } finally {

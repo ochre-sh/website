@@ -98,10 +98,10 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
       <div className="subpage-hero">
         <div className="eyebrow">Features</div>
         <h1 className="subpage-title">
-          Built to remove everyday language friction.
+          Tools you and your agent can share.
         </h1>
         <p className="subpage-lead">
-          Ochre is an alpha language. These examples show what works today; the documentation lists runtime support and known issues.
+          Look up an API with ochre guide, explore a project with ochre map and check a change with ochre verify. The same commands work in your terminal and in an agent’s workspace.
         </p>
       </div>
 

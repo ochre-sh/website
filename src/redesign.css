@@ -247,3 +247,10 @@ body{overflow-x:clip;line-height:1.65}
   .playground-compact .compact-pg-toolbar .compact-pg-examples{height:var(--touch-action-height);min-height:var(--touch-action-height);padding-block:0}
 }
 @media(max-width:1120px){.playground-compact .compact-pg-toolbar .compact-pg-expand{justify-self:end}}
+
+.agent-steps strong {display:block;color:var(--ochre-bright);font: .86rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:1rem}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-steps pre {animation:ochre-step .42s ease-out both}
+  .agent-steps strong {animation:ochre-step .42s .45s ease-out both}
+  @keyframes ochre-step {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

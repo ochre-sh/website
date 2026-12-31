@@ -115,7 +115,7 @@ check(index.indexOf("<h2>Reference</h2>") < index.indexOf("<h2>Specification</h2
 const about = htmlByPath.get("/about");
 check(about.includes('rel="canonical" href="https://ochrelang.org/about"'), "/about: wrong canonical URL");
 check(about.includes('"@type":"AboutPage"') && about.includes(`Release v${release.version}`), "/about: missing page or release metadata");
-check(about.includes("<h1 class=\"subpage-title\">A language that forges fast.</h1>"), "/about: missing static hero");
+check(about.includes("<h1 class=\"subpage-title\">Write it together.</h1>"), "/about: missing static hero");
 for (const section of ["why", "philosophy", "how", "today", "roadmap", "open", "try"]) {
   check(about.includes(`id="${section}"`), `/about: missing static section #${section}`);
 }

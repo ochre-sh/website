@@ -45,7 +45,7 @@ try {
   for (const width of [320, 390, 1366]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } });
     await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-    const heading = page.getByRole("heading", { level: 1, name: "A language that forges fast.", exact: true });
+    const heading = page.getByRole("heading", { level: 1, name: "Write it together.", exact: true });
     await heading.waitFor(wait);
     const fits = await heading.evaluate(el => {
       const bounds = el.getBoundingClientRect();
@@ -150,7 +150,7 @@ try {
   const executionPaths = ["Bytecode VM", "Native AOT · experimental", "Browser WASM runtime"];
   async function checkAbout(page) {
     const article = page.locator("article.about-page");
-    await article.getByRole("heading", { level: 1, name: "A language that forges fast." }).waitFor(wait);
+    await article.getByRole("heading", { level: 1, name: "Write it together." }).waitFor(wait);
     assert.deepEqual(await article.getByRole("heading", { level: 2 }).allTextContents(), aboutHeadings);
     const frontend = article.getByRole("list", { name: "Source and shared frontend" });
     assert.deepEqual(await frontend.locator("strong").allTextContents(), ["Ochre source", "Parser", "Type checker"]);

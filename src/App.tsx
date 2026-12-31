@@ -130,7 +130,7 @@ export default function App() {
         case "docs": {
           if (!route.slug) return {
             title: "Documentation — Ochre Programming Language",
-            desc: "Learn Ochre from first program to concurrency, guides, language reference, and compiler internals.",
+            desc: "Learn Ochre, pair with a coding agent or delegate your first task. Explore guides, the language reference and compiler internals.",
             canonical: "https://ochrelang.org/docs",
           };
           const {resolveDocByPath} = await import("./docs/registry");
@@ -149,8 +149,8 @@ export default function App() {
           return { title: "Page not found · Ochre", desc: "This Ochre page does not exist." };
         default:
           return {
-            title: "Ochre — A language that forges fast",
-            desc: "Ochre is a statically typed alpha language written in Rust, with a bytecode VM, a WebAssembly playground, and experimental native AOT.",
+            title: "Ochre — Write it together",
+            desc: "Ochre is a statically typed language for people and coding agents. Write it yourself, pair with an agent, or describe the result and let your agent write the code.",
             canonical: "https://ochrelang.org/",
           };
       }
@@ -195,7 +195,7 @@ export default function App() {
     {route.page === "home" ? <HomePage editor={<Playground {...playground} compact onExpand={()=>navigate("/playground#playground", true)}/>}
       wasmReady={playground.wasmReady} onTryCode={playground.tryCode} onSelectExample={playground.selectExample} onCopyInstall={handleCopyInstall} copied={copied} installCommand={INSTALL_CMD}/>
     : <div id="main-content" tabIndex={-1}>
-      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Playground · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Choose an example or write your own. CLI-only features require a local installation.</p></div><Playground {...playground}/></main>}
+      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Playground · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Try a sample or paste a single file from your coding agent. Run it with a new input and compare the output with what you asked for. <a className="text-link" href="/docs/learn/alpha-9">For projects, use the CLI ↗</a></p></div><Playground {...playground}/></main>}
       {route.page === "features" && <main className="container"><FeaturesPage onNavigate={navigate}/></main>}
       {route.page === "benchmarks" && <main className="container"><BenchmarksPage onNavigate={navigate}/></main>}
       {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate}/>}

@@ -10,7 +10,7 @@ export default function PackagesPage() {
     <header className="subpage-hero">
       <p className="eyebrow">Ecosystem / Packages</p>
       <h1 className="subpage-title">Build on shared work.</h1>
-      <p className="subpage-lead">Ochre’s experimental package manager connects reusable modules and applications. An exact lockfile records the versions selected for your project.</p>
+      <p className="subpage-lead">Add a package yourself or ask your agent to explain why it needs one. Review the version and checksum in <code>ochre.lock</code> together. Run <code>ochre cache verify</code> to check the cached files against the lockfile.</p>
       <div className="hero-ctas"><a className="pill-white" href={registry}>Browse packages ↗</a><a className="pill-dark" href="/docs/guides/packages">Package guide →</a></div>
     </header>
     <section className="eco-split">

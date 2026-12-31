@@ -26,7 +26,7 @@ export function renderStaticPages(){
   benchmarks:renderToStaticMarkup(<BenchmarksPage onNavigate={noop}/>),
   changelog:renderToStaticMarkup(<ChangelogPage/>),
   packages:renderToStaticMarkup(<PackagesPage/>),
-  playground:renderToStaticMarkup(<main id="playground" className="container dedicated-playground"><h1>Run Ochre in your browser</h1>{editor}</main>),
+  playground:renderToStaticMarkup(<main id="playground" className="container dedicated-playground"><h1>Run Ochre in your browser</h1><p>Run a sample or paste a single file from your coding agent. <a href="/docs/learn/alpha-9">Work with a coding agent</a></p>{editor}</main>),
   footer:renderToStaticMarkup(<SiteFooter/>)
  };
 }

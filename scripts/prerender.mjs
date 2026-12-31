@@ -229,9 +229,9 @@ for (const [index, doc] of docs.entries()) {
 // 2. Build a crawlable index and canonical redirects for old public URLs.
 writeRouteHtml("/docs", injectMeta(template, {
   title: "Documentation — Ochre Programming Language",
-  description: "Learn Ochre from first program to concurrency, guides, language reference, specification, and compiler internals.",
+  description: "Learn Ochre, pair with a coding agent or delegate your first task. Explore guides, the language reference and compiler internals.",
   url: `${SITE_URL}/docs`,
-  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>Ochre Documentation</h1><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
+  bodyHtml: `<main class="docs-shell"><article class="docs-article-pane"><h1>Ochre Documentation</h1><p><a href="/docs/learn/five-minute-tour">Learn Ochre</a> or <a href="/docs/learn/alpha-9">work with a coding agent</a>.</p><p>Release v${escapeHtml(version)}</p><div class="docs-prose">${docIndexHtml}</div></article></main>`,
 }));
 const redirects = Object.entries(docRedirects(docs)).flatMap(([slug, canonical]) => {
   if (!paths.has(canonical)) throw new Error(`Legacy documentation alias ${slug} points to missing ${canonical}`);

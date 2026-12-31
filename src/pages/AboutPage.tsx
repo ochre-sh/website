@@ -4,7 +4,7 @@ import release from "../docs/release.json";
 const repository = "https://github.com/ochre-sh/ochre";
 
 export const aboutMeta = {
-  title: "About Ochre — A language that forges fast",
+  title: "About Ochre — Write it together",
   description: "Why Ochre exists, how it works, and where this experimental, open-source programming language written in Rust is headed.",
 };
 
@@ -30,11 +30,11 @@ export default function AboutPage() {
     <article className="subpage ecosystem-page about-page">
       <header className="subpage-hero">
         <div className="eyebrow">About Ochre</div>
-        <h1 className="subpage-title">A language that forges fast.</h1>
+        <h1 className="subpage-title">Write it together.</h1>
         <p className="subpage-lead">
-          Ochre is an experimental, open-source programming language written in Rust.
-          It explores how simple a language can feel while keeping program behavior
-          predictable and leaving room for better performance.
+          Ochre is an experimental, open-source language built in Rust for people and coding agents.
+          You can learn the language, work alongside an agent or describe the outcome and ask it to do the implementation.
+          In each case, you can inspect the same code, run the same tests and decide whether the result meets your needs.
         </p>
       </header>
 
