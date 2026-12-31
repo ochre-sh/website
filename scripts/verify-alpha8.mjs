@@ -44,7 +44,7 @@ try {
     await editor.fill(original.replace('"Member"', '"Designer"'));
     await page.getByRole("button", { name: "Format", exact: true }).click();
     assert.match(await editor.inputValue(), /role: String = "Designer"/);
-    await page.getByRole("button", { name: "▶ Run", exact: true }).click();
+    await page.getByRole("button", { name: "Run", exact: true }).click();
     await stdout.filter({ hasText: "3. Elorm · Designer" }).waitFor();
     assert.equal(await stdout.textContent(), "1. Ama · Lead\n2. Kofi · Designer\n3. Elorm · Designer\n");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
@@ -53,7 +53,7 @@ try {
     await page.getByRole("button", { name: "Fix a typo" }).click();
     await page.getByRole("region", { name: "Run diagnostic" }).filter({ hasText: "did you mean `count`?" }).waitFor();
     await editor.fill((await editor.inputValue()).replace("conut", "count"));
-    await page.getByRole("button", { name: "▶ Run", exact: true }).click();
+    await page.getByRole("button", { name: "Run", exact: true }).click();
     await stdout.filter({ hasText: /^3\s*$/ }).waitFor();
     await page.goto(server.resolvedUrls.local[0] + "docs/learn/alpha-8", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Writing Ochre in alpha.8", level: 1 }).waitFor();
@@ -62,7 +62,7 @@ try {
       const { mode, meta } = parseMetadata(block.info);
       if (mode !== "runnable") continue;
       const card = page.locator(".doc-code-card").nth(index);
-      await card.getByRole("button", { name: "▶ Run", exact: true }).click();
+      await card.getByRole("button", { name: "Run", exact: true }).click();
       assert.equal(await card.locator("pre.doc-output-pre").textContent(), meta.stdout);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);

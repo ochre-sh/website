@@ -1,3 +1,4 @@
+import ControlIcon from "../components/ControlIcon";
 import "./ecosystem.css";
 import { OchreCode } from "../ochreHighlight";
 
@@ -124,7 +125,7 @@ export default function FeaturesPage({ onNavigate }: { onNavigate: (path: string
           <p>Try the browser-compatible examples in WebAssembly. OS threads, persistent operating-system file I/O, and HTTP serving require the CLI VM. The browser supports temporary in-memory files.</p>
         </div>
         <button className="pill-white" onClick={() => onNavigate("/playground#playground")}>
-          Open Playground →
+          Open Playground <ControlIcon name="right"/>
         </button>
       </div>
     </div>

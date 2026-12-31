@@ -8,11 +8,11 @@ description: Build a loopback HTTP API that echoes and validates JSON, including
 status: stable-alpha
 ---
 
-Build a local API with three routes: a health check, a JSON echo, and a JSON validation endpoint. You need Ochre alpha.8 and two terminal tabs. The server listens only on loopback, so use `curl` on the same machine.
+Build a local API with three routes: a health check, a JSON echo, and a JSON validation endpoint. You need Ochre alpha.9 and two terminal tabs. The server listens only on loopback, so use `curl` on the same machine.
 
 ## Step 1: Agree on the request and response shape
 
-A handler receives one `Map<String, String>` argument and returns a response map. Read the `"method"`, `"path"`, and `"body"` keys. In alpha.8 the path contains the raw request target, including any query string; this sample splits at the first question mark and does not parse query parameters.
+A handler receives one `Map<String, String>` argument and returns a response map. Read the `"method"`, `"path"`, and `"body"` keys. In alpha.9 the path contains the raw request target, including any query string; this sample splits at the first question mark and does not parse query parameters.
 
 The response map recognizes:
 
@@ -20,7 +20,7 @@ The response map recognizes:
 | --- | --- |
 | `"status"` | An integer or numeric string in the final-status range 200 through 599. Omit it for 200. Invalid explicit values are logged and produce a 500 response. |
 | `"content_type"` | For JSON, use `"application/json"`. The default is `"text/plain; charset=utf-8"`. |
-| `"body"` | The serialized response payload. For 204 and 304, alpha.8 omits the body and the Content-Length header. |
+| `"body"` | The serialized response payload. For 204 and 304, alpha.9 omits the body and the Content-Length header. |
 
 For this example, use a numeric **string** for status to keep all values in a literal `Map<String, String>`. An integer works in a status-only response such as `#{ "status": 204 }`. The supported request signature uses `String`, not a user-written `Any` annotation.
 

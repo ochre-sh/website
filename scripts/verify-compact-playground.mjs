@@ -35,11 +35,11 @@ try {
       assert.equal(wasmRequests.length, 0, "example selection does not initialize WASM");
       const editor = compact.locator("textarea.editor-textarea");
       await editor.fill("while true {}");
-      await compact.getByRole("button", { name: "▶ Run", exact: true }).click(wait);
+      await compact.getByRole("button", { name: "Run", exact: true }).click(wait);
       await compact.getByRole("button", { name: "Stop", exact: true }).click(wait);
       await compact.getByText(/Stopped/).waitFor(wait);
       await editor.fill('say("compact draft")');
-      await compact.getByRole("button", { name: "▶ Run", exact: true }).click(wait);
+      await compact.getByRole("button", { name: "Run", exact: true }).click(wait);
       await compact.getByRole("region", { name: "Standard output" }).getByText("compact draft", { exact: true }).waitFor(wait);
       assert.equal(await compact.locator(".output-header").getByText("OUTPUT · Run #1", { exact: true }).count(), 1);
       const editorBounds = await editor.boundingBox();

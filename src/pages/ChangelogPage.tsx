@@ -1,3 +1,4 @@
+import ControlIcon from "../components/ControlIcon";
 import release from "../docs/release.json";
 import "./ecosystem.css";
 
@@ -46,8 +47,8 @@ export default function ChangelogPage() {
       <p className="eyebrow">Releases / Changelog</p>
       <h1 className="subpage-title">Progress, in public.</h1>
       <p className="subpage-lead">Ochre is experimental. Follow what changed, what needs migration, and what is actually published. Dates below use UTC.</p>
-      <p className="eco-meta"><a href={repo + "/releases/tag/v" + release.version}>Current official release · v{release.version} ↗</a></p>
-      <p className="eco-meta"><a href="/docs/learn/alpha-9">Alpha.9 · Offline tools for people and agents ↗</a></p>
+      <p className="eco-meta"><a href={repo + "/releases/tag/v" + release.version}>Current official release · v{release.version} <ControlIcon name="diagonal"/></a></p>
+      <p className="eco-meta"><a href="/docs/learn/alpha-9">Alpha.9 · Offline tools for people and agents <ControlIcon name="diagonal"/></a></p>
     </header>
     <section className="release-timeline" aria-label="Published releases">
       {releases.map(({version,date,title,sections}) => <article key={version} className="release-entry" id={"v"+version}>
@@ -56,12 +57,12 @@ export default function ChangelogPage() {
           <h3>{title}</h3>
           {sections.length ? <dl>{sections.map(([heading,body]) => <div key={heading}><dt>{heading}</dt><dd>{body}</dd></div>)}</dl> : <p>The official release record links the underlying source changes rather than supplying a detailed list. Review that record for the exact changes.</p>}
           <div className="eco-links">
-            <a href={repo + "/releases/tag/v" + version}>Official release ↗</a>
-            {version === release.version && <><a href="/docs/learn/migrate">Migration guide →</a><a href={repo+"/blob/v"+version+"/CHANGELOG.md"}>Tagged changelog ↗</a></>}
+            <a href={repo + "/releases/tag/v" + version}>Official release <ControlIcon name="diagonal"/></a>
+            {version === release.version && <><a href="/docs/learn/migrate">Migration guide <ControlIcon name="right"/></a><a href={repo+"/blob/v"+version+"/CHANGELOG.md"}>Tagged changelog <ControlIcon name="diagonal"/></a></>}
           </div>
         </div>
       </article>)}
     </section>
-    <aside className="eco-note"><h2>Development snapshots</h2><p>Development work is separate from official releases. This site does not describe snapshot behavior as shipped functionality.</p><a href={repo+"/releases/tag/dev-snapshot"}>Experimental snapshot record ↗</a></aside>
+    <aside className="eco-note"><h2>Development snapshots</h2><p>Development work is separate from official releases. This site does not describe snapshot behavior as shipped functionality.</p><a href={repo+"/releases/tag/dev-snapshot"}>Experimental snapshot record <ControlIcon name="diagonal"/></a></aside>
   </article>;
 }

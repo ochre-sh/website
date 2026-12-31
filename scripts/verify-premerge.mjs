@@ -50,7 +50,7 @@ try {
       await page.locator(".playground-full").waitFor();
       await checkScroll(".playground-full");
       assert.equal(await page.locator(".playground-full .editor-textarea").inputValue(),longCode);
-      await page.locator(".playground-full").getByRole("button",{name:"▶ Run",exact:true}).click();
+      await page.locator(".playground-full").getByRole("button",{name:"Run",exact:true}).click();
       await page.locator(".playground-full").getByText("0123456789".repeat(20),{exact:true}).waitFor();
       await page.goto(base+"/docs/learn/installation-and-first-program");
       await page.getByRole("heading",{level:1}).waitFor();

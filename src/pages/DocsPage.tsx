@@ -1,3 +1,4 @@
+import ControlIcon from "../components/ControlIcon";
 import NotFound from "./NotFound";
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import InteractiveCodeBlock from "../components/InteractiveCodeBlock";
@@ -477,7 +478,7 @@ function DocArticle({
                 rel="prev"
                 onClick={(e) => navigateLink(e, prev.path, handleNav)}
               >
-                <span className="docs-pager-dir">← Previous</span>
+                <span className="docs-pager-dir"><ControlIcon name="left"/> Previous</span>
                 <span className="docs-pager-title">{prev.meta.title}</span>
                 <span className="docs-pager-sec">{prev.meta.eyebrow}</span>
               </a>
@@ -491,7 +492,7 @@ function DocArticle({
                 rel="next"
                 onClick={(e) => navigateLink(e, next.path, handleNav)}
               >
-                <span className="docs-pager-dir">Next →</span>
+                <span className="docs-pager-dir">Next <ControlIcon name="right"/></span>
                 <span className="docs-pager-title">{next.meta.title}</span>
                 <span className="docs-pager-sec">{next.meta.eyebrow}</span>
               </a>
@@ -526,7 +527,7 @@ function DocArticle({
 
           {isPreviewGuide ? (
             <div className="docs-toc-meta">
-              <a href="/playground#playground">Try the team roster →</a>
+              <a href="/playground#playground">Try the team roster <ControlIcon name="right"/></a>
             </div>
           ) : (
             <div className="docs-toc-meta">
@@ -535,10 +536,10 @@ function DocArticle({
                 target="_blank"
                 rel="noreferrer"
               >
-                Edit this page on GitHub ↗
+                Edit this page on GitHub <ControlIcon name="diagonal"/>
               </a>
               <a href="/llms.txt" target="_blank" rel="noreferrer">
-                AI / LLM index (llms.txt) ↗
+                AI / LLM index (llms.txt) <ControlIcon name="diagonal"/>
               </a>
             </div>
           )}

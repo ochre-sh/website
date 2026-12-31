@@ -28,7 +28,7 @@ try {
       const pane = page.locator(".output-pane");
       const status = pane.getByRole("status");
       const editor = page.locator("textarea.editor-textarea");
-      const run = page.getByRole("button", { name: "▶ Run", exact: true });
+      const run = page.getByRole("button", { name: "Run", exact: true });
       const format = page.getByRole("button", { name: "Format", exact: true });
       const formatAlert = pane.getByRole("alert").filter({ hasText: "Format error" });
       const stream = (name) => pane.getByRole("region", { name }).locator("pre");

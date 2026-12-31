@@ -178,7 +178,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
         >
           {examples.map(example => <option key={example.id} value={example.id}>{example.label}</option>)}
         </select>
-        <button className="compact-pg-run btn-run" aria-label={isStriking ? "Stop" : "▶ Run"} onClick={() => isStriking ? stop() : execute(code)} disabled={!wasmReady}>
+        <button className="compact-pg-run btn-run" aria-label={isStriking ? "Stop" : "Run"} onClick={() => isStriking ? stop() : execute(code)} disabled={!wasmReady}>
           {isStriking ? <><svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1" fill="currentColor"/></svg> Stop</> : <><svg aria-hidden="true" width="11" height="12" viewBox="0 0 12 12"><path d="m2 1 9 5-9 5z" fill="currentColor"/></svg> Run</>}
         </button>
         {onExpand && <button className="compact-pg-expand btn-ghost" aria-label="Open playground" title="Open playground" onClick={onExpand}><ControlIcon name="expand"/></button>}
@@ -211,7 +211,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                   <span className="file-pill">{activeId}.och</span>
                   {onExpand ? <button type="button" className="pg-expand-icon btn-ghost" aria-label="Open playground" title="Open playground" onClick={onExpand}><ControlIcon name="expand"/></button> : <span className="shortcut-hint">Ctrl+Enter to run · Esc then Tab to leave editor</span>}
                   <div className="pg-actions">
-                    <button className="btn-ghost" onClick={() => clipboard(code, "Code copied")}>Copy code</button>
+                    <button className="btn-ghost" onClick={() => clipboard(code, "Code copied")}><ControlIcon name="copy"/> Copy code</button>
                     <button className="btn-ghost" onClick={download}>Download .och</button>
                     <button className="btn-ghost" title="Code is included in the link. Never share secrets." disabled={code.length > 10000} onClick={share}>Share link</button>
                     <button
@@ -247,8 +247,8 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                       {!wasmReady
                         ? "Loading..."
                         : isStriking
-                        ? "Stop"
-                        : "▶ Run"}
+                        ? <><ControlIcon name="stop"/> Stop</>
+                        : <><ControlIcon name="play"/> Run</>}
                     </button>
                   </div>
                 </div>
@@ -272,7 +272,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                 {activeId === "files" && (
                   <div className="pg-lesson">
                     <span>Files stay in memory for one run. Add another name and run again.</span>
-                    <a href="/docs/learn/alpha-8#import-a-module">Use modules and packages in the CLI →</a>
+                    <a href="/docs/learn/alpha-8#import-a-module">Use modules and packages in the CLI <ControlIcon name="right"/></a>
                   </div>
                 )}
                 {activeId === "typo" && (
@@ -288,7 +288,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                 {activeId === "hello" && (
                   <div className="pg-lesson">
                     <span>Change <code>12</code> to <code>15</code> and run the script again.</span>
-                    <a href="/docs/learn/five-minute-tour">Count new members →</a>
+                    <a href="/docs/learn/five-minute-tour">Count new members <ControlIcon name="right"/></a>
                   </div>
                 )}
                 <p className="pg-feedback" role="status">{actionNotice}</p>
@@ -349,7 +349,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                       >
                         1. Parse
                       </span>
-                      <span>→</span>
+                      <span><ControlIcon name="right"/></span>
                       <span
                         className={`step-pill ${
                           isStriking
@@ -363,7 +363,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                       >
                         2. Typecheck
                       </span>
-                      <span>→</span>
+                      <span><ControlIcon name="right"/></span>
                       <span
                         className={`step-pill ${
                           isStriking
@@ -403,7 +403,7 @@ export default function Playground({compact, onExpand, wasmReady, formatReady, a
                       {!notice && isStriking && "Executing in the browser runtime…"}
                       {wasmReady && !notice && !isStriking &&
                         !result &&
-                        "Click ▶ Run (or press Ctrl+Enter) to execute."}
+                        "Click Run (or press Ctrl+Enter) to execute."}
                       {wasmReady && result && (
                         <>
                           {result.output && (

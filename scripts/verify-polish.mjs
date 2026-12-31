@@ -71,7 +71,7 @@ try{
      assert.ok(navRects.every(r=>r.height>=44));
      for(let i=0;i<navRects.length;i++)for(let j=i+1;j<navRects.length;j++)assert.ok(navRects[i].right<=navRects[j].left+1||navRects[j].right<=navRects[i].left+1);
    }
-   await page.getByRole("button",{name:"▶ Run",exact:true}).first().click();
+   await page.getByRole("button",{name:"Run",exact:true}).first().click();
    await page.locator(".hero-live").getByText("1. Ama · Lead",{exact:false}).waitFor();
    await page.evaluate(()=>window.scrollTo(0,0));
    if(screenshots && [320,390,430,1440].includes(width))await page.screenshot({path:join(screenshots,`${theme}-${width}-home.png`),animations:"disabled",fullPage:false});

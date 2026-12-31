@@ -301,7 +301,7 @@ const staticPages = [
     path: "/benchmarks",
     title: "Benchmarks — Ochre",
     description:
-      "Measured Ochre alpha.8 bytecode VM and experimental native AOT results for fib(35), with methodology and limitations.",
+      "Explore 102 coding agent submissions, five practical OchreBench tasks and VM and native timings with methods and raw data.",
     bodyHtml: `<main class="container">${rendered.benchmarks}</main>`,
   },
   about,

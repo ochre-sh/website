@@ -8,7 +8,7 @@ description: Build a local pricing API for team subscriptions with integer money
 status: stable-alpha
 ---
 
-Build an Ochre service that lists subscription plans and quotes an order. It does not place orders, reserve seats, or charge customers. The plan prices are fictional. You need Ochre alpha.8, a terminal, and `curl`. If this is your first HTTP program, start with [Build a JSON HTTP API](/docs/guides/build-a-json-rest-api).
+Build an Ochre service that lists subscription plans and quotes an order. It does not place orders, reserve seats, or charge customers. The plan prices are fictional. You need Ochre alpha.9, a terminal, and `curl`. If this is your first HTTP program, start with [Build a JSON HTTP API](/docs/guides/build-a-json-rest-api).
 
 ## Step 1: Store prices in their smallest unit
 

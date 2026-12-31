@@ -1,3 +1,4 @@
+import ControlIcon from "../components/ControlIcon";
 import { OchreCode } from "../ochreHighlight";
 import release from "../docs/release.json";
 import "./ecosystem.css";
@@ -11,7 +12,7 @@ export default function PackagesPage() {
       <p className="eyebrow">Ecosystem / Packages</p>
       <h1 className="subpage-title">Build on shared work.</h1>
       <p className="subpage-lead">Add a package yourself or ask your agent to explain why it needs one. Review the version and checksum in <code>ochre.lock</code> together. Run <code>ochre cache verify</code> to check the cached files against the lockfile.</p>
-      <div className="hero-ctas"><a className="pill-white" href={registry}>Browse packages ↗</a><a className="pill-dark" href="/docs/guides/packages">Package guide →</a></div>
+      <div className="hero-ctas"><a className="pill-white" href={registry}>Browse packages <ControlIcon name="diagonal"/></a><a className="pill-dark" href="/docs/guides/packages">Package guide <ControlIcon name="right"/></a></div>
     </header>
     <section className="eco-split">
       <div>
@@ -41,8 +42,8 @@ say(slug.make("Hello, Ochre!"))`}/>
     </section>
     <section className="eco-split">
       <div><p className="eyebrow">03 · Publish a library</p><h2>Share something useful.</h2><p>Give exported declarations clear names and check your archive before sharing. The registry workflow requires GitHub sign-in and publisher approval.</p></div>
-      <div className="eco-code-stack"><OchreCode code="ochre publish --dry-run"/><p>Preview the archive without uploading. Read the guide for publisher approval, CLI login and permanent release versions.</p><a href="/docs/guides/packages">Publishing guide →</a></div>
+      <div className="eco-code-stack"><OchreCode code="ochre publish --dry-run"/><p>Preview the archive without uploading. Read the guide for publisher approval, CLI login and permanent release versions.</p><a href="/docs/guides/packages">Publishing guide <ControlIcon name="right"/></a></div>
     </section>
-    <aside className="eco-note"><h2>A growing ecosystem</h2><p>The directory is hosted separately. This page does not depend on live registry responses, and links to the directory for its current catalogue.</p><a href={registry}>Visit the package directory ↗</a></aside>
+    <aside className="eco-note"><h2>A growing ecosystem</h2><p>The directory is hosted separately. This page does not depend on live registry responses, and links to the directory for its current catalogue.</p><a href={registry}>Visit the package directory <ControlIcon name="diagonal"/></a></aside>
   </article>;
 }

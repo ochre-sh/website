@@ -1,0 +1,153 @@
+{
+  "trials": [
+    [
+      {
+        "count": 10,
+        "score": 1,
+        "calls": 79
+      },
+      {
+        "count": 10,
+        "score": 10,
+        "calls": 63
+      }
+    ],
+    [
+      {
+        "count": 8,
+        "score": 5,
+        "calls": 65
+      },
+      {
+        "count": 8,
+        "score": 8,
+        "calls": 54
+      }
+    ],
+    [
+      {
+        "count": 8,
+        "score": 5,
+        "calls": 64
+      },
+      {
+        "count": 8,
+        "score": 8,
+        "calls": 55
+      }
+    ],
+    [
+      {
+        "count": 8,
+        "score": 6,
+        "calls": 52
+      },
+      {
+        "count": 8,
+        "score": 8,
+        "calls": 51
+      }
+    ],
+    [
+      {
+        "count": 6,
+        "score": 6,
+        "calls": 36
+      },
+      {
+        "count": 6,
+        "score": 6,
+        "calls": 26
+      }
+    ],
+    [
+      {
+        "count": 6,
+        "score": 6,
+        "calls": 30
+      },
+      {
+        "count": 6,
+        "score": 6,
+        "calls": 28
+      }
+    ]
+  ],
+  "tasks": [
+    {
+      "name": "calculator",
+      "checks": 10,
+      "samples": [
+        103.208,
+        67.748,
+        97.627,
+        69.769,
+        77.685,
+        73.035,
+        66.866
+      ],
+      "median": 73.035
+    },
+    {
+      "name": "json-import",
+      "checks": 13,
+      "samples": [
+        134.601,
+        98.154,
+        138.069,
+        88.606,
+        86.584,
+        85.806,
+        96.237
+      ],
+      "median": 96.237
+    },
+    {
+      "name": "typo",
+      "checks": 4,
+      "samples": [
+        37.732,
+        25.822,
+        36.171,
+        27.094,
+        26.743,
+        26.074,
+        33.652
+      ],
+      "median": 27.094
+    },
+    {
+      "name": "refactor",
+      "checks": 5,
+      "samples": [
+        53.195,
+        34.132,
+        51.333,
+        42.06,
+        33.156,
+        35.396,
+        34.542
+      ],
+      "median": 35.396
+    },
+    {
+      "name": "invoice",
+      "checks": 8,
+      "samples": [
+        80.741,
+        70.289,
+        77.748,
+        66.428,
+        54.622,
+        56.356,
+        60.068
+      ],
+      "median": 66.428
+    }
+  ],
+  "compiler": {
+    "version": "0.1.0-alpha.9",
+    "revision": "e27229d4eba90d157bb8bc4dd91b036a3bb456a3",
+    "target": "x86_64-unknown-linux-gnu"
+  }
+}

@@ -75,7 +75,7 @@ try {
   assert.ok(new URL(desktop.url()).hash);
   await desktop.goto(base + tour, { waitUntil: "domcontentloaded" });
   const first = desktop.locator(".doc-code-card").first();
-  const run = first.getByRole("button", { name: "▶ Run", exact: true });
+  const run = first.getByRole("button", { name: "Run", exact: true });
   await run.click(wait);
   await first.getByText("Team size: 12", { exact: true }).waitFor(wait);
   await first.getByRole("button", { name: "Edit", exact: true }).click(wait);

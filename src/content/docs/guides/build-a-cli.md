@@ -8,7 +8,7 @@ description: Build a command-line log filter with arguments, file reads, line nu
 status: stable-alpha
 ---
 
-Build a log filter that takes a filename and a search term, then prints matching lines with their original line numbers. You need Ochre alpha.8 and a terminal; the browser playground cannot read a file from your computer.
+Build a log filter that takes a filename and a search term, then prints matching lines with their original line numbers. You need Ochre alpha.9 and a terminal; the browser playground cannot read a file from your computer.
 
 ## Step 1: Decide what the command accepts
 

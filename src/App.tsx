@@ -1,3 +1,4 @@
+import ControlIcon from "./components/ControlIcon";
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, type RefObject } from "react";
 import NotFound from "./pages/NotFound";
 import "./page-states.css";
@@ -118,7 +119,7 @@ export default function App() {
         case "benchmarks":
           return {
             title: "Benchmarks — Ochre",
-            desc: "The published fib(35) measurements compare Ochre’s bytecode VM and native AOT compiler on one workload.",
+            desc: "Explore 102 coding agent submissions, five practical OchreBench tasks and VM and native timings with methods and raw data.",
             canonical: "https://ochrelang.org/benchmarks",
           };
         case "about":
@@ -195,7 +196,7 @@ export default function App() {
     {route.page === "home" ? <HomePage editor={<Playground {...playground} compact onExpand={()=>navigate("/playground#playground", true)}/>}
       wasmReady={playground.wasmReady} onTryCode={playground.tryCode} onSelectExample={playground.selectExample} onCopyInstall={handleCopyInstall} copied={copied} installCommand={INSTALL_CMD}/>
     : <div id="main-content" tabIndex={-1}>
-      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Playground · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Try a sample or paste a single file from your coding agent. Run it with a new input and compare the output with what you asked for. <a className="text-link" href="/docs/learn/alpha-9">For projects, use the CLI ↗</a></p></div><Playground {...playground}/></main>}
+      {route.page === "playground" && <main className="container dedicated-playground" id="playground"><div className="section-intro"><span className="section-label">Playground · v{release.version}</span><h1>Run Ochre in your browser</h1><p>Try a sample or paste a single file from your coding agent. Run it with a new input and compare the output with what you asked for. <a className="text-link" href="/docs/learn/alpha-9">For projects, use the CLI <ControlIcon name="diagonal"/></a></p></div><Playground {...playground}/></main>}
       {route.page === "features" && <main className="container"><FeaturesPage onNavigate={navigate}/></main>}
       {route.page === "benchmarks" && <main className="container"><BenchmarksPage onNavigate={navigate}/></main>}
       {route.page === "docs" && !route.slug && <DocsIndex onNavigate={navigate}/>}

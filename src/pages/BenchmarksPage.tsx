@@ -1,3 +1,6 @@
+import { BenchEvidence } from "../components/BenchEvidence";
+import ControlIcon from "../components/ControlIcon";
+import TimingChart from "../components/TimingChart";
 import { OchreCode } from "../ochreHighlight";
 import "./ecosystem.css";
 
@@ -12,23 +15,16 @@ export const benchmarkRows = [
 export default function BenchmarksPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   return <article className="subpage ecosystem-page">
     <header className="subpage-hero">
-      <p className="eyebrow">Benchmarks / Measured December 23, 2026</p>
-      <h1 className="subpage-title">What did we measure?</h1>
-      <p className="subpage-lead">Ochre has a bytecode VM and an experimental native AOT compiler. Here is a reproducible comparison on one deliberately narrow recursive workload.</p>
-      <p className="eco-meta">Measured on {benchmarkVersion} · Linux x86-64</p>
+      <p className="eyebrow">OchreBench / Results</p>
+      <h1 className="subpage-title">What changed with the Agent Kit?</h1>
+      <p className="subpage-lead">Across seven pilots, we graded 102 submissions. In Pilot 02, 10 of 10 submissions with the kit included passing tests, compared with 1 of 10 without it. In the last two pilots, both groups passed full verification.</p>
+      <p className="eco-meta"><a href="#agent-results">Agent trials</a> · <a href="#workloads">Practical workloads</a> · <a href="#runtime">VM and native</a></p>
     </header>
-    <section className="eco-split">
-      <h2>How do agents use Ochre?</h2>
-      <div><p>We gave coding agents the same tasks with and without the Agent Kit. The trials cover compiler errors, ambiguous requests and changes across files. A passing test checks behavior. It does not tell us whether the agent understood every requirement.</p>
-      <a className="text-link" href="https://github.com/ochre-sh/ochre/tree/v0.1.0-alpha.9/benchmarks/trials/pilot-07">Read the trial results ↗</a>
-      <p>For local compiler measurements, use <code>ochre bench --json</code>. The timings below measure a Fibonacci program, separately from the agent trials.</p></div>
-    </section>
-    <section className="eco-split">
-      <div><p className="eyebrow">Recursive Fibonacci</p><h2>fib(35)</h2><p>Both targets compute 9,227,465 with the same official benchmark source. Lower elapsed wall-clock time is better. Native compilation time is measured separately from running the executable.</p><p><a href={source}>View exact benchmark source ↗</a></p></div>
+    <BenchEvidence/>
+    <section id="runtime" className="eco-split evidence">
+      <div><p className="eyebrow">03 / Runtime · alpha.8 · December 23, 2026</p><h2>fib(35)</h2><p>Both targets compute 9,227,465 with the same official benchmark source. Lower elapsed wall-clock time is better. Native compilation time is measured separately from running the executable.</p><p><a href={source}>View exact benchmark source <ControlIcon name="diagonal"/></a></p></div>
       <div>
-        <div className="benchmark-chart" aria-hidden="true">
-          {benchmarkRows.map(row => <div key={row.target} className="bench-row"><div className="bench-label"><span>{row.target}</span><span>{row.median.toFixed(3)} s</span></div><div className="bench-track"><span style={{width: (100*row.median/benchmarkRows[0].median)+"%"}}/></div></div>)}
-        </div>
+        <TimingChart rows={benchmarkRows}/>
         <table><caption>Wall-clock seconds · 3 runs per target</caption><thead><tr><th scope="col">Target</th><th scope="col">Median (s)</th><th scope="col">Range (s)</th></tr></thead><tbody>{benchmarkRows.map(row => <tr key={row.target}><th scope="row">{row.target}</th><td>{row.median.toFixed(3)}</td><td>{row.range}</td></tr>)}</tbody></table>
       </div>
     </section>
@@ -48,7 +44,7 @@ time ochre run bench_fib.och`}/><p>Expected program output:</p><OchreCode code={
         <table><caption>All raw samples (seconds, rounded)</caption><thead><tr><th scope="col">Target</th><th scope="col">Trials 1, 2, 3</th></tr></thead><tbody>{benchmarkRows.map(row=><tr key={row.target}><th scope="row">{row.target}</th><td>{row.samples}</td></tr>)}</tbody></table>
       </div>
     </section>
-    <aside className="eco-note"><h2>What this does not establish</h2><p>Recursive Fibonacci stresses function calls and integer arithmetic. It is not representative of applications using collections, I/O or concurrency, and does not compare Ochre to another language. AOT is a subset, not a substitute for the full VM. Earlier website figures are replaced here by the pinned rerun rather than mixed into the comparison.</p><a href="/docs/reference/compatibility-matrix">Execution target compatibility →</a></aside>
-    <div className="subpage-cta"><div><h2>How Ochre executes code</h2><p>Explore the parser, checker and the different execution targets.</p></div><button className="pill-dark" onClick={() => onNavigate("/about")}>About Ochre →</button></div>
+    <aside className="eco-note"><h2>What this does not establish</h2><p>Recursive Fibonacci stresses function calls and integer arithmetic. It is not representative of applications using collections, I/O or concurrency, and does not compare Ochre to another language. AOT is a subset, not a substitute for the full VM. Earlier website figures are replaced here by the pinned rerun rather than mixed into the comparison.</p><a href="/docs/reference/compatibility-matrix">Execution target compatibility <ControlIcon name="right"/></a></aside>
+    <div className="subpage-cta"><div><h2>How Ochre executes code</h2><p>Explore the parser, checker and the different execution targets.</p></div><button className="pill-dark" onClick={() => onNavigate("/about")}>About Ochre <ControlIcon name="right"/></button></div>
   </article>;
 }

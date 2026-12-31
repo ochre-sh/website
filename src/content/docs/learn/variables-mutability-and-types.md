@@ -48,7 +48,7 @@ Start with `let`, then use `var` only for data you need to update. If you know J
 
 ## Explicit Type Conversions
 
-Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `String` and `Int`. Choose the conversion explicitly so the reader can see it. Use `int()`, `float()`, or `str()`. In alpha.8, malformed text passed to `int()` or `float()` is a runtime error, not an `Err` value:
+Ochre does **not** perform implicit numeric coercion between `Int` and `Float`, or between `String` and `Int`. Choose the conversion explicitly so the reader can see it. Use `int()`, `float()`, or `str()`. In alpha.9, malformed text passed to `int()` or `float()` is a runtime error, not an `Err` value:
 
 ```ochre runnable {"stdout":"ratio=3.5, parsed=50, label=Result: 50\ntypes: Int, Float, Str\n"}
 fn main() {

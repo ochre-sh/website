@@ -1,0 +1,29 @@
+.lookout{scroll-margin-top:80px;border-top:1px solid var(--border)}
+.lookout pre{background:var(--code-bg);color:var(--code-text);font: .86rem/1.65 var(--mono);padding:1rem;overflow:auto;border-radius:6px;margin:1rem 0}
+.rule-switch,.clock-line,.observation output{display:flex;align-items:center;gap:1rem;font:.8rem/1.5 var(--mono);color:var(--muted)}
+.rule-switch button,.lookout button,.lookout summary{cursor:pointer}
+.rule-switch button,.clock-line button{font:inherit;color:inherit;background:none;padding:10px 0;border:0;border-bottom:2px solid transparent}
+.rule-switch button[aria-pressed=true],.clock-line button:hover{color:var(--ochre-bright);border-color:currentColor}
+.clock-line,.observation output{justify-content:space-between}
+.valley{width:100%;display:block;border-radius:6px;margin:10px 0}
+.valley stop{transition:stop-color .45s}
+.observation input{width:100%;height:32px;accent-color:var(--ochre-bright);cursor:ew-resize;margin:0}
+.observation output{border-block:1px solid var(--border);padding:16px 0;margin:15px 0;flex-wrap:wrap;color:var(--text)}
+.observation b,.observation summary{color:var(--ochre-bright)}
+.observation summary{font-weight:600;padding:8px 0}
+.observation details .text-link{margin-right:1rem}
+@media(prefers-reduced-motion:no-preference){
+.haze{animation:drift 4s ease-out both}
+.lamp-glow{animation:ignite .45s ease-out}
+@keyframes drift{from{transform:translateX(-25px)}}
+@keyframes ignite{from{opacity:.3}}
+}
+@media(prefers-reduced-motion:reduce){.valley stop{transition:none}}
+.timings{padding:10px 0 22px;min-width:0}
+.timings .rule-switch{margin-bottom:20px;flex-wrap:wrap}
+.timings .clock-line strong{color:var(--text)}
+.timing-track{margin:8px 0 18px;height:10px;background:repeating-linear-gradient(125deg,var(--border) 0 1px,transparent 1px 4px)}
+.timing-track div{height:100%;background:var(--ochre-bright)}
+@media(prefers-reduced-motion:no-preference){.timing-track div{transition:width .4s ease}}
+.lookout button.text-link{background:transparent;border:0;padding:8px 0;font-family:inherit}
+#agent-task{scroll-margin-top:110px}

@@ -12,7 +12,7 @@ A missing label and a failed calculation are different outcomes. Use an Option w
 - **`T?` (`Option`)** — a value that is either `Some(v)` or `None`.
 - **`T!E` (`Result`)** — an operation that either succeeds with `Ok(v)` or fails with `Err(e)`.
 
-Use **`??`** to supply a fallback, **`match`** to handle outcomes individually, or **`?`** to return the unsuccessful case from a function with a compatible return type. These types do not prevent every runtime error: in alpha.8, `int("invalid")` and out-of-bounds list indexing still stop execution at runtime.
+Use **`??`** to supply a fallback, **`match`** to handle outcomes individually, or **`?`** to return the unsuccessful case from a function with a compatible return type. These types do not prevent every runtime error: in alpha.9, `int("invalid")` and out-of-bounds list indexing still stop execution at runtime.
 
 ## Working with `Option` (`T?`)
 

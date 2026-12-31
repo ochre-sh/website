@@ -1,3 +1,4 @@
+import ControlIcon from "./ControlIcon";
 import { useState } from "react";
 import { highlightOchre } from "../ochreHighlight";
 import { useOchreRun } from "../useOchreRun";
@@ -84,7 +85,7 @@ export default function InteractiveCodeBlock({
                 disabled={!wasmReady}
                 onClick={() => running ? stop() : run(draft)}
               >
-                {running ? "Stop" : wasmReady ? "▶ Run" : "Loading…"}
+                {running ? <><ControlIcon name="stop"/> Stop</> : wasmReady ? <><ControlIcon name="play"/> Run</> : "Loading…"}
               </button>
               <button
                 type="button"
@@ -111,7 +112,7 @@ export default function InteractiveCodeBlock({
                 className="doc-code-btn"
                 onClick={() => onTryCode(draft)}
               >
-                Playground ↗
+                Playground <ControlIcon name="diagonal"/>
               </button>
             </>
           )}
@@ -120,7 +121,7 @@ export default function InteractiveCodeBlock({
             className="doc-code-btn"
             onClick={handleCopy}
           >
-            {copied ? "Copied ✓" : "Copy"}
+            <ControlIcon name={copied?"check":"copy"}/> {copied ? "Copied" : "Copy"}
           </button>
         </div>
       </div>

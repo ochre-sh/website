@@ -18,6 +18,22 @@ You can start without reading Ochre syntax. Open a project in your own coding ag
 
 Review the examples it returns. If the tests were skipped, ask the agent to add them and rerun verification. For ongoing work, ask it to preview `ochre agent init` and show you the proposed project instructions. Ochre supplies the tools. Your coding agent handles the request.
 
+## Choose an Agent Kit format
+
+Run the preview from your project directory. The default format uses `AGENTS.md`. If your coding agent looks for a tool-specific file, choose an adapter. For example, the Codex adapter uses `.agents/skills/ochre/SKILL.md`.
+
+```sh
+ochre agent init --adapter codex
+```
+
+Read the proposed instructions. Add `--write` to the same command when you want to apply them. Run `ochre agent init --help` for the available formats. The [interactive Agent Kit preview](/#agent-kit) shows the paths without touching your project.
+
+## Read a diagnostic
+
+If a field is spelled `nme` instead of `name`, the checker can suggest the declared field. Run `ochre check --json` to give your agent the location and the suggestion. Review the proposed edit, then check again. Alpha.9 can report several independent errors in one pass.
+
+[Try a field typo, a type mismatch or an invalid Void return](/#diagnostics) in the browser. Each example uses the WebAssembly compiler. Project verification runs in the CLI.
+
 ## Run the starting program
 
 In a terminal, create a new project and enter its directory.

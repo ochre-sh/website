@@ -1,3 +1,4 @@
+import ControlIcon from "./ControlIcon";
 import { useEffect, useRef, useState } from "react";
 import { DOCS_BY_SECTION, DOC_SECTIONS_META } from "../docs/registry";
 import release from "../docs/release.json";
@@ -51,7 +52,7 @@ export default function DocsIndex({ onNavigate }: { onNavigate: (path: string) =
                       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                       e.preventDefault();
                       onNavigate(doc.path);
-                    }}>{doc.meta.title} <span aria-hidden="true">↗</span></a>
+                    }}>{doc.meta.title} <span aria-hidden="true"><ControlIcon name="diagonal"/></span></a>
                   </li>
                 ))}
               </ul>

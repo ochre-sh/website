@@ -1,0 +1,68 @@
+.field-lab{scroll-margin-top:72px}
+.field-lab label,.field-lab small{display:block;color:var(--muted);font:.8rem/1.6 var(--mono)}
+.field-lab select{display:block;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:10px 16px;width:min(100%,260px);margin:8px 0 22px}
+.field-lab button{cursor:pointer}
+.field-lab button.text-link{background:none;border:0;padding:0}
+.field-lab .rule-switch{flex-wrap:wrap;margin:12px 0}
+.field-lab .rule-switch button{white-space:nowrap}
+.kit-map{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center;border-block:1px solid var(--border);padding:26px 0;font:.85rem/2 var(--mono);overflow-wrap:anywhere}
+.kit-tree>*{display:block}
+.kit-tree>:not(b){padding-left:20px;margin-left:6px;border-left:1px solid var(--border);position:relative}
+.kit-tree>:not(b):before{content:"";position:absolute;left:0;top:1em;width:13px;border-top:1px solid var(--border)}
+.kit-tree strong,.kit-route{color:var(--ochre-bright)}
+.kit-tree .proposed{text-decoration:underline dashed;text-underline-offset:5px}
+.kit-route{display:flex;align-items:start;gap:9px;line-height:1.45}
+.kit-route svg:not(.control-icon){width:45%;height:60px;overflow:visible}
+.kit-route circle{offset-path:path("M0 54 C65 54 55 6 120 6");cx:0;cy:0;offset-distance:100%}
+.lab-actions{display:flex;gap:10px;flex-wrap:wrap}
+.compiler-rail{display:flex;gap:8px;margin:26px 0 16px}
+.compiler-rail span{position:relative;flex:1;padding-top:10px;border-top:2px solid var(--border);color:var(--muted);font:.8rem var(--mono)}
+.compiler-rail .passed{color:var(--ochre-bright)}
+.compiler-rail .failed{color:var(--error,#da6351)}
+.compiler-rail :is(.passed,.failed):before{content:"";position:absolute;inset:-2px 0 auto;height:2px;background:currentColor;transform-origin:left}
+.compiler-output{min-height:5em;white-space:pre-wrap;overflow-wrap:anywhere;font:.88rem/1.65 var(--mono)}
+@media(prefers-reduced-motion:no-preference){
+.kit-route circle{animation:deliver 1.15s ease both}
+@keyframes deliver{from{offset-distance:0%}}
+.compiler-rail span:before{animation:trace .28s ease both}
+.compiler-rail span:nth-child(2):before{animation-delay:.25s}
+.compiler-rail span:nth-child(3):before{animation-delay:.5s}
+@keyframes trace{from{transform:scaleX(0)}}
+}
+@media(max-width:600px){.kit-map{grid-template-columns:1fr}.kit-route svg:not(.control-icon){height:28px;width:25%}}
+
+/* Monochrome LobeHub marks, licensed in public/agents/LICENSE.txt */
+
+.agent-links,.agent-choices{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.agent-links{margin-top:14px}
+.agent-links>span{font: .76rem var(--mono);color:var(--text);margin-right:8px}
+.agent-choices{margin:12px 0 18px}
+.agent-links a,.agent-choices button{position:relative;display:grid;place-items:center;width:42px;height:44px;background:none;border:0;padding:0;color:var(--text)}
+:is(.agent-links,.agent-choices) i{display:block;width:18px;height:18px;background:currentColor;mask:var(--mark) center/contain no-repeat}
+.agent-choices i{width:20px;height:20px}
+:is(.agent-links a,.agent-choices button):is(:hover,:focus-visible,[aria-pressed=true]){color:var(--ochre-bright)}
+.agent-choices button[aria-pressed=true]::before{content:"";position:absolute;bottom:2px;background:currentColor;width:4px;height:4px;border-radius:50%}
+:is(.agent-links a,.agent-choices button):is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:100%;z-index:2;padding:5px 9px;background:var(--text);color:var(--bg);font: .74rem/1.4 var(--display);white-space:nowrap;border-radius:4px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  :is(.agent-links,.agent-choices) i{transition:transform .22s ease}
+  :is(.agent-links a,.agent-choices button):is(:hover,:focus-visible) i{transform:translateY(-3px)}
+}
+@media(max-width:500px){
+  .agent-links{gap:0;margin-top:8px}
+  .agent-links>span{font-size:.68rem;margin-right:2px}
+  .agent-links a{width:clamp(36px,12vw,44px)}
+  .agent-choices button:nth-child(-n+2)::after{left:0}
+  .agent-links a:nth-last-child(-n+2)::after{right:0}
+}
+.agent-links .openai,.agent-choices .openai{--mark:url("/agents/openai.svg")}
+.agent-links .anthropic,.agent-choices .anthropic{--mark:url("/agents/anthropic.svg")}
+.agent-links .cursor,.agent-choices .cursor{--mark:url("/agents/cursor.svg")}
+.agent-links .githubcopilot,.agent-choices .githubcopilot{--mark:url("/agents/githubcopilot.svg")}
+.agent-links .opencode,.agent-choices .opencode{--mark:url("/agents/opencode.svg")}
+#commands{scroll-margin-top:72px}
+#commands .rule-switch{margin-top:0;gap:0 18px}
+#commands .snippet pre{min-height:7.4em}
+@media(prefers-reduced-motion:no-preference){
+.command-answer{animation:show-command .22s ease-out}
+@keyframes show-command{from{opacity:.55;transform:translateY(3px)}}
+}

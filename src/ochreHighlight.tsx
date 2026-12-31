@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import ControlIcon from "./components/ControlIcon";
 import type { ReactNode } from "react";
 
 const KEYWORDS = new Set([
@@ -42,7 +44,7 @@ const BUILTIN_TYPES = new Set([
 const TOKEN_RE =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|'(?:[^']*)'|"(?:\\.|[^"\\])*"|\b\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|=>|->|\?\?|\.\.|==|!=|<=|>=|&&|\|\||[+\-*/%=<>!?])/g;
 
-export function highlightOchre(code: string): ReactNode[] {
+export function highlightOchre(code: string, padLastLine=true): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -95,17 +97,45 @@ export function highlightOchre(code: string): ReactNode[] {
   }
 
   // Ensure trailing newline renders with height in <pre>
-  if (code.endsWith("\n")) {
+  if (code.endsWith("\n") && padLastLine) {
     nodes.push("\n");
   }
 
   return nodes;
 }
 
-export function OchreCode({ code }: { code: string }) {
-  return (
-    <pre className="feature-code-box" tabIndex={0} aria-label="Code example">
-      <code>{highlightOchre(code)}</code>
-    </pre>
-  );
+function highlightShell(code:string){
+  return code.split(/(\s+)/).map((part,index)=>{
+    if(!part.trim())return part;
+    const style = /^(ochre|cd|time)$/.test(part) ? "tok-kw"
+      : part.startsWith("-") ? "tok-type"
+      : part.includes("/") || part.endsWith(".och") ? "tok-string" : "tok-fn";
+    return <span className={style} key={index}>{part}</span>;
+  });
+}
+
+export function Snippet({code, plain=false, className="", focus, error=false}: {focus?:string; error?:boolean; code:string; plain?:boolean; className?:string}) {
+  const [message,setMessage] = useState("");
+  useEffect(()=>{
+    if (!message) return;
+    const timer=setTimeout(()=>setMessage(""),2000);
+    return ()=>clearTimeout(timer);
+  },[message]);
+  async function copy() {
+    try { await navigator.clipboard.writeText(code); setMessage("Copied"); }
+    catch { setMessage("Select the code to copy"); }
+  }
+  const start=focus ? code.indexOf(focus) : -1;
+  const content=focus && start>=0 ? <>
+    {highlightOchre(code.slice(0,start),false)}<mark key={focus} data-error={error}>{focus}</mark>{highlightOchre(code.slice(start+focus.length))}
+  </> : highlightOchre(code);
+  return <div className="snippet">
+    <pre className={className} tabIndex={0} aria-label="Code example"><code>{plain?highlightShell(code):content}</code></pre>
+    <button type="button" aria-label="Copy code" title="Copy code" onClick={copy}><ControlIcon name={message==="Copied"?"check":"copy"}/></button>
+    <span role="status">{message}</span>
+  </div>;
+}
+
+export function OchreCode({code}: {code:string}) {
+  return <Snippet className="feature-code-box" plain={/^ochre\s/.test(code)} code={code}/>;
 }

@@ -12,7 +12,7 @@ A package lets you reuse code across projects. In this guide, you'll give a smal
 
 ## Add a local dependency
 
-Start with the alpha.8 CLI. You can finish this example offline without an account.
+Start with the alpha.9 CLI. You can finish this example offline without an account.
 
 ```sh
 ochre init roster
@@ -55,7 +55,7 @@ say(size())
 
 ## Install an official package
 
-[slug](https://packages.ochrelang.org/package/slug) turns a title into a short URL segment. You can install it without an account. Start in a fresh directory with the alpha.8 CLI.
+[slug](https://packages.ochrelang.org/package/slug) turns a title into a short URL segment. You can install it without an account. Start in a fresh directory with the alpha.9 CLI.
 
 ```sh
 ochre init journal
@@ -108,4 +108,4 @@ Each release is permanent. If a release is broken, use `ochre yank elorm/team@1.
 
 ## Moving from alpha.7
 
-Existing projects without an edition keep their merged imports and single-file URL dependencies. New alpha.8 projects use edition 2026. To migrate, mark public functions, structs and enums with `export`, update callers to use qualified or selective imports, set `edition = "2026"` under `[package]`, then run `ochre check`.
+Existing projects without an edition keep their merged imports and single-file URL dependencies. New alpha.9 projects use edition 2026. To migrate, mark public functions, structs and enums with `export`, update callers to use qualified or selective imports, set `edition = "2026"` under `[package]`, then run `ochre check`.
