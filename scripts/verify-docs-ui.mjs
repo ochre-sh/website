@@ -104,7 +104,10 @@ try {
   await desktop.waitForFunction(() => document.activeElement?.classList.contains("docs-search-trigger")
     || document.activeElement?.textContent?.includes("Search docs"));
   await desktop.keyboard.press("Control+k");
+  // Keep the pointer off results so hover cannot override keyboard selection.
+  await desktop.mouse.move(0, 0);
   await search.fill("Known issues");
+  await dialog.locator(".is-selected .docs-search-title").filter({ hasText: /known issues/i }).waitFor(wait);
   await search.press("Enter");
   await desktop.waitForURL(/\/docs\/reference\/known-issues(?:#.*)?$/, wait);
   await desktop.getByRole("heading", { level: 1, name: /known issues/i }).waitFor(wait);
